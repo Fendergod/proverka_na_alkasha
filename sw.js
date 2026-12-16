@@ -1,1 +1,1 @@
-self.addEventListener('fetch',e=>e.respondWith(caches.open('v4').then(c=>c.match(e.request).then(r=>r||fetch(e.request)))));
+self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.open('v6').then(c=>c.match(e.request)))));
