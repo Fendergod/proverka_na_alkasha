@@ -853,7 +853,7 @@ private:
         record.insert("date",QDate::currentDate().toString("dd.MM.yy"));
         record.insert("grid",snapGrid);
         record.insert("players",snapPlayers);
-        record.insert("orientation",QStringLiteral("landscape"));
+        record.insert("orientation",portrait?QStringLiteral("portrait"):QStringLiteral("landscape"));
         if(existingIndex>=0)items[existingIndex]=record;else items.append(record);
         QList<QJsonObject> sorted;
         for(const auto& item:items)if(item.isObject())sorted.append(item.toObject());
