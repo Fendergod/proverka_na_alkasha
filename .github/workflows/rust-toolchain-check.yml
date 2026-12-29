@@ -90,6 +90,7 @@ jobs:
         shell: pwsh
         run: |
           $env:POKER_PAYLOAD_ZIP = (Resolve-Path poker-payload.zip).Path
+          $env:RUSTFLAGS = "-C target-feature=+crt-static"
           cargo build --release --manifest-path RESERVE/launcher/Cargo.toml
           Copy-Item RESERVE\launcher\target\release\poker-offline-standalone.exe dist\poker-offline-standalone.exe
       - name: Smoke-test rendered Qt game window
