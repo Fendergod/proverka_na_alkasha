@@ -1,4 +1,7 @@
+mod game;
+
 fn main() {
-    println!("Poker Offline — Rust port scaffold");
-    println!("The original executable is kept unchanged in reference/.");
+    // Desktop UI reconstruction is intentionally separate from the verified
+    // game-rule model. The original executable remains untouched in reference/.
+    println!("Poker Offline — Rust port development build");
 }
