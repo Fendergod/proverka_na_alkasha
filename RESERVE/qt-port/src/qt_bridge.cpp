@@ -382,9 +382,11 @@ private:
         for(int r=0;r<23;r++)grid->setRowStretch(r,r==0?13:r==1?9:10);
         for(int p=0;p<4;p++){
             auto* name=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),table);
-            name->setReadOnly(true);
-            name->setFocusPolicy(Qt::NoFocus);
             portraitNames[p]=name;
+            QObject::connect(name,&QLineEdit::textChanged,this,[this,p](const QString& value){
+                if(players[p]&&players[p]->text()!=value)players[p]->setText(value);
+                saveAutosave();
+            });
             grid->addWidget(name,0,p);
         }
         for(int rr=0;rr<21;rr++){
