@@ -17,6 +17,7 @@
 #include <QSizePolicy>
 #include <QPixmap>
 #include <QPainter>
+#include <QPolygonF>
 #include <QIcon>
 #include <QMessageBox>
 #include <QInputDialog>
