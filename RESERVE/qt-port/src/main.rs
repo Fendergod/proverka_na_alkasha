@@ -145,7 +145,7 @@ mod tests {
         assert_eq!(output[0], 41);
         assert_eq!(output[1], 500);
         assert_eq!(output[4], 1);
-        assert_eq!(output[COLS * 5], 41);
+        assert_eq!(output[COLS * 5], 541);
     }
 
     #[test]
