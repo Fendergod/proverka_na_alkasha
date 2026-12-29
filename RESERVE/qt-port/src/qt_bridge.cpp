@@ -454,8 +454,7 @@ private:
                 }
             }
             portraitRoundIndex=(portraitRoundIndex+1)%3;
-            selectedRow=-1;
-            selectedCol=-1;
+            if(selectedCol>=0)selectedCol=(selectedCol/3)*3+portraitRoundIndex;
             refreshPortraitRound();
             refreshSelection();
             recalculate();
