@@ -100,3 +100,54 @@ pub unsafe extern "C" fn poker_recalculate(
 }
 
 fn main() { std::process::exit(unsafe { poker_qt_run() }); }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn calculate(values: &[i32; ROWS * COLS], present: &[u8; ROWS * COLS]) -> [i32; COLS * 5 + PLAYERS + 1] {
+        let mut output = [0; COLS * 5 + PLAYERS + 1];
+        unsafe { poker_recalculate(values.as_ptr(), present.as_ptr(), output.as_mut_ptr()); }
+        output
+    }
+
+    #[test]
+    fn exact_school_bonus_thresholds_and_column_activity() {
+        let mut values = [0; ROWS * COLS];
+        let mut present = [0; ROWS * COLS];
+        for (row, value) in [1, 4, 6, 8, 10, 12].into_iter().enumerate() {
+            values[row * COLS] = value;
+            present[row * COLS] = 1;
+        }
+        let output = calculate(&values, &present);
+        assert_eq!(output[0], 41);
+        assert_eq!(output[1], 500);
+        assert_eq!(output[4], 1);
+        assert_eq!(output[COLS * 5], 41);
+    }
+
+    #[test]
+    fn negative_school_penalty_includes_cross_player_penalty() {
+        let mut values = [0; ROWS * COLS];
+        let mut present = [0; ROWS * COLS];
+        for (row, value) in [-1, -4, -6, -8, -10, -12].into_iter().enumerate() {
+            values[row * COLS] = value;
+            present[row * COLS] = 1;
+        }
+        values[0 * COLS + 3] = 1;
+        present[0 * COLS + 3] = 1;
+        let output = calculate(&values, &present);
+        assert_eq!(output[0], -41);
+        assert_eq!(output[2], -250);
+    }
+
+    #[test]
+    fn incomplete_active_player_is_not_finished() {
+        let mut values = [0; ROWS * COLS];
+        let mut present = [0; ROWS * COLS];
+        values[0] = 1;
+        present[0] = 1;
+        let output = calculate(&values, &present);
+        assert_eq!(output[COLS * 5 + PLAYERS], 0);
+    }
+}
