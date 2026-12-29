@@ -258,6 +258,7 @@ public:
         settings->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 13pt 'Bookman Old Style';border:none;border-radius:8px;padding:12px;");
         right->addWidget(settings);QObject::connect(settings,&QPushButton::clicked,this,[this]{openSettings();});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);
+        outer->addWidget(stage);
         loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
         QTimer::singleShot(0,this,[this]{showSplash();});
