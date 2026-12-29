@@ -63,7 +63,7 @@ pub unsafe extern "C" fn poker_recalculate(
         out[base + 1] = bonus;
         out[base + 2] = penalty;
         out[base + 3] = s + lower + bonus + penalty;
-        out[base + 4] = i32::from(active[c]);
+        out[base + 4] = if active[c] { 1 } else { 0 };
     }
     for p in 0..PLAYERS {
         out[COLS * 5 + p] = (0..3).map(|r| out[(p * 3 + r) * 5 + 3]).sum();
@@ -73,7 +73,7 @@ pub unsafe extern "C" fn poker_recalculate(
         let i = r * COLS + p * 3 + c;
         present[i] != 0 && VALID[r].contains(&values[i])
     })));
-    out[COLS * 5 + PLAYERS] = i32::from(finished);
+    out[COLS * 5 + PLAYERS] = if finished { 1 } else { 0 };
 }
 
 fn main() { std::process::exit(unsafe { poker_qt_run() }); }
