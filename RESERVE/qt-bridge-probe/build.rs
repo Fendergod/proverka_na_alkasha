@@ -18,6 +18,7 @@ fn main() {
         .include(include.join("QtGui"))
         .include(include.join("QtCore"))
         .flag_if_supported("/std:c++17")
+        .flag_if_supported("/Zc:__cplusplus")
         .compile("poker_qt_bridge");
 
     println!("cargo:rerun-if-env-changed=QT_DIR");
