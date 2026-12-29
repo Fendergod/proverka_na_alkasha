@@ -407,14 +407,10 @@ private:
         topRow->setContentsMargins(2,2,2,2);
         topRow->setSpacing(1);
         topRow->addWidget(addIcon(QStringLiteral("icons_port_kbd.png"),[this]{
-            if(!portraitKeyboard)return;
-            portraitKeyboard->setVisible(!portraitKeyboard->isVisible());
-            if(portraitKeyboard->isVisible()){
-                const int w=qMin(330,qMax(240,portraitView->width()*2/3));
-                const int h=qMin(430,qMax(320,portraitView->height()*2/3));
-                portraitKeyboard->setGeometry((portraitView->width()-w)/2,(portraitView->height()-h)/2,w,h);
-                portraitKeyboard->raise();
-            }
+            if(viewOnly||!portraitKeyboard)return;
+            const bool show=portraitKeyboard->isHidden();
+            portraitKeyboard->setVisible(show);
+            if(show)fitPortraitKeyboard();
         }));
         portraitRoundButton=addIcon(QStringLiteral("icons_port_round1.png"),[this]{
             portraitRoundIndex=(portraitRoundIndex+1)%3;
@@ -522,6 +518,14 @@ private:
             if(portraitRoundHeaders[p])portraitRoundHeaders[p]->setText(QStringLiteral("РАУНД %1").arg(portraitRoundIndex+1));
         }
     }
+    void fitPortraitKeyboard(){
+        if(!portraitKeyboard||!portraitView||portraitKeyboard->isHidden())return;
+        const int w=qMin(portraitView->width()-16,qMin(330,qMax(160,portraitView->width()*2/3)));
+        const int h=qMin(portraitView->height()-16,qMin(430,qMax(220,portraitView->height()*2/3)));
+        if(w<=0||h<=0)return;
+        portraitKeyboard->setGeometry((portraitView->width()-w)/2,(portraitView->height()-h)/2,w,h);
+        portraitKeyboard->raise();
+    }
     void updateStageGeometry(){
         if(!centralWidget()||!stageFrame)return;
         const QRect area=centralWidget()->rect();
@@ -533,6 +537,7 @@ private:
         const int y=(area.height()-boxH)/2;
         stageFrame->setGeometry(x,y,boxW,boxH);
         if(portraitView)portraitView->setGeometry(stageFrame->rect());
+        fitPortraitKeyboard();
     }
     void setOrientation(bool vertical){
         portrait=vertical;
