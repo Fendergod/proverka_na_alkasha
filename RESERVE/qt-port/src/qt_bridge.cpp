@@ -152,12 +152,22 @@ protected:
 
 class SplashOverlay final : public QWidget {
     QPixmap image;
-    std::function<void()> onEnter;
+    std::function<void()> onEnter,onMute,onSettings;
     QTimer pulse;
     double phase=0.0;
+    bool muted=false;
+    QRectF speakerRect() const {
+        const qreal size=qMax(48,int(height()*0.068));
+        return QRectF(width()*0.025,height()-size-height()*0.035,size,size);
+    }
+    QRectF settingsRect() const {
+        const qreal size=qMax(48,int(height()*0.068));
+        return QRectF(width()-size-width()*0.025,height()-size-height()*0.035,size,size);
+    }
 public:
-    SplashOverlay(QWidget* parent,const QPixmap& pix,std::function<void()> enter)
-        :QWidget(parent),image(pix),onEnter(std::move(enter)) {
+    SplashOverlay(QWidget* parent,const QPixmap& pix,std::function<void()> enter,
+                  std::function<void()> mute,std::function<void()> settings)
+        :QWidget(parent),image(pix),onEnter(std::move(enter)),onMute(std::move(mute)),onSettings(std::move(settings)) {
         setGeometry(parent->rect());
         setAttribute(Qt::WA_DeleteOnClose,false);
         pulse.setInterval(40);
@@ -165,6 +175,7 @@ public:
         pulse.start();
         raise();
     }
+    void setMuted(bool value){muted=value;update();}
 protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
@@ -180,9 +191,43 @@ protected:
         p.drawText(QRectF(0,h*0.772,w,h*0.045).translated(2,2),Qt::AlignCenter,QStringLiteral("НАЖМИТЕ ДЛЯ ВХОДА В ИГРУ"));
         p.setPen(QColor(245,215,127,alpha));
         p.drawText(QRectF(0,h*0.772,w,h*0.045),Qt::AlignCenter,QStringLiteral("НАЖМИТЕ ДЛЯ ВХОДА В ИГРУ"));
+        auto drawButton=[&](const QRectF& r){
+            p.setPen(QPen(QColor(245,215,127,224),2.5));
+            p.setBrush(QColor(15,15,15,199));
+            p.drawRoundedRect(r,12,12);
+        };
+        const QRectF speaker=speakerRect();
+        drawButton(speaker);
+        const qreal cy=speaker.center().y(),cx=speaker.center().x(),unit=speaker.width();
+        QPolygonF cone;
+        cone<<QPointF(cx-unit*.27,cy-unit*.12)<<QPointF(cx-unit*.12,cy-unit*.12)
+            <<QPointF(cx+unit*.08,cy-unit*.29)<<QPointF(cx+unit*.08,cy+unit*.29)
+            <<QPointF(cx-unit*.12,cy+unit*.12)<<QPointF(cx-unit*.27,cy+unit*.12);
+        p.setPen(Qt::NoPen);p.setBrush(QColor(245,215,127,230));p.drawPolygon(cone);
+        p.setPen(QPen(QColor(245,215,127,230),2.4,Qt::SolidLine,Qt::RoundCap));
+        p.setBrush(Qt::NoBrush);
+        p.drawArc(QRectF(cx-unit*.10,cy-unit*.23,unit*.42,unit*.46),-55*16,110*16);
+        if(muted){
+            p.setPen(QPen(QColor(220,45,45,245),3.0,Qt::SolidLine,Qt::RoundCap));
+            p.drawLine(QPointF(cx-unit*.30,cy-unit*.30),QPointF(cx+unit*.30,cy+unit*.30));
+        }
+        const QRectF gear=settingsRect();
+        drawButton(gear);
+        const QPointF center=gear.center();
+        p.setPen(QPen(QColor(245,215,127,230),2.5));
+        for(int i=0;i<8;i++){
+            const qreal a=i*3.141592653589793/4.0;
+            p.drawLine(QPointF(center.x()+std::cos(a)*unit*.18,center.y()+std::sin(a)*unit*.18),
+                       QPointF(center.x()+std::cos(a)*unit*.34,center.y()+std::sin(a)*unit*.34));
+        }
+        p.setBrush(QColor(245,215,127,230));p.drawEllipse(center,unit*.20,unit*.20);
+        p.setBrush(QColor(15,15,15,255));p.drawEllipse(center,unit*.08,unit*.08);
     }
     void mousePressEvent(QMouseEvent* event) override {
-        if(event->button()==Qt::LeftButton && onEnter){pulse.stop();onEnter();}
+        if(event->button()!=Qt::LeftButton)return;
+        if(speakerRect().contains(event->position())){if(onMute)onMute();return;}
+        if(settingsRect().contains(event->position())){if(onSettings)onSettings();return;}
+        if(onEnter){pulse.stop();onEnter();}
     }
 };
 
@@ -691,6 +736,20 @@ private:
         const int index=choices.indexOf(choice);if(index<0||saveSlots[index].isNull())return;
         if(QMessageBox::question(this,QStringLiteral("Удаление"),QStringLiteral("Удалить выбранное сохранение?"))==QMessageBox::Yes){QJsonArray updated=saveSlots;updated[index]=QJsonValue(QJsonValue::Null);setSlots(updated);}
     }
+    void toggleMute() {
+        muted=!muted;
+        saveSettings();
+        if(splashOverlay)splashOverlay->setMuted(muted);
+        if(muted){
+            musicFadeTimer.stop();
+            if(musicOpened)mciSendStringW(L"pause bgm_track",nullptr,0,nullptr);
+        }else if(musicOpened){
+            mciSendStringW(L"resume bgm_track",nullptr,0,nullptr);
+            musicFadeTimer.start();
+        }else{
+            startBackgroundMusic();
+        }
+    }
     void startBackgroundMusic() {
         if(muted||musicOpened)return;
         const QString path=QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("assets/intro.mp3"));
@@ -720,7 +779,12 @@ private:
             splashOverlay=nullptr;
             if(centralWidget())centralWidget()->show();
             setFocus(Qt::OtherFocusReason);
+        },[this]{
+            toggleMute();
+        },[this]{
+            openSettings();
         });
+        splashOverlay->setMuted(muted);
         splashOverlay->show();
         splashOverlay->raise();
         startBackgroundMusic();
