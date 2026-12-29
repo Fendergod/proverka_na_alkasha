@@ -16,6 +16,8 @@
 #include <QPixmap>
 #include <QIcon>
 #include <QMessageBox>
+#include <QInputDialog>
+#include <QDateTime>
 #include <QFile>
 #include <QDir>
 #include <QFileInfo>
@@ -105,7 +107,7 @@ public:
             auto* b=new QPushButton(top); b->setFlat(true); b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+QString::fromLatin1(icon))); b->setIconSize(QSize(52,52)); b->setMinimumSize(52,52); topLay->addWidget(b,1);
             if(QString::fromLatin1(icon).contains("dice1")) QObject::connect(b,&QPushButton::clicked,this,[this]{ resetGame(); });
             else if(QString::fromLatin1(icon).contains("dice2")) QObject::connect(b,&QPushButton::clicked,this,[this]{ QMessageBox::information(this,QStringLiteral("Правила"),QStringLiteral("Допустимые значения зависят от строки. Итоги, бонусы и штрафы рассчитываются автоматически.")); });
-            else QObject::connect(b,&QPushButton::clicked,this,[this]{ close(); });
+            else QObject::connect(b,&QPushButton::clicked,this,[this]{ openExitMenu(); });
         }
         grid->addWidget(top,0,0,2,1);
         for(int p=0;p<4;p++){
@@ -152,7 +154,7 @@ public:
         for(int r=0;r<2;r++)for(int c=0;c<3;c++){if(!dirs[r][c][0])continue;auto* b=new QPushButton(QString::fromUtf8(dirs[r][c]),rightPanel);nav->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,r,c]{if(r==0&&c==0)move(-1,0);else if(r==0&&c==1)move(0,-1);else if(r==0&&c==2)move(1,0);else move(0,1);});}
         right->addLayout(nav);
         auto* theme=new QPushButton(QStringLiteral("ТЕМА"),rightPanel);right->addWidget(theme);QObject::connect(theme,&QPushButton::clicked,this,[this]{dark=!dark;applyTheme();saveSettings();});
-        auto* save=new QPushButton(QStringLiteral("СОХРАНИТЬ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{saveAutosave();});
+        auto* save=new QPushButton(QStringLiteral("СЛОТЫ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{openSlots(true);});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
         loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
     }
@@ -178,6 +180,71 @@ private:
         settings.insert("key_sound",settings.value("key_sound").toBool(false));
         const QString path=settingsPath();QDir().mkpath(QFileInfo(path).absolutePath());
         QFile out(path);if(out.open(QIODevice::WriteOnly|QIODevice::Truncate))out.write(QJsonDocument(settings).toJson(QJsonDocument::Indented));
+    }
+    QString savesPath() const {
+        QString base=qEnvironmentVariable("APPDATA");
+        if(base.isEmpty())base=QDir::homePath();
+        return QDir(base).filePath("PokerDesktop/poker_saves.json");
+    }
+    QJsonArray getSlots() const {
+        QFile file(savesPath());
+        if(file.exists()&&file.open(QIODevice::ReadOnly)){
+            const auto doc=QJsonDocument::fromJson(file.readAll());
+            if(doc.isArray()&&doc.array().size()==10)return doc.array();
+        }
+        QJsonArray slots;for(int i=0;i<10;i++)slots.append(QJsonValue(QJsonValue::Null));
+        return slots;
+    }
+    void setSlots(const QJsonArray& slots) {
+        const QString path=savesPath();QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile file(path);if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))file.write(QJsonDocument(slots).toJson(QJsonDocument::Indented));
+    }
+    void saveToSlot(int index) {
+        QJsonArray slots=getSlots();
+        QStringList realNames;
+        QJsonArray names;
+        for(int p=0;p<4;p++){
+            QString name=players[p]->text().trimmed();
+            names.append(name);
+            if(!name.isEmpty()&&name.compare(QStringLiteral("ИГРОК-%1").arg(p+1),Qt::CaseInsensitive)!=0)realNames.append(name);
+        }
+        QString defaultName=realNames.isEmpty()?QStringLiteral("Партия"):realNames.join("-");
+        if(!slots[index].isNull())defaultName=slots[index].toObject().value("name").toString();
+        else defaultName+=QStringLiteral(" (")+QDate::currentDate().toString("dd.MM.yy")+QStringLiteral(")");
+        bool accepted=false;
+        const QString name=QInputDialog::getText(this,QStringLiteral("Сохранение"),QStringLiteral("Название партии:"),QLineEdit::Normal,defaultName,&accepted).trimmed();
+        if(!accepted)return;
+        QJsonArray gridJson;for(int r=0;r<R;r++){QJsonArray row;for(int c=0;c<C;c++)row.append(cells[r][c]);gridJson.append(row);}
+        QJsonObject item;item.insert("name",name.isEmpty()?QStringLiteral("Партия #%1").arg(index+1):name);item.insert("grid",gridJson);item.insert("players",names);
+        slots[index]=item;setSlots(slots);
+    }
+    void loadFromSlot(int index) {
+        const QJsonObject item=getSlots()[index].toObject();
+        if(item.isEmpty())return;
+        const QJsonArray gridJson=item.value("grid").toArray();if(gridJson.size()!=R)return;
+        for(int r=0;r<R;r++){const QJsonArray row=gridJson[r].toArray();if(row.size()!=C)return;}
+        for(int r=0;r<R;r++){const QJsonArray row=gridJson[r].toArray();for(int c=0;c<C;c++)cells[r][c]=row[c].toString();}
+        const QJsonArray names=item.value("players").toArray();
+        for(int p=0;p<4;p++)players[p]->setText(p<names.size()?names[p].toString():QStringLiteral("ИГРОК-%1").arg(p+1));
+        refreshSelection();recalculate();saveAutosave();
+    }
+    void openSlots(bool saving) {
+        const QJsonArray slots=getSlots();QStringList choices;
+        for(int i=0;i<10;i++){const QJsonObject item=slots[i].toObject();choices<<QStringLiteral("%1. %2").arg(i+1).arg(item.isEmpty()?QStringLiteral("Пусто"):item.value("name").toString());}
+        bool accepted=false;const QString choice=QInputDialog::getItem(this,saving?QStringLiteral("Сохранить партию"):QStringLiteral("Загрузить партию"),QStringLiteral("Слот:"),choices,0,false,&accepted);
+        if(!accepted)return;
+        const int index=choices.indexOf(choice);if(index<0)return;
+        if(saving){saveToSlot(index);return;}
+        if(slots[index].isNull()){QMessageBox::information(this,QStringLiteral("Загрузка"),QStringLiteral("Этот слот пуст."));return;}
+        if(QMessageBox::question(this,QStringLiteral("Загрузка"),QStringLiteral("Загрузить выбранную партию?"))==QMessageBox::Yes)loadFromSlot(index);
+    }
+    void openExitMenu() {
+        const QStringList actions={QStringLiteral("Продолжить"),QStringLiteral("Сохранить партию"),QStringLiteral("Загрузить партию"),QStringLiteral("Выход")};
+        bool accepted=false;const QString action=QInputDialog::getItem(this,QStringLiteral("Меню"),QStringLiteral("Действие:"),actions,0,false,&accepted);
+        if(!accepted||action==actions[0])return;
+        if(action==actions[1])openSlots(true);
+        else if(action==actions[2])openSlots(false);
+        else if(action==actions[3])QApplication::quit();
     }
     QString autosavePath() const {
         QString base=qEnvironmentVariable("APPDATA");
