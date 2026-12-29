@@ -345,9 +345,14 @@ private:
 protected:
     void keyPressEvent(QKeyEvent* e) override {
         if(e->key()>=Qt::Key_0&&e->key()<=Qt::Key_9){enterKey(QString::number(e->key()-Qt::Key_0));return;}
-        if(e->key()==Qt::Key_Minus){enterKey("−");return;}if(e->key()==Qt::Key_Backspace){enterKey("⌫");return;}
-        if(e->key()==Qt::Key_Up){move(-1,0);return;}if(e->key()==Qt::Key_Down){move(1,0);return;}
-        if(e->key()==Qt::Key_Left){move(0,-1);return;}if(e->key()==Qt::Key_Right){move(0,1);return;}
+        if(e->key()==Qt::Key_Minus){enterKey("−");return;}
+        if(e->key()==Qt::Key_Backspace||e->key()==Qt::Key_Delete){enterKey("⌫");return;}
+        if(e->key()==Qt::Key_Up){move(-1,0);return;}
+        if(e->key()==Qt::Key_Down||e->key()==Qt::Key_Return||e->key()==Qt::Key_Enter){move(1,0);return;}
+        if(e->key()==Qt::Key_Left){move(0,-1);return;}
+        if(e->key()==Qt::Key_Right){move(0,1);return;}
+        if(e->key()==Qt::Key_Escape){openExitMenu();return;}
+        if(e->key()==Qt::Key_F11){if(isFullScreen())showNormal();else showFullScreen();return;}
         QMainWindow::keyPressEvent(e);
     }
 };
