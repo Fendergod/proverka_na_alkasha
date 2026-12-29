@@ -1,0 +1,31 @@
+name: Rust toolchain check
+
+on:
+  push:
+    branches: [rust-port-work]
+    paths:
+      - "RESERVE/**"
+      - ".github/workflows/rust-toolchain-check.yml"
+  pull_request:
+    paths:
+      - "RESERVE/**"
+      - ".github/workflows/rust-toolchain-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Show toolchain
+        run: |
+          rustc --version
+          cargo --version
+      - name: Check Rust project
+        run: cargo check --manifest-path RESERVE/Cargo.toml
