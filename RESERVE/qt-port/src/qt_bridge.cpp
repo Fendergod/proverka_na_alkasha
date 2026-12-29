@@ -318,6 +318,7 @@ public:
         settings->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 13pt 'Bookman Old Style';border:none;border-radius:8px;padding:12px;");
         right->addWidget(settings);QObject::connect(settings,&QPushButton::clicked,this,[this]{openSettings();});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);
+        buildPortraitView();
         stage->setGeometry(root->rect());
         loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
@@ -325,6 +326,107 @@ public:
             QTimer::singleShot(0,this,[this]{showSplash();});
     }
 private:
+    void buildPortraitView(){
+        portraitView=new QWidget(stageFrame);
+        portraitView->setObjectName("PortraitPanel");
+        auto* outer=new QHBoxLayout(portraitView);
+        outer->setContentsMargins(0,0,0,0);
+        outer->setSpacing(1);
+        auto* controls=new QWidget(portraitView);
+        auto* controlGrid=new QGridLayout(controls);
+        controlGrid->setContentsMargins(0,0,0,0);
+        controlGrid->setSpacing(0);
+        auto* bg=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_left_full2.png"),controls);
+        controlGrid->addWidget(bg,0,0,23,1);
+        for(int r=0;r<23;r++)controlGrid->setRowStretch(r,r==0?13:r==1?9:10);
+        auto addIcon=[this,controls](const QString& file,std::function<void()> action){
+            auto* b=new QPushButton(controls);
+            b->setFlat(true);
+            b->setCursor(Qt::PointingHandCursor);
+            b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+file));
+            b->setIconSize(QSize(48,48));
+            b->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;}");
+            QObject::connect(b,&QPushButton::clicked,this,[action]{if(action)action();});
+            return b;
+        };
+        auto* top=new QWidget(controls);
+        auto* topRow=new QHBoxLayout(top);
+        topRow->setContentsMargins(2,2,2,2);
+        topRow->setSpacing(1);
+        topRow->addWidget(addIcon(QStringLiteral("icons_port_kbd.png"),[this]{
+            QMessageBox::information(this,QStringLiteral("Клавиатура"),QStringLiteral("Ввод: цифры 0–9 и Backspace. Навигация: стрелки."));
+        }));
+        topRow->addWidget(addIcon(QStringLiteral("icons_port_round1.png"),[this]{
+            portraitRoundIndex=(portraitRoundIndex+1)%3;
+            refreshSelection();
+            recalculate();
+        }));
+        topRow->addWidget(addIcon(QStringLiteral("icons_rules_port.png"),[this]{showRules();}));
+        controlGrid->addWidget(top,0,0);
+        auto* bottom=new QWidget(controls);
+        auto* bottomRow=new QHBoxLayout(bottom);
+        bottomRow->setContentsMargins(2,2,2,2);
+        bottomRow->setSpacing(1);
+        bottomRow->addWidget(addIcon(QStringLiteral("icons_port_reset1.png"),[this]{resetGame();}));
+        bottomRow->addWidget(addIcon(QStringLiteral("icons_port_exit1.png"),[this]{openExitMenu();}));
+        controlGrid->addWidget(bottom,22,0);
+        outer->addWidget(controls,48);
+        auto* table=new QWidget(portraitView);
+        auto* grid=new QGridLayout(table);
+        grid->setContentsMargins(0,0,0,0);
+        grid->setSpacing(1);
+        for(int p=0;p<4;p++)grid->setColumnStretch(p,13);
+        for(int r=0;r<23;r++)grid->setRowStretch(r,r==0?13:r==1?9:10);
+        for(int p=0;p<4;p++){
+            auto* name=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),table);
+            name->setReadOnly(true);
+            name->setFocusPolicy(Qt::NoFocus);
+            portraitNames[p]=name;
+            grid->addWidget(name,0,p);
+        }
+        for(int rr=0;rr<21;rr++){
+            const int gr=rr+2;
+            if(rr<=5||(rr>=7&&rr<=16)){
+                const int dataRow=rr<=5?rr:rr-1;
+                for(int p=0;p<4;p++){
+                    auto* cell=new CellLabel(table);
+                    cell->setObjectName("CellNormal");
+                    portraitInputs[dataRow][p]=cell;
+                    cell->clicked=[this,dataRow,p]{selectCell(dataRow,p*3+portraitRoundIndex);};
+                    grid->addWidget(cell,gr,p);
+                }
+            }else{
+                for(int p=0;p<4;p++){
+                    auto* cell=new QLabel(table);
+                    cell->setAlignment(Qt::AlignCenter);
+                    const char* style=rr==6?"CalcSchool":rr==17?"CalcBonusCell":rr==18?"CalcPenalty":"CalcBlack";
+                    cell->setObjectName(style);
+                    if(rr==6)portraitSchool[p]=cell;
+                    else if(rr==17)portraitBonus[p]=cell;
+                    else if(rr==18)portraitPenalty[p]=cell;
+                    else if(rr==19)portraitRound[p]=cell;
+                    else portraitTotal[p]=cell;
+                    grid->addWidget(cell,gr,p);
+                }
+            }
+        }
+        outer->addWidget(table,52);
+        portraitView->hide();
+    }
+    void setOrientation(bool vertical){
+        portrait=vertical;
+        if(landscapePanel)landscapePanel->setVisible(!vertical);
+        if(rightPanel)rightPanel->setVisible(!vertical);
+        if(portraitView){
+            portraitView->setGeometry(stageFrame->rect());
+            portraitView->setVisible(vertical);
+            if(vertical)portraitView->raise();
+        }
+        if(stageFrame)stageFrame->update();
+        if(centralWidget())centralWidget()->updateGeometry();
+        refreshSelection();
+        recalculate();
+    }
     QString settingsPath() const {
         QString base=qEnvironmentVariable("APPDATA");
         if(base.isEmpty())base=QDir::homePath();
@@ -669,7 +771,7 @@ private:
         };
 
         addSettingRow(QStringLiteral("СВЕТЛАЯ ТЕМА"),QStringLiteral("ТЁМНАЯ ТЕМА"),dark,[this](bool on){dark=on;applyTheme();saveSettings();});
-        addSettingRow(QStringLiteral("ГОРИЗОНТАЛЬНАЯ"),QStringLiteral("ВЕРТИКАЛЬНАЯ"),portrait,[this](bool on){portrait=on;saveSettings();});
+        addSettingRow(QStringLiteral("ГОРИЗОНТАЛЬНАЯ"),QStringLiteral("ВЕРТИКАЛЬНАЯ"),portrait,[this](bool on){setOrientation(on);saveSettings();});
         addSettingRow(QStringLiteral("РУЧНОЙ ПЕРЕХОД"),QStringLiteral("АВТОПЕРЕХОД"),autoStep,[this](bool on){autoStep=on;saveSettings();});
         addSettingRow(QStringLiteral("ЗВУК КНОПОК: ВЫКЛ"),QStringLiteral("ЗВУК КНОПОК: ВКЛ"),keySound,[this](bool on){keySound=on;saveSettings();if(on&&!muted)playKeySound(true);});
 
