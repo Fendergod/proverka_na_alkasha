@@ -124,9 +124,6 @@ public:
         const QStringList rowLabels={"1","2","3","4","5","6","ШКОЛА","7","8","9","10","11","12","13","14","15","16","БОНУС","ШТРАФ","ИТОГ РАУНДА","ИТОГ ИГРЫ"};
         for(int rr=0;rr<rowLabels.size();rr++){
             int gr=rr+2;
-            auto* hdr=new QLabel(rowLabels[rr],left); hdr->setAlignment(Qt::AlignCenter);
-            hdr->setStyleSheet("color:#FFEA00;background:#000000;border:1px solid #FFFFFF;font: bold 12pt 'Bookman Old Style';");
-            grid->addWidget(hdr,gr,0);
             if(rr<=5 || (rr>=7 && rr<=16)){
                 const int dataRow = rr<=5 ? rr : rr-1;
                 for(int c=0;c<C;c++){
