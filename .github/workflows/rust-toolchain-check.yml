@@ -1,4 +1,5 @@
 name: Rust toolchain check
+# Rebuild after desktop UI source updates.
 
 on:
   push:
