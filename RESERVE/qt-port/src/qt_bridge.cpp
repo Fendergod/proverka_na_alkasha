@@ -81,6 +81,7 @@ class PokerWindow final : public QMainWindow {
     std::array<QLabel*,4> totalLabels{};
     int selectedRow=0, selectedCol=0;
     bool dark=false;
+    QString sessionId;
     QWidget* rightPanel=nullptr;
 public:
     PokerWindow() {
@@ -164,7 +165,7 @@ private:
         for(int r=0;r<R;r++){QJsonArray row;for(int c=0;c<C;c++)row.append(cells[r][c]);gridJson.append(row);}
         QJsonArray names;
         for(int p=0;p<4;p++){QString name=players[p]?players[p]->text().trimmed():QString();if(name.isEmpty())name=QStringLiteral("ИГРОК-%1").arg(p+1);names.append(name);}
-        QJsonObject payload;payload.insert("grid",gridJson);payload.insert("players",names);payload.insert("session_id",QString());
+        QJsonObject payload;payload.insert("grid",gridJson);payload.insert("players",names);payload.insert("session_id",sessionId);
         const QString path=autosavePath();QDir().mkpath(QFileInfo(path).absolutePath());
         QFile file(path);if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))file.write(QJsonDocument(payload).toJson(QJsonDocument::Compact));
     }
@@ -172,7 +173,7 @@ private:
         QFile file(autosavePath());if(!file.exists()||!file.open(QIODevice::ReadOnly))return;
         QJsonParseError error;const auto doc=QJsonDocument::fromJson(file.readAll(),&error);
         if(error.error!=QJsonParseError::NoError||!doc.isObject())return;
-        const QJsonObject payload=doc.object();const QJsonArray gridJson=payload.value("grid").toArray();
+        const QJsonObject payload=doc.object();sessionId=payload.value("session_id").toString();const QJsonArray gridJson=payload.value("grid").toArray();
         if(gridJson.size()!=R)return;
         for(int r=0;r<R;r++){const QJsonArray row=gridJson[r].toArray();if(row.size()!=C)return;for(int c=0;c<C;c++)cells[r][c]=row[c].toString();}
         const QJsonArray names=payload.value("players").toArray();
