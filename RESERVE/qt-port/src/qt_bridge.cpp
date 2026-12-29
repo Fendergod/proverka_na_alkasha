@@ -150,12 +150,34 @@ public:
         auto* nav=new QGridLayout();const char* dirs[2][3]={{"↑","←","↓"},{"","→",""}};
         for(int r=0;r<2;r++)for(int c=0;c<3;c++){if(!dirs[r][c][0])continue;auto* b=new QPushButton(QString::fromUtf8(dirs[r][c]),rightPanel);nav->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,r,c]{if(r==0&&c==0)move(-1,0);else if(r==0&&c==1)move(0,-1);else if(r==0&&c==2)move(1,0);else move(0,1);});}
         right->addLayout(nav);
-        auto* theme=new QPushButton(QStringLiteral("ТЕМА"),rightPanel);right->addWidget(theme);QObject::connect(theme,&QPushButton::clicked,this,[this]{dark=!dark;applyTheme();});
+        auto* theme=new QPushButton(QStringLiteral("ТЕМА"),rightPanel);right->addWidget(theme);QObject::connect(theme,&QPushButton::clicked,this,[this]{dark=!dark;applyTheme();saveSettings();});
         auto* save=new QPushButton(QStringLiteral("СОХРАНИТЬ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{saveAutosave();});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
-        restoreAutosave();applyTheme();refreshSelection();recalculate();
+        loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
     }
 private:
+    QString settingsPath() const {
+        QString base=qEnvironmentVariable("APPDATA");
+        if(base.isEmpty())base=QDir::homePath();
+        return QDir(base).filePath("PokerDesktop/poker_settings.json");
+    }
+    void loadSettings() {
+        QFile file(settingsPath());if(!file.exists()||!file.open(QIODevice::ReadOnly))return;
+        const auto doc=QJsonDocument::fromJson(file.readAll());
+        if(doc.isObject())dark=doc.object().value("theme").toString("light")=="dark";
+    }
+    void saveSettings() {
+        QJsonObject settings;
+        QFile file(settingsPath());
+        if(file.exists()&&file.open(QIODevice::ReadOnly)){const auto doc=QJsonDocument::fromJson(file.readAll());if(doc.isObject())settings=doc.object();}
+        settings.insert("muted",settings.value("muted").toBool(false));
+        settings.insert("theme",dark?QString("dark"):QString("light"));
+        settings.insert("orientation",settings.value("orientation").toString("landscape"));
+        settings.insert("auto_step",settings.value("auto_step").toBool(false));
+        settings.insert("key_sound",settings.value("key_sound").toBool(false));
+        const QString path=settingsPath();QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile out(path);if(out.open(QIODevice::WriteOnly|QIODevice::Truncate))out.write(QJsonDocument(settings).toJson(QJsonDocument::Indented));
+    }
     QString autosavePath() const {
         QString base=qEnvironmentVariable("APPDATA");
         if(base.isEmpty())base=QDir::homePath();
@@ -192,7 +214,7 @@ private:
                 cells[selectedRow][selectedCol].clear();recalculate();saveAutosave();
             }
         }
-        selectedRow=row;selectedCol=column;refreshSelection();
+        selectedRow=row;selectedCol=column;setFocus(Qt::OtherFocusReason);refreshSelection();
     }
     void enterKey(const QString& key){
         const QString current=cells[selectedRow][selectedCol];
