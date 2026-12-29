@@ -878,9 +878,9 @@ private:
         mciSendStringW(L"stop bgm_track",nullptr,0,nullptr);
         mciSendStringW(L"close bgm_track",nullptr,0,nullptr);
     }
-    void startBackgroundMusic() {
+    void startMusicFile(const QString& fileName) {
         if(muted||musicOpened)return;
-        const QString path=QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("assets/intro.mp3"));
+        const QString path=QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("assets/")+fileName);
         if(!QFile::exists(path))return;
         const std::wstring native=QDir::toNativeSeparators(path).toStdWString();
         mciSendStringW(L"stop bgm_track",nullptr,0,nullptr);
@@ -893,6 +893,8 @@ private:
         mciSendStringW(L"play bgm_track repeat",nullptr,0,nullptr);
         musicFadeTimer.start();
     }
+    void startBackgroundMusic(){startMusicFile(QStringLiteral("intro.mp3"));}
+    void startExitMusic(){startMusicFile(QStringLiteral("exit.mp3"));}
     void showSplash() {
         QStringList candidates={QStringLiteral("splash.png"),QStringLiteral("splash.jpg"),QStringLiteral("splash.jpeg")};
         QPixmap pix;
@@ -919,6 +921,7 @@ private:
         startBackgroundMusic();
     }
     void openExitMenu() {
+        if(!viewOnly)startExitMusic();
         for(;;) {
             int action=0;
             QDialog dialog(this);
@@ -955,9 +958,10 @@ private:
             layout->addLayout(grid);
             dialog.exec();
             if(action==1){openSlots(true);continue;}
-            if(action==2){if(openSlots(false))return;continue;}
-            if(action==3){showSplash();return;}
-            if(action==4){QApplication::quit();return;}
+            if(action==2){if(openSlots(false)){stopBackgroundMusic();return;}continue;}
+            if(action==3){stopBackgroundMusic();showSplash();return;}
+            if(action==4){stopBackgroundMusic();QApplication::quit();return;}
+            stopBackgroundMusic();
             return;
         }
     }
