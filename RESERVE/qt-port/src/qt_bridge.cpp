@@ -214,6 +214,7 @@ class PokerWindow final : public QMainWindow {
     std::array<std::array<CellLabel*,4>,R> portraitInputs{};
     std::array<QLabel*,4> portraitSchool{},portraitBonus{},portraitPenalty{},portraitRound{},portraitTotal{};
     std::array<QLineEdit*,4> portraitNames{};
+    std::array<QLabel*,4> portraitRoundHeaders{};
     int portraitRoundIndex=0;
     QPushButton* portraitRoundButton=nullptr;
     bool viewOnly=false;
@@ -321,7 +322,7 @@ public:
         right->addStretch(1);stageLay->addWidget(rightPanel,1);
         buildPortraitView();
         stage->setGeometry(root->rect());
-        loadSettings();restoreAutosave();applyTheme();setOrientation(portrait);refreshSelection();recalculate();
+        loadSettings();restoreAutosave();applyTheme();setOrientation(portrait);if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_PORTRAIT")==1)setOrientation(true);refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
         if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")!=1)
             QTimer::singleShot(0,this,[this]{showSplash();});
@@ -388,6 +389,11 @@ private:
                 saveAutosave();
             });
             grid->addWidget(name,0,p);
+            auto* roundHeader=new QLabel(QStringLiteral("РАУНД %1").arg(portraitRoundIndex+1),table);
+            roundHeader->setObjectName("RoundHdr");
+            roundHeader->setAlignment(Qt::AlignCenter);
+            portraitRoundHeaders[p]=roundHeader;
+            grid->addWidget(roundHeader,1,p);
         }
         for(int rr=0;rr<21;rr++){
             const int gr=rr+2;
@@ -423,7 +429,10 @@ private:
             const QString icon=QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_port_round%1.png").arg(portraitRoundIndex+1);
             portraitRoundButton->setIcon(QIcon(icon));
         }
-        for(int p=0;p<4;p++)if(portraitNames[p]&&players[p])portraitNames[p]->setText(players[p]->text());
+        for(int p=0;p<4;p++){
+            if(portraitNames[p]&&players[p])portraitNames[p]->setText(players[p]->text());
+            if(portraitRoundHeaders[p])portraitRoundHeaders[p]->setText(QStringLiteral("РАУНД %1").arg(portraitRoundIndex+1));
+        }
     }
     void setOrientation(bool vertical){
         portrait=vertical;
