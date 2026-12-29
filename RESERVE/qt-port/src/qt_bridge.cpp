@@ -521,12 +521,24 @@ private:
             if(portraitRoundHeaders[p])portraitRoundHeaders[p]->setText(QStringLiteral("РАУНД %1").arg(portraitRoundIndex+1));
         }
     }
+    void updateStageGeometry(){
+        if(!centralWidget()||!stageFrame)return;
+        const QRect area=centralWidget()->rect();
+        const double targetRatio=portrait?(9.0/16.0):(16.0/9.0);
+        int boxW=area.width(),boxH=area.height();
+        if(double(boxW)/qMax(1,boxH)>targetRatio)boxW=int(boxH*targetRatio);
+        else boxH=int(boxW/targetRatio);
+        const int x=(area.width()-boxW)/2;
+        const int y=(area.height()-boxH)/2;
+        stageFrame->setGeometry(x,y,boxW,boxH);
+        if(portraitView)portraitView->setGeometry(stageFrame->rect());
+    }
     void setOrientation(bool vertical){
         portrait=vertical;
+        updateStageGeometry();
         if(landscapePanel)landscapePanel->setVisible(!vertical);
         if(rightPanel)rightPanel->setVisible(!vertical);
         if(portraitView){
-            portraitView->setGeometry(stageFrame->rect());
             portraitView->setVisible(vertical);
             if(vertical)portraitView->raise();
         }
@@ -1338,16 +1350,7 @@ private:
 protected:
     void resizeEvent(QResizeEvent* e) override {
         QMainWindow::resizeEvent(e);
-        if(centralWidget()) {
-            const QRect area=centralWidget()->rect();
-            const double targetRatio=portrait?(9.0/16.0):(16.0/9.0);
-            int boxW=area.width(),boxH=area.height();
-            if(double(boxW)/qMax(1,boxH)>targetRatio) boxW=int(boxH*targetRatio);
-            else boxH=int(boxW/targetRatio);
-            const int x=(area.width()-boxW)/2;
-            const int y=(area.height()-boxH)/2;
-            if(stageFrame){stageFrame->setGeometry(x,y,boxW,boxH);if(portraitView)portraitView->setGeometry(stageFrame->rect());}
-        }
+        updateStageGeometry();
         if(leaderCloseButton&&leaderCloseButton->isVisible()&&centralWidget())
             leaderCloseButton->move(qMax(10,centralWidget()->width()-68),14);
     }
