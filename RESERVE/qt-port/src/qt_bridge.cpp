@@ -273,7 +273,8 @@ class PokerWindow final : public QMainWindow {
     std::array<std::array<CellLabel*,4>,R> portraitInputs{};
     std::array<QLabel*,4> portraitSchool{},portraitBonus{},portraitPenalty{},portraitRound{},portraitTotal{};
     std::array<QLineEdit*,4> portraitNames{};
-    std::array<QLabel*,4> portraitRoundHeaders{};
+    QLabel* portraitRoundTitle=nullptr;
+    QLabel* portraitGameTitle=nullptr;
     int portraitRoundIndex=0;
     bool portraitKeyboardLocked=false;
     QPushButton* portraitKeyboardButton=nullptr;
@@ -448,14 +449,21 @@ private:
         });
         topRow->addWidget(portraitRoundButton);
         topRow->addWidget(addIcon(QStringLiteral("icons_btn_dice2.png"),[this]{showRules();}));
-        controlGrid->addWidget(top,0,0);
-        auto* bottom=new QWidget(controls);
-        auto* bottomRow=new QHBoxLayout(bottom);
-        bottomRow->setContentsMargins(2,2,2,2);
-        bottomRow->setSpacing(1);
-        bottomRow->addWidget(addIcon(QStringLiteral("icons_port_reset1.png"),[this]{resetGame();}));
-        bottomRow->addWidget(addIcon(QStringLiteral("icons_port_exit1.png"),[this]{openExitMenu();}));
-        controlGrid->addWidget(bottom,22,0);
+        controlGrid->addWidget(top,0,0,2,1);
+        auto* bottomLabels=new QWidget(controls);
+        bottomLabels->setStyleSheet("background:transparent;");
+        auto* bottomLabelLayout=new QVBoxLayout(bottomLabels);
+        bottomLabelLayout->setContentsMargins(0,0,0,0);
+        bottomLabelLayout->setSpacing(0);
+        portraitRoundTitle=new QLabel(QStringLiteral("ИТОГИ РАУНДА №%1").arg(portraitRoundIndex+1),bottomLabels);
+        portraitRoundTitle->setAlignment(Qt::AlignCenter);
+        portraitRoundTitle->setStyleSheet("background:transparent;color:#FFEA00;font:bold 10pt Impact;padding:0px;");
+        portraitGameTitle=new QLabel(QStringLiteral("ИТОГИ ИГРЫ"),bottomLabels);
+        portraitGameTitle->setAlignment(Qt::AlignCenter);
+        portraitGameTitle->setStyleSheet("background:transparent;color:#FFEA00;font:bold 10pt Impact;padding:0px;");
+        bottomLabelLayout->addWidget(portraitRoundTitle);
+        bottomLabelLayout->addWidget(portraitGameTitle);
+        controlGrid->addWidget(bottomLabels,21,0,2,1);
         outer->addWidget(controls,48);
         auto* table=new QWidget(portraitView);
         table->setMinimumWidth(0);
@@ -465,6 +473,14 @@ private:
         grid->setSpacing(1);
         for(int p=0;p<4;p++)grid->setColumnStretch(p,13);
         for(int r=0;r<23;r++)grid->setRowStretch(r,r==0?13:r==1?9:10);
+        auto* topRight=new QWidget(table);
+        auto* topRightLayout=new QHBoxLayout(topRight);
+        topRightLayout->setContentsMargins(0,0,0,0);
+        topRightLayout->setSpacing(2);
+        topRightLayout->addStretch(1);
+        topRightLayout->addWidget(addIcon(QStringLiteral("icons_port_reset1.png"),[this]{if(!viewOnly)resetGame();}));
+        topRightLayout->addWidget(addIcon(QStringLiteral("icons_port_exit1.png"),[this]{if(!viewOnly)openExitMenu();}));
+        grid->addWidget(topRight,0,0,1,4);
         for(int p=0;p<4;p++){
             auto* name=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),table);
             name->setMinimumWidth(0);
@@ -474,13 +490,7 @@ private:
                 if(players[p]&&players[p]->text()!=value)players[p]->setText(value);
                 saveAutosave();
             });
-            grid->addWidget(name,0,p);
-            auto* roundHeader=new QLabel(QStringLiteral("РАУНД %1").arg(portraitRoundIndex+1),table);
-            roundHeader->setObjectName("RoundHdr");
-            roundHeader->setAlignment(Qt::AlignCenter);
-            roundHeader->setStyleSheet("font: bold 8pt 'Bookman Old Style'; padding: 0px;");
-            portraitRoundHeaders[p]=roundHeader;
-            grid->addWidget(roundHeader,1,p);
+            grid->addWidget(name,1,p);
         }
         for(int rr=0;rr<21;rr++){
             const int gr=rr+2;
@@ -540,10 +550,9 @@ private:
             const QString icon=QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_port_round%1.png").arg(portraitRoundIndex+1);
             portraitRoundButton->setIcon(QIcon(icon));
         }
-        for(int p=0;p<4;p++){
+        for(int p=0;p<4;p++)
             if(portraitNames[p]&&players[p])portraitNames[p]->setText(players[p]->text());
-            if(portraitRoundHeaders[p])portraitRoundHeaders[p]->setText(QStringLiteral("РАУНД %1").arg(portraitRoundIndex+1));
-        }
+        if(portraitRoundTitle)portraitRoundTitle->setText(QStringLiteral("ИТОГИ РАУНДА №%1").arg(portraitRoundIndex+1));
     }
     void fitPortraitKeyboard(){
         if(!portraitKeyboard||!portraitView||portraitKeyboard->isHidden())return;
