@@ -124,7 +124,7 @@ protected:
         const QColor bg=dark?QColor("#3E4147"):QColor("#FFFFFF");
         const QColor fg=dark?QColor("#FFFFFF"):QColor("#263238");
         p.fillRect(rect(),bg);
-        p.setPen(QPen(isDown()?QColor("#FFEA00"):(dark?QColor("#1C1E22"):QColor("#37474F"),isDown()?2:1));
+        p.setPen(QPen(isDown()?QColor("#FFEA00"):(dark?QColor("#1C1E22"):QColor("#37474F")),isDown()?2:1));
         p.setBrush(Qt::NoBrush);
         p.drawRect(rect().adjusted(1,1,-1,-1));
         const qreal unit=qMin(width(),height());
