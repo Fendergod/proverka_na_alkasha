@@ -132,6 +132,14 @@ jobs:
             Write-Host "Qt portrait rules overlay screenshot captured."
 
             $env:POKER_QT_SMOKE_PORTRAIT = "0"
+            $env:POKER_QT_SMOKE_RULES = "1"
+            $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-landscape-rules.png")
+            $landscapeRulesProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-landscape-rules-stdout.txt" -RedirectStandardError "qt-landscape-rules-stderr.txt"
+            if ($landscapeRulesProc.ExitCode -ne 0) { throw "Landscape rules stack smoke process failed." }
+            if (!(Test-Path qt-smoke-landscape-rules.png) -or (Get-Item qt-smoke-landscape-rules.png).Length -lt 20000) { throw "Landscape rules screenshot is missing or too small." }
+            Write-Host "Qt landscape rules stack screenshot captured."
+
+            $env:POKER_QT_SMOKE_PORTRAIT = "0"
             $env:POKER_QT_SMOKE_RULES = "0"
             $env:POKER_QT_SMOKE_SPLASH = "1"
             $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-splash.png")
@@ -160,6 +168,7 @@ jobs:
             dist/qt-smoke.png
             dist/qt-smoke-portrait.png
             dist/qt-smoke-rules.png
+            dist/qt-smoke-landscape-rules.png
             dist/qt-smoke-splash.png
             dist/qt-smoke-standalone.png
             dist/qt-smoke-result.txt
