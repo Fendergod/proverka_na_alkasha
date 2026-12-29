@@ -70,6 +70,11 @@ jobs:
         env:
           QT_DIR: C:\Qt\6.8.3\msvc2022_64
         run: cargo build --release --manifest-path RESERVE/qt-port/Cargo.toml
+      - name: Run Rust Qt port logic tests
+        shell: pwsh
+        env:
+          QT_DIR: C:\Qt\6.8.3\msvc2022_64
+        run: cargo test --manifest-path RESERVE/qt-port/Cargo.toml
       - name: Package Qt runtime and original assets
         shell: pwsh
         env:
