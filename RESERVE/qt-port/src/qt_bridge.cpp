@@ -1016,24 +1016,35 @@ protected:
 };
 
 extern "C" int poker_qt_run(){
+    const bool smoke=qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")==1;
+    const QString smokeLogPath=QStringLiteral("qt-smoke-result.txt");
+    auto mark=[&](const QByteArray& value){
+        if(!smoke)return;
+        QFile log(smokeLogPath);
+        if(log.open(QIODevice::WriteOnly|QIODevice::Append)){log.write(value);log.write("\\n");}
+    };
+    if(smoke){QFile log(smokeLogPath);if(log.open(QIODevice::WriteOnly|QIODevice::Truncate))log.write("entry\\n");}
     int argc=1; char name[]="poker-offline-qt"; char* argv[]={name,nullptr};
     QApplication app(argc,argv);
+    mark("qapplication-created");
     PokerWindow window;
-    const bool smoke=qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")==1;
-    if(smoke){ window.resize(1600,900); window.show(); }
+    mark("window-constructed");
+    if(smoke){ window.resize(1600,900); window.show(); window.raise(); window.activateWindow(); }
     else { window.showFullScreen(); }
+    mark("window-shown");
     if(smoke){
-        QTimer::singleShot(1800,&app,[&app,&window]{
+        QTimer::singleShot(1800,&app,[&app,&window,mark]{
+            mark("timer-fired");
             QCoreApplication::processEvents();
             const QString output=qEnvironmentVariable("POKER_QT_SMOKE_OUTPUT",QStringLiteral("qt-smoke.png"));
             const QPixmap shot=window.grab();
             const bool saved=!shot.isNull() && shot.save(output,"PNG");
-            QFile log(QStringLiteral("qt-smoke-result.txt"));
-            if(log.open(QIODevice::WriteOnly|QIODevice::Truncate)){
-                log.write(saved ? QByteArray("saved ") + QByteArray::number(shot.width()) + "x" + QByteArray::number(shot.height()) : QByteArray("grab-or-save-failed"));
-            }
+            mark(saved ? QByteArray("screenshot-saved-")+QByteArray::number(shot.width())+"x"+QByteArray::number(shot.height()) : QByteArray("grab-or-save-failed"));
             app.exit(saved ? 0 : 2);
         });
     }
-    return app.exec();
+    mark("enter-event-loop");
+    const int result=app.exec();
+    mark(QByteArray("event-loop-exited-")+QByteArray::number(result));
+    return result;
 }
