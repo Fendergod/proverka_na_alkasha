@@ -363,6 +363,7 @@ private:
             returnToSettingsAfterLeader=true;
             dialog.accept();
             openLeaders();
+            if(!hasViewBackup)returnToSettingsAfterLeader=false;
         });
         auto* close=new QPushButton(QStringLiteral("ЗАКРЫТЬ"),&dialog);layout->addWidget(close);
         QObject::connect(close,&QPushButton::clicked,&dialog,&QDialog::accept);
