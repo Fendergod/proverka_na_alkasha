@@ -1017,12 +1017,22 @@ protected:
 
 extern "C" int poker_qt_run(){
     int argc=1; char name[]="poker-offline-qt"; char* argv[]={name,nullptr};
-    QApplication app(argc,argv); PokerWindow window; window.showFullScreen();
-    if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")==1){
-        QTimer::singleShot(1200,&app,[&app,&window]{
+    QApplication app(argc,argv);
+    PokerWindow window;
+    const bool smoke=qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")==1;
+    if(smoke){ window.resize(1600,900); window.show(); }
+    else { window.showFullScreen(); }
+    if(smoke){
+        QTimer::singleShot(1800,&app,[&app,&window]{
+            QCoreApplication::processEvents();
             const QString output=qEnvironmentVariable("POKER_QT_SMOKE_OUTPUT",QStringLiteral("qt-smoke.png"));
-            window.grab().save(output,"PNG");
-            app.quit();
+            const QPixmap shot=window.grab();
+            const bool saved=!shot.isNull() && shot.save(output,"PNG");
+            QFile log(QStringLiteral("qt-smoke-result.txt"));
+            if(log.open(QIODevice::WriteOnly|QIODevice::Truncate)){
+                log.write(saved ? QByteArray("saved ") + QByteArray::number(shot.width()) + "x" + QByteArray::number(shot.height()) : QByteArray("grab-or-save-failed"));
+            }
+            app.exit(saved ? 0 : 2);
         });
     }
     return app.exec();
