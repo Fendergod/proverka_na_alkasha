@@ -9,6 +9,8 @@
 #include <QPushButton>
 #include <QFrame>
 #include <QKeyEvent>
+#include <QMouseEvent>
+#include <QStyle>
 #include <QPixmap>\n#include <QIcon>
 #include <QMessageBox>
 #include <QFile>
@@ -134,7 +136,7 @@ private:
     void enterKey(const QString& key){
         QString old=cells[selectedRow][selectedCol], next=old;
         if(key=="⌫"){if(next.isEmpty())return;next.chop(1);}
-        else if(key=="−"){if(next.startsWith('-'))next.remove(0,1);else next.prepend('-');}
+        else if(key=="−"){if(!poker_is_valid(selectedRow,-1))return;if(next.startsWith('-'))next.remove(0,1);else next.prepend('-');}
         else next+=key;
         if(next.isEmpty()||next=="-"){cells[selectedRow][selectedCol]=next;}
         else {bool ok=false;int v=next.toInt(&ok);if(!ok||!poker_is_valid(selectedRow,v))return;cells[selectedRow][selectedCol]=next;}
