@@ -84,3 +84,39 @@ jobs:
         with:
           name: poker-rust-qt6-bridge-probe
           path: RESERVE/qt-bridge-probe/target/release/poker-qt-bridge-probe.exe
+
+  qt-rust-port:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Set up Python for Qt installer
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Qt 6 MSVC 2022 Widgets
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check aqtinstall
+          aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 --outputdir C:\Qt
+      - name: Build Rust application with Qt Widgets interface
+        shell: pwsh
+        env:
+          QT_DIR: C:\Qt\6.8.3\msvc2022_64
+        run: cargo build --release --manifest-path RESERVE/qt-port/Cargo.toml
+      - name: Package Qt runtime and original assets
+        shell: pwsh
+        env:
+          QT_DIR: C:\Qt\6.8.3\msvc2022_64
+        run: |
+          New-Item -ItemType Directory -Force -Path dist\assets | Out-Null
+          Copy-Item RESERVE\qt-port\target\release\poker-offline-qt.exe dist\poker-offline-qt.exe
+          Copy-Item RESERVE\reference\assets\* dist\assets -Recurse -Force
+          & "$env:QT_DIR\bin\windeployqt.exe" --release --compiler-runtime --no-translations dist\poker-offline-qt.exe
+      - name: Upload Qt desktop build
+        uses: actions/upload-artifact@v4
+        with:
+          name: poker-offline-rust-qt-desktop
+          path: dist/**
