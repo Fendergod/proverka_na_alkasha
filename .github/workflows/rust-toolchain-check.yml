@@ -92,9 +92,15 @@ jobs:
           $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path dist).Path "qt-smoke.png")
           Push-Location dist
           try {
-            .\poker-offline-qt.exe
+            $env:QT_DEBUG_PLUGINS = "1"
+            $proc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-stdout.txt" -RedirectStandardError "qt-stderr.txt"
+            Write-Host "Process exit code: $($proc.ExitCode)"
+            Get-ChildItem -Name qt-*
+            if (Test-Path qt-rust-entry.txt) { Get-Content qt-rust-entry.txt } else { Write-Host "RUST ENTRY MARKER MISSING" }
+            if (Test-Path qt-smoke-result.txt) { Get-Content qt-smoke-result.txt } else { Write-Host "QT RESULT MARKER MISSING" }
+            if (Test-Path qt-stderr.txt) { Get-Content qt-stderr.txt }
+            if (!(Test-Path qt-rust-entry.txt)) { throw "Executable did not reach Rust main; inspect Qt stderr and runtime deployment." }
             if (!(Test-Path qt-smoke-result.txt)) { throw "Qt smoke test did not write its result file." }
-            Get-Content qt-smoke-result.txt
             if (!(Test-Path qt-smoke.png)) { throw "Qt smoke test did not create a window screenshot." }
             $shot = Get-Item qt-smoke.png
             if ($shot.Length -lt 20000) { throw "Qt smoke screenshot is unexpectedly small ($($shot.Length) bytes)." }
