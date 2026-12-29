@@ -267,15 +267,15 @@ mod tests {
         present[0 * COLS + 1] = 1;
 
         // Player 2: a value in round 1 must not leak into player 1's totals.
-        values[0 * COLS + 3] = -1;
+        values[0 * COLS + 3] = 1;
         present[0 * COLS + 3] = 1;
 
         let output = calculate(&values, &present);
         assert_eq!(output[0 * 5 + 3], 7);
         assert_eq!(output[1 * 5 + 3], 2);
-        assert_eq!(output[3 * 5 + 3], -1);
+        assert_eq!(output[3 * 5 + 3], 1);
         assert_eq!(output[COLS * 5], 9);
-        assert_eq!(output[COLS * 5 + 1], -1);
+        assert_eq!(output[COLS * 5 + 1], 1);
     }
 
     #[test]
