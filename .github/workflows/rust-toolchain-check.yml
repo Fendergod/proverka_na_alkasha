@@ -30,6 +30,9 @@ jobs:
       - name: Check Rust project
         run: cargo check --manifest-path RESERVE/Cargo.toml
 
+      - name: Run Rust game logic tests
+        run: cargo test --manifest-path RESERVE/Cargo.toml
+
       - name: Set up Python for bytecode analysis
         uses: actions/setup-python@v5
         with:
