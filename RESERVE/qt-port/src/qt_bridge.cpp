@@ -194,7 +194,7 @@ public:
         settings->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 13pt 'Bookman Old Style';border:none;border-radius:8px;padding:12px;");
         right->addWidget(settings);QObject::connect(settings,&QPushButton::clicked,this,[this]{openSettings();});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);
-        loadSettings();step->setChecked(autoStep);sound->setChecked(keySound);restoreAutosave();applyTheme();refreshSelection();recalculate();
+        loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
     }
 private:
@@ -396,7 +396,8 @@ private:
         layout->addLayout(header);
         auto* rowsHost=new QWidget();auto* rows=new QVBoxLayout(rowsHost);
         rows->setContentsMargins(0,0,0,0);rows->setSpacing(6);
-        auto rebuildRows=[this,&dialog,rows]{
+        std::function<void()> rebuildRows;
+        rebuildRows=[this,&dialog,rows,&rebuildRows]{
             while(QLayoutItem* item=rows->takeAt(0)){
                 if(QWidget* widget=item->widget())widget->deleteLater();
                 delete item;
