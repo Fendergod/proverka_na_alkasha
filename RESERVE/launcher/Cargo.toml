@@ -1,0 +1,11 @@
+[package]
+name = "poker-offline-standalone"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+
+[dependencies]
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+[build-dependencies]
+sha2 = "0.10"
