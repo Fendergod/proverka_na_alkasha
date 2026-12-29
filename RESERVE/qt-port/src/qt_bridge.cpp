@@ -88,6 +88,29 @@ protected:
     void mousePressEvent(QMouseEvent* e) override { if(e->button()==Qt::LeftButton && clicked) clicked(); QLabel::mousePressEvent(e); }
 };
 
+class AutoFitLineEdit final : public QLineEdit {
+    void adjustFont() {
+        QFont f("Bookman Old Style",16,QFont::Bold);
+        const int available=qMax(8,width()-12);
+        for(int size=16;size>=7;--size) {
+            f.setPointSize(size);
+            if(QFontMetrics(f).horizontalAdvance(text())<=available) break;
+        }
+        setFont(f);
+    }
+protected:
+    void resizeEvent(QResizeEvent* event) override {
+        QLineEdit::resizeEvent(event);
+        adjustFont();
+    }
+public:
+    explicit AutoFitLineEdit(const QString& value,QWidget* parent=nullptr):QLineEdit(value,parent) {
+        setAlignment(Qt::AlignCenter);
+        QObject::connect(this,&QLineEdit::textChanged,this,[this]{adjustFont();});
+        adjustFont();
+    }
+};
+
 class ThemeToggleSwitch final : public QWidget {
 public:
     bool isOn=false;
@@ -215,7 +238,7 @@ public:
         }
         grid->addWidget(top,0,0,2,1);
         for(int p=0;p<4;p++){
-            players[p]=new QLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),left);
+            players[p]=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),left);
             QObject::connect(players[p],&QLineEdit::textChanged,this,[this]{saveAutosave();});
             grid->addWidget(players[p],0,1+p*4,1,3);
             for(int k=0;k<3;k++){auto* h=new QLabel(QString::number(k+1),left);h->setObjectName("RoundHdr");grid->addWidget(h,1,1+p*4+k);}
