@@ -107,6 +107,13 @@ class PokerWindow final : public QMainWindow {
     int pendingLeaderScore=0;
     QString sessionId;
     QWidget* rightPanel=nullptr;
+    bool viewOnly=false;
+    bool hasViewBackup=false;
+    GridSnapshot backupCells{};
+    QStringList backupPlayers;
+    int backupSelectedRow=0, backupSelectedCol=0;
+    QString backupSessionId;
+    QPushButton* leaderCloseButton=nullptr;
 public:
     PokerWindow() {
         setFocusPolicy(Qt::StrongFocus);
@@ -359,11 +366,8 @@ private:
                 auto* open=new QPushButton(caption);open->setCursor(Qt::PointingHandCursor);
                 open->setStyleSheet("background:transparent;color:#FFEA00;font:bold 14pt 'Bookman Old Style';border:none;text-align:center;");
                 QObject::connect(open,&QPushButton::clicked,&dialog,[this,&dialog,item]{
-                    const QString summary=QStringLiteral("%1\n%2 очков\n%3")
-                        .arg(item.value("player").toString())
-                        .arg(item.value("score").toInt())
-                        .arg(item.value("date").toString());
-                    QMessageBox::information(&dialog,QStringLiteral("Запись партии"),summary);
+                    dialog.accept();
+                    enterLeaderView(item);
                 });
                 line->addWidget(open,1);
                 auto* remove=new QPushButton(QStringLiteral("✕"));remove->setFixedSize(32,30);
@@ -387,6 +391,58 @@ private:
         auto* scroll=new QScrollArea();scroll->setWidgetResizable(true);scroll->setFrameShape(QFrame::NoFrame);scroll->setWidget(rowsHost);
         layout->addWidget(scroll);
         dialog.exec();
+    }
+    void enterLeaderView(const QJsonObject& record) {
+        const QJsonArray grid=record.value("grid").toArray();
+        const QJsonArray names=record.value("players").toArray();
+        if(grid.size()!=R)return;
+        for(int r=0;r<R;r++)if(grid[r].toArray().size()!=C)return;
+        if(!hasViewBackup){
+            backupCells=cells;
+            backupPlayers.clear();
+            for(int p=0;p<4;p++)backupPlayers<<players[p]->text();
+            backupSelectedRow=selectedRow;backupSelectedCol=selectedCol;
+            backupSessionId=sessionId;
+            hasViewBackup=true;
+        }
+        viewOnly=true;
+        for(int r=0;r<R;r++){
+            const QJsonArray row=grid[r].toArray();
+            for(int c=0;c<C;c++)cells[r][c]=row[c].toString();
+        }
+        for(int p=0;p<4;p++){
+            players[p]->blockSignals(true);
+            players[p]->setText(p<names.size()?names[p].toString():QStringLiteral("ИГРОК-%1").arg(p+1));
+            players[p]->setReadOnly(true);
+            players[p]->blockSignals(false);
+        }
+        selectedRow=-1;selectedCol=-1;
+        refreshSelection();recalculate();
+        if(!leaderCloseButton){
+            leaderCloseButton=new QPushButton(QStringLiteral("✕"),centralWidget());
+            leaderCloseButton->setFixedSize(48,48);
+            leaderCloseButton->setCursor(Qt::PointingHandCursor);
+            leaderCloseButton->setStyleSheet("background:#D50000;color:#FFFFFF;font:bold 18pt 'Bookman Old Style';border:2px solid #FFFFFF;border-radius:8px;");
+            QObject::connect(leaderCloseButton,&QPushButton::clicked,this,[this]{exitLeaderView();});
+        }
+        leaderCloseButton->move(qMax(10,centralWidget()->width()-68),14);
+        leaderCloseButton->show();leaderCloseButton->raise();
+    }
+    void exitLeaderView() {
+        if(!hasViewBackup)return;
+        viewOnly=false;
+        cells=backupCells;
+        for(int p=0;p<4;p++){
+            players[p]->blockSignals(true);
+            players[p]->setReadOnly(false);
+            if(p<backupPlayers.size())players[p]->setText(backupPlayers[p]);
+            players[p]->blockSignals(false);
+        }
+        selectedRow=backupSelectedRow;selectedCol=backupSelectedCol;
+        sessionId=backupSessionId;
+        hasViewBackup=false;
+        if(leaderCloseButton)leaderCloseButton->hide();
+        refreshSelection();recalculate();
     }
     void deleteLeader(int index) {
         QJsonArray items=getLeaders();
@@ -464,6 +520,7 @@ private:
         return QDir(base).filePath("PokerOfflineRust/poker_autosave.json");
     }
     void saveAutosave() {
+        if(viewOnly)return;
         QJsonArray gridJson;
         for(int r=0;r<R;r++){QJsonArray row;for(int c=0;c<C;c++)row.append(cells[r][c]);gridJson.append(row);}
         QJsonArray names;
@@ -485,6 +542,7 @@ private:
     void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
     void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(!v.isEmpty()){bool ok=false;int value=v.toInt(&ok);if(ok&&poker_is_max_value(r,value))style="CellMax";else if(v.startsWith('-'))style="CellNeg";else style="CellPos";}w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
     void selectCell(int row,int column){
+        if(viewOnly)return;
         autoStepTimer.stop();
         replaceOnType=true;
         if(row==selectedRow&&column==selectedCol){refreshSelection();return;}
@@ -536,6 +594,7 @@ private:
         PlaySoundW(path.c_str(),nullptr,SND_FILENAME|SND_ASYNC|SND_NODEFAULT);
     }
     void enterKey(const QString& key){
+        if(viewOnly)return;
         autoStepTimer.stop();
         if(selectedRow<0||selectedCol<0){selectedRow=0;selectedCol=0;}
         const QString current=cells[selectedRow][selectedCol];
@@ -571,7 +630,7 @@ private:
         }
     }
     void move(int dr,int dc){const int baseRow=selectedRow<0?0:selectedRow;const int baseCol=selectedCol<0?0:selectedCol;const int row=(baseRow+dr+R)%R;const int column=(baseCol+dc+C)%C;selectCell(row,column);}
-    void saveState(){undoStack.push_back(cells);redoStack.clear();}
+    void saveState(){if(viewOnly)return;undoStack.push_back(cells);redoStack.clear();}
     void resetGame(){saveState();sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");for(auto& row:cells)for(auto& v:row)v.clear();selectedRow=-1;selectedCol=-1;replaceOnType=false;refreshSelection();recalculate();saveAutosave();}
     void recalculate(){
         int values[R*C]={}; unsigned char present[R*C]={}; int out[C*5+5]={};
@@ -592,7 +651,13 @@ private:
         }else{finishTimer.stop();pendingLeaderPlayer=-1;pendingLeaderScore=0;}
     }
 protected:
+    void resizeEvent(QResizeEvent* e) override {
+        QMainWindow::resizeEvent(e);
+        if(leaderCloseButton&&leaderCloseButton->isVisible()&&centralWidget())
+            leaderCloseButton->move(qMax(10,centralWidget()->width()-68),14);
+    }
     void keyPressEvent(QKeyEvent* e) override {
+        if(viewOnly){if(e->key()==Qt::Key_Escape){exitLeaderView();return;}QMainWindow::keyPressEvent(e);return;}
         if(e->key()>=Qt::Key_0&&e->key()<=Qt::Key_9){enterKey(QString::number(e->key()-Qt::Key_0));return;}
         if(e->key()==Qt::Key_Minus){enterKey("−");return;}
         if(e->key()==Qt::Key_Backspace||e->key()==Qt::Key_Delete){enterKey("⌫");return;}
