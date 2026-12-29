@@ -143,6 +143,9 @@ jobs:
             $env:POKER_QT_SMOKE_PORTRAIT = "0"
             $env:POKER_QT_SMOKE_RULES = "0"
             $env:POKER_QT_SMOKE_SPLASH = "0"
+            $env:POKER_QT_SMOKE_GAMEPLAY = "1"
+            $env:APPDATA = Join-Path $env:RUNNER_TEMP "poker-smoke-gameplay-appdata"
+            New-Item -ItemType Directory -Force -Path $env:APPDATA | Out-Null
             $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-standalone.png")
             $standaloneProc = Start-Process -FilePath ".\poker-offline-standalone.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-standalone-stdout.txt" -RedirectStandardError "qt-standalone-stderr.txt"
             if ($standaloneProc.ExitCode -ne 0) { throw "Standalone single-EXE smoke process failed." }
