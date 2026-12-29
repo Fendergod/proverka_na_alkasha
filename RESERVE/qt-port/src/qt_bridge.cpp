@@ -125,6 +125,7 @@ class PokerWindow final : public QMainWindow {
     std::array<QLabel*,4> totalLabels{};
     int selectedRow=0, selectedCol=0;
     bool dark=false;
+    bool portrait=false;
     bool autoStep=false;
     bool keySound=false;
     bool muted=false;
@@ -232,7 +233,7 @@ private:
     void loadSettings() {
         QFile file(settingsPath());if(!file.exists()||!file.open(QIODevice::ReadOnly))return;
         const auto doc=QJsonDocument::fromJson(file.readAll());
-        if(doc.isObject()){const auto o=doc.object();dark=o.value("theme").toString("light")=="dark";autoStep=o.value("auto_step").toBool(false);keySound=o.value("key_sound").toBool(false);muted=o.value("muted").toBool(false);}
+        if(doc.isObject()){const auto o=doc.object();dark=o.value("theme").toString("light")=="dark";portrait=o.value("orientation").toString("landscape")=="portrait";autoStep=o.value("auto_step").toBool(false);keySound=o.value("key_sound").toBool(false);muted=o.value("muted").toBool(false);}
     }
     void saveSettings() {
         QJsonObject settings;
@@ -240,6 +241,7 @@ private:
         if(file.exists()&&file.open(QIODevice::ReadOnly)){const auto doc=QJsonDocument::fromJson(file.readAll());if(doc.isObject())settings=doc.object();}
         settings.insert("muted",muted);
         settings.insert("theme",dark?QString("dark"):QString("light"));
+        settings.insert("orientation",portrait?QString("portrait"):QString("landscape"));
         settings.insert("auto_step",autoStep);
         settings.insert("key_sound",keySound);
         settings.insert("orientation",settings.value("orientation").toString("landscape"));
@@ -394,13 +396,7 @@ private:
 
         const bool isDark=dark;
         auto themeLabels=addSettingRow(QStringLiteral("СВЕТЛАЯ ТЕМА"),QStringLiteral("ТЁМНАЯ ТЕМА"),isDark,[this](bool on){dark=on;applyTheme();saveSettings();});
-        auto orientLabels=addSettingRow(QStringLiteral("ГОРИЗОНТАЛЬНАЯ"),QStringLiteral("ВЕРТИКАЛЬНАЯ"),false,[this](bool on){
-            QFile file(settingsPath());QJsonObject settings;
-            if(file.exists()&&file.open(QIODevice::ReadOnly)){auto doc=QJsonDocument::fromJson(file.readAll());if(doc.isObject())settings=doc.object();}
-            settings.insert("orientation",on?QString("portrait"):QString("landscape"));
-            const QString path=settingsPath();QDir().mkpath(QFileInfo(path).absolutePath());
-            QFile out(path);if(out.open(QIODevice::WriteOnly|QIODevice::Truncate))out.write(QJsonDocument(settings).toJson(QJsonDocument::Indented));
-        });
+        auto orientLabels=addSettingRow(QStringLiteral("ГОРИЗОНТАЛЬНАЯ"),QStringLiteral("ВЕРТИКАЛЬНАЯ"),portrait,[this](bool on){portrait=on;saveSettings();});
         auto stepLabels=addSettingRow(QStringLiteral("РУЧНОЙ ПЕРЕХОД"),QStringLiteral("АВТОПЕРЕХОД"),autoStep,[this](bool on){autoStep=on;saveSettings();});
         auto soundLabels=addSettingRow(QStringLiteral("ЗВУК КНОПОК: ВЫКЛ"),QStringLiteral("ЗВУК КНОПОК: ВКЛ"),keySound,[this](bool on){keySound=on;saveSettings();if(on&&!muted)playKeySound(true);});
         Q_UNUSED(themeLabels);Q_UNUSED(orientLabels);Q_UNUSED(stepLabels);Q_UNUSED(soundLabels);
