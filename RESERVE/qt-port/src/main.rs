@@ -111,7 +111,16 @@ pub unsafe extern "C" fn poker_recalculate(
     out[COLS * 5 + PLAYERS] = if finished { 1 } else { 0 };
 }
 
-fn main() { std::process::exit(unsafe { poker_qt_run() }); }
+fn main() {
+    if std::env::var("POKER_QT_SMOKE_TEST").as_deref() == Ok("1") {
+        let path = std::env::var("POKER_QT_SMOKE_OUTPUT")
+            .ok()
+            .and_then(|p| std::path::PathBuf::from(p).parent().map(|p| p.join("qt-rust-entry.txt")))
+            .unwrap_or_else(|| std::path::PathBuf::from("qt-rust-entry.txt"));
+        let _ = std::fs::write(path, "rust-main-entered");
+    }
+    std::process::exit(unsafe { poker_qt_run() });
+}
 
 #[cfg(test)]
 mod tests {
