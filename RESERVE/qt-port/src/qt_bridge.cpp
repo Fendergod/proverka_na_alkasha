@@ -14,6 +14,7 @@
 #include <QMouseEvent>
 #include <QResizeEvent>
 #include <QStyle>
+#include <QSizePolicy>
 #include <QPixmap>
 #include <QPainter>
 #include <QIcon>
