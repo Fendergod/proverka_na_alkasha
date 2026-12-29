@@ -94,6 +94,7 @@ class PokerWindow final : public QMainWindow {
     QWidget* rightPanel=nullptr;
 public:
     PokerWindow() {
+        setFocusPolicy(Qt::StrongFocus);
         setWindowTitle(QStringLiteral("Покер Офлайн"));
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/dice.ico")));
         setMinimumSize(1100,700);
@@ -159,6 +160,7 @@ public:
         auto* save=new QPushButton(QStringLiteral("СЛОТЫ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{openSlots(true);});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
         loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
+        setFocus(Qt::OtherFocusReason);
     }
 private:
     QString settingsPath() const {
