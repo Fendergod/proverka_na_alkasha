@@ -17,6 +17,8 @@
 #include <QIcon>
 #include <QMessageBox>
 #include <QInputDialog>
+#include <QDialog>
+#include <QScrollArea>
 #include <QDateTime>
 #include <QFile>
 #include <QDir>
@@ -109,7 +111,7 @@ public:
         for(const char* icon:{"icons_btn_dice1.png","icons_btn_dice2.png","icons_btn_power.png"}) {
             auto* b=new QPushButton(top); b->setFlat(true); b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+QString::fromLatin1(icon))); b->setIconSize(QSize(52,52)); b->setMinimumSize(52,52); topLay->addWidget(b,1);
             if(QString::fromLatin1(icon).contains("dice1")) QObject::connect(b,&QPushButton::clicked,this,[this]{ resetGame(); });
-            else if(QString::fromLatin1(icon).contains("dice2")) QObject::connect(b,&QPushButton::clicked,this,[this]{ QMessageBox::information(this,QStringLiteral("Правила"),QStringLiteral("Допустимые значения зависят от строки. Итоги, бонусы и штрафы рассчитываются автоматически.")); });
+            else if(QString::fromLatin1(icon).contains("dice2")) QObject::connect(b,&QPushButton::clicked,this,[this]{ showRules(); });
             else QObject::connect(b,&QPushButton::clicked,this,[this]{ openExitMenu(); });
         }
         grid->addWidget(top,0,0,2,1);
@@ -241,6 +243,17 @@ private:
         if(saving){saveToSlot(index);return;}
         if(slots[index].isNull()){QMessageBox::information(this,QStringLiteral("Загрузка"),QStringLiteral("Этот слот пуст."));return;}
         if(QMessageBox::question(this,QStringLiteral("Загрузка"),QStringLiteral("Загрузить выбранную партию?"))==QMessageBox::Yes)loadFromSlot(index);
+    }
+    void showRules() {
+        QDialog dialog(this);dialog.setWindowTitle(QStringLiteral("Правила"));dialog.setModal(true);
+        auto* layout=new QVBoxLayout(&dialog);auto* scroll=new QScrollArea(&dialog);scroll->setWidgetResizable(true);
+        auto* image=new QLabel();image->setAlignment(Qt::AlignCenter);
+        QPixmap pixmap(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules.png"));
+        if(pixmap.isNull())pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_rules.png"));
+        image->setPixmap(pixmap);image->setScaledContents(false);scroll->setWidget(image);layout->addWidget(scroll);
+        auto* closeButton=new QPushButton(QStringLiteral("ЗАКРЫТЬ"),&dialog);layout->addWidget(closeButton);
+        QObject::connect(closeButton,&QPushButton::clicked,&dialog,&QDialog::accept);
+        dialog.resize(qMin(width()-80,1200),qMin(height()-80,850));dialog.exec();
     }
     void openExitMenu() {
         const QStringList actions={QStringLiteral("Продолжить"),QStringLiteral("Сохранить партию"),QStringLiteral("Загрузить партию"),QStringLiteral("Выход")};
