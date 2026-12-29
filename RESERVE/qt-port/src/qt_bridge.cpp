@@ -298,14 +298,76 @@ private:
         refreshSelection();recalculate();saveAutosave();
     }
     void openSlots(bool saving) {
-        const QJsonArray saveSlots=getSlots();QStringList choices;
-        for(int i=0;i<10;i++){const QJsonObject item=saveSlots[i].toObject();choices<<QStringLiteral("%1. %2").arg(i+1).arg(item.isEmpty()?QStringLiteral("Пусто"):item.value("name").toString());}
-        bool accepted=false;const QString choice=QInputDialog::getItem(this,saving?QStringLiteral("Сохранить партию"):QStringLiteral("Загрузить партию"),QStringLiteral("Слот:"),choices,0,false,&accepted);
-        if(!accepted)return;
-        const int index=choices.indexOf(choice);if(index<0)return;
-        if(saving){saveToSlot(index);return;}
-        if(saveSlots[index].isNull()){QMessageBox::information(this,QStringLiteral("Загрузка"),QStringLiteral("Этот слот пуст."));return;}
-        if(QMessageBox::question(this,QStringLiteral("Загрузка"),QStringLiteral("Загрузить выбранную партию?"))==QMessageBox::Yes)loadFromSlot(index);
+        QDialog dialog(this);
+        dialog.setWindowTitle(saving?QStringLiteral("Сохранение"):QStringLiteral("Загрузка"));
+        dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
+        dialog.setMinimumWidth(720);
+        dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #FFEA00;border-radius:10px;} QLabel{border:none;}");
+        auto* layout=new QVBoxLayout(&dialog);
+        layout->setContentsMargins(26,20,26,20);
+        layout->setSpacing(8);
+        auto* title=new QLabel(saving?QStringLiteral("СОХРАНИТЬ В СЛОТ (1-10)"):QStringLiteral("ЗАГРУЗИТЬ ПАРТИЮ"));
+        title->setAlignment(Qt::AlignCenter);
+        title->setStyleSheet("color:#FFEA00;font:bold 18pt 'Bookman Old Style';border:none;margin-bottom:6px;");
+        layout->addWidget(title);
+        auto* rows=new QVBoxLayout();
+        rows->setSpacing(6);
+        auto* host=new QWidget(&dialog);
+        host->setLayout(rows);
+        auto rebuild=[this,&dialog,rows,saving]{
+            while(QLayoutItem* item=rows->takeAt(0)){
+                if(QWidget* widget=item->widget())widget->deleteLater();
+                delete item;
+            }
+            const QJsonArray slots=getSlots();
+            for(int i=0;i<10;i++){
+                const QJsonObject item=slots[i].toObject();
+                const bool filled=!item.isEmpty();
+                auto* frame=new QFrame(&dialog);
+                frame->setStyleSheet(QString("QFrame{background:%1;border:1px solid #455A64;border-radius:6px;}").arg(filled?"#263238":"#16181A"));
+                auto* line=new QHBoxLayout(frame);
+                line->setContentsMargins(12,6,10,6);
+                auto* number=new QLabel(QString::number(i+1)+QStringLiteral("."));
+                number->setFixedWidth(36);
+                number->setStyleSheet(QString("color:%1;font:bold 14pt 'Bookman Old Style';border:none;").arg(filled?"#FFEA00":"#90A4AE"));
+                line->addWidget(number);
+                auto* name=new QPushButton(filled?item.value("name").toString():QStringLiteral("-ПУСТО-"));
+                name->setCursor(Qt::PointingHandCursor);
+                name->setStyleSheet(QString("background:transparent;color:%1;font:bold 14pt 'Bookman Old Style';border:none;text-align:center;").arg(filled?"#FFEA00":"#90A4AE"));
+                QObject::connect(name,&QPushButton::clicked,&dialog,[this,&dialog,i,filled,saving]{
+                    if(saving){dialog.accept();saveToSlot(i);return;}
+                    if(!filled)return;
+                    dialog.accept();loadFromSlot(i);
+                });
+                line->addWidget(name,1);
+                if(filled){
+                    auto* remove=new QPushButton(QStringLiteral("✕"));
+                    remove->setFixedSize(34,32);
+                    remove->setCursor(Qt::PointingHandCursor);
+                    remove->setStyleSheet("background:#B71C1C;color:#FFF;font:bold 13pt 'Bookman Old Style';border:none;border-radius:4px;");
+                    QObject::connect(remove,&QPushButton::clicked,&dialog,[this,&dialog,i,rebuild]{
+                        QJsonArray current=getSlots();
+                        current[i]=QJsonValue(QJsonValue::Null);
+                        setSlots(current);
+                        rebuild();
+                    });
+                    line->addWidget(remove);
+                }
+                rows->addWidget(frame);
+            }
+        };
+        rebuild();
+        auto* scroll=new QScrollArea(&dialog);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidget(host);
+        layout->addWidget(scroll);
+        auto* back=new QPushButton(QStringLiteral("НАЗАД"));
+        back->setCursor(Qt::PointingHandCursor);
+        back->setStyleSheet("background:#546E7A;color:#FFF;font:bold 15pt 'Bookman Old Style';border:none;border-radius:6px;padding:10px 36px;margin-top:8px;");
+        QObject::connect(back,&QPushButton::clicked,&dialog,&QDialog::reject);
+        layout->addWidget(back,0,Qt::AlignCenter);
+        dialog.exec();
     }
     void showRules() {
         QDialog dialog(this);dialog.setWindowTitle(QStringLiteral("Правила"));dialog.setModal(true);
