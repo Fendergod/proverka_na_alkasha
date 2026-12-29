@@ -1175,7 +1175,19 @@ private:
             else if(exact)autoStepTimer.start(2000);
         }
     }
-    void move(int dr,int dc){const int baseRow=selectedRow<0?0:selectedRow;const int baseCol=selectedCol<0?0:selectedCol;const int row=(baseRow+dr+R)%R;const int column=(baseCol+dc+C)%C;selectCell(row,column);}
+    void move(int dr,int dc){
+        const int baseRow=selectedRow<0?0:selectedRow;
+        const int row=(baseRow+dr+R)%R;
+        if(portrait){
+            const int basePlayer=selectedCol<0?0:selectedCol/3;
+            const int player=(basePlayer+dc+4)%4;
+            selectCell(row,player*3+portraitRoundIndex);
+            return;
+        }
+        const int baseCol=selectedCol<0?0:selectedCol;
+        const int column=(baseCol+dc+C)%C;
+        selectCell(row,column);
+    }
     void saveState(){if(viewOnly)return;undoStack.push_back(cells);redoStack.clear();}
     void resetGame(){saveState();sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");for(auto& row:cells)for(auto& v:row)v.clear();selectedRow=-1;selectedCol=-1;replaceOnType=false;refreshSelection();recalculate();saveAutosave();}
     void recalculate(){
