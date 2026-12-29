@@ -1,0 +1,162 @@
+#include <QApplication>
+#include <QMainWindow>
+#include <QWidget>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QFrame>
+#include <QKeyEvent>
+#include <QPixmap>
+#include <QMessageBox>
+#include <QFile>
+#include <QDir>
+#include <array>
+#include <functional>
+#include <vector>
+#include <algorithm>
+
+extern "C" bool poker_is_valid(int row, int value);
+extern "C" void poker_recalculate(const int* values, const unsigned char* present, int* output);
+
+static constexpr int R=16, C=12;
+static const char* commonCss = R"CSS(
+QMainWindow, QWidget#Root { background-color: #000000; }
+QWidget#StageFrame { background-color: #000000; border: 1px solid #FFFFFF; }
+QLabel#RoundHdr { background-color: #5C4B99; color: #FFFFFF; font: bold 24pt "Bookman Old Style"; border: 1px solid #000000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellPos { background-color: #008040; color: #000000; font: 22pt "Impact"; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #004D40; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellSelected { background-color: #FFF59D; color: #000000; font: 22pt "Impact"; border: 3px solid #D50000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; font: 24pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcSchool, QLabel#CalcBlack { background-color: #000000; color: #FFEA00; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QWidget#SepCol { background-color: #00838F; }
+QLabel#CellNormal, QLabel#CellZero { background-color: #ECEFF1; color: #000000; font: 22pt "Impact"; border: 1px solid #37474F; padding: 0px; qproperty-alignment: AlignCenter; }
+QLineEdit { background: #000000; color: #FFFFFF; border: 1px solid #FFFFFF; font: bold 16pt "Bookman Old Style"; padding: 0px 4px; }
+QPushButton { background: transparent; color: #FFFFFF; border: 1px solid #FFFFFF; font: bold 12pt "Bookman Old Style"; padding: 5px; }
+)CSS";
+
+class CellLabel final : public QLabel {
+public:
+    std::function<void()> clicked;
+    explicit CellLabel(QWidget* parent=nullptr):QLabel(parent){setAlignment(Qt::AlignCenter);setFocusPolicy(Qt::StrongFocus);}
+protected:
+    void mousePressEvent(QMouseEvent* e) override { if(e->button()==Qt::LeftButton && clicked) clicked(); QLabel::mousePressEvent(e); }
+};
+
+class PokerWindow final : public QMainWindow {
+    std::array<std::array<QString,C>,R> cells{};
+    std::array<QLineEdit*,4> players{};
+    std::array<std::array<CellLabel*,C>,R> inputs{};
+    std::array<std::array<QLabel*,C>,4> calculated{};
+    std::array<QLabel*,C> schoolLabels{}, bonusLabels{}, penaltyLabels{}, roundLabels{};
+    std::array<QLabel*,4> totalLabels{};
+    int selectedRow=0, selectedCol=0;
+    bool dark=false;
+    QWidget* rightPanel=nullptr;
+public:
+    PokerWindow() {
+        setWindowTitle(QStringLiteral("Покер Офлайн"));
+        setWindowIcon(QIcon(QStringLiteral("assets/dice.ico")));
+        setMinimumSize(1100,700);
+        auto* root=new QWidget(this); root->setObjectName("Root"); setCentralWidget(root);
+        auto* outer=new QHBoxLayout(root); outer->setContentsMargins(1,1,1,1); outer->setSpacing(4);
+        auto* stage=new QWidget(root); stage->setObjectName("StageFrame");
+        auto* stageLay=new QHBoxLayout(stage); stageLay->setContentsMargins(0,0,0,0); stageLay->setSpacing(4);
+        auto* left=new QWidget(stage); auto* grid=new QGridLayout(left); grid->setContentsMargins(0,0,0,0); grid->setSpacing(0);
+        grid->setColumnStretch(0,22);
+        int col=1;
+        for(int p=0;p<4;p++){ for(int k=0;k<3;k++) grid->setColumnStretch(col++,6); if(p<3){auto* sep=new QWidget(left);sep->setObjectName("SepCol");sep->setFixedWidth(5);grid->addWidget(sep,0,col++,23,1);} }
+        grid->setRowStretch(0,12); grid->setRowStretch(1,10); for(int r=2;r<23;r++)grid->setRowStretch(r,10);
+        auto* top=new QWidget(left); auto* topLay=new QHBoxLayout(top);topLay->setContentsMargins(4,10,4,4);topLay->setSpacing(6);
+        for(const char* icon:{"icons_btn_dice1.png","icons_btn_dice2.png","icons_btn_power.png"}) {
+            auto* b=new QPushButton(top); b->setFlat(true); b->setIcon(QIcon(QStringLiteral("assets/")+QString::fromLatin1(icon))); b->setIconSize(QSize(52,52)); b->setMinimumSize(52,52); topLay->addWidget(b,1);
+            if(QString::fromLatin1(icon).contains("dice1")) QObject::connect(b,&QPushButton::clicked,this,[this]{ resetGame(); });
+            else if(QString::fromLatin1(icon).contains("dice2")) QObject::connect(b,&QPushButton::clicked,this,[this]{ QMessageBox::information(this,QStringLiteral("Правила"),QStringLiteral("Допустимые значения зависят от строки. Итоги, бонусы и штрафы рассчитываются автоматически.")); });
+            else QObject::connect(b,&QPushButton::clicked,this,[this]{ close(); });
+        }
+        grid->addWidget(top,0,0,2,1);
+        for(int p=0;p<4;p++){
+            players[p]=new QLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),left);
+            grid->addWidget(players[p],1,1+p*3,1,3);
+            for(int k=0;k<3;k++){auto* h=new QLabel(QString::number(k+1),left);h->setObjectName("RoundHdr");grid->addWidget(h,1,1+p*3+k);}
+        }
+        const QStringList rowLabels={"1","2","3","4","5","6","ШКОЛА","7","8","9","10","11","12","13","14","15","16","БОНУС","ШТРАФ","ИТОГ РАУНДА","ИТОГ ИГРЫ"};
+        for(int rr=0;rr<rowLabels.size();rr++){
+            int gr=rr+2;
+            auto* hdr=new QLabel(rowLabels[rr],left); hdr->setAlignment(Qt::AlignCenter);
+            hdr->setStyleSheet("color:#FFEA00;background:#000000;border:1px solid #FFFFFF;font: bold 12pt 'Bookman Old Style';");
+            grid->addWidget(hdr,gr,0);
+            for(int c=0;c<C;c++){
+                if(rr<16){
+                    auto* cell=new CellLabel(left); cell->setObjectName("CellNormal"); inputs[rr][c]=cell;
+                    cell->clicked=[this,rr,c]{selectedRow=rr;selectedCol=c;refreshSelection();};
+                    grid->addWidget(cell,gr,1+c+(c/3)*1);
+                } else {
+                    QLabel* cell=new QLabel(left); cell->setAlignment(Qt::AlignCenter);
+                    const char* style=rr==16?"CalcSchool":rr==17?"CalcBonusCell":rr==18?"CalcPenalty":rr==19?"CalcBlack":"CalcGameTotal";
+                    cell->setObjectName(style);
+                    if(rr==16)schoolLabels[c]=cell; else if(rr==17)bonusLabels[c]=cell; else if(rr==18)penaltyLabels[c]=cell; else if(rr==19)roundLabels[c]=cell;
+                    grid->addWidget(cell,gr,1+c+(c/3)*1);
+                    if(rr==20) { /* player totals are shown in each player's 3-column group below */ }
+                }
+            }
+        }
+        for(int p=0;p<4;p++){
+            auto* total=new QLabel("",left);total->setObjectName("CalcGameTotal");total->setAlignment(Qt::AlignCenter);totalLabels[p]=total;
+            grid->addWidget(total,22,1+p*4,1,3);
+        }
+        stageLay->addWidget(left,5);
+        rightPanel=new QWidget(stage); auto* right=new QVBoxLayout(rightPanel);right->setContentsMargins(4,8,4,4);right->setSpacing(6);
+        auto* title=new QLabel(QStringLiteral("ВВОД ЗНАЧЕНИЙ"),rightPanel);title->setStyleSheet("color:#FFEA00;font:bold 15pt 'Bookman Old Style';");title->setAlignment(Qt::AlignCenter);right->addWidget(title);
+        auto* pad=new QGridLayout();pad->setSpacing(5);const char* keys[4][3]={{"7","8","9"},{"4","5","6"},{"1","2","3"},{"−","0","⌫"}};
+        for(int r=0;r<4;r++)for(int c=0;c<3;c++){auto* b=new QPushButton(QString::fromUtf8(keys[r][c]),rightPanel);b->setMinimumSize(48,48);b->setStyleSheet("font: bold 22pt Impact;");pad->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,key=QString::fromUtf8(keys[r][c])]{enterKey(key);});}
+        right->addLayout(pad);
+        auto* nav=new QGridLayout();const char* dirs[2][3]={{"↑","←","↓"},{"","→",""}};
+        for(int r=0;r<2;r++)for(int c=0;c<3;c++){if(!dirs[r][c][0])continue;auto* b=new QPushButton(QString::fromUtf8(dirs[r][c]),rightPanel);nav->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,r,c]{if(r==0&&c==0)move(-1,0);else if(r==0&&c==1)move(0,-1);else if(r==0&&c==2)move(1,0);else move(0,1);});}
+        right->addLayout(nav);
+        auto* theme=new QPushButton(QStringLiteral("ТЕМА"),rightPanel);right->addWidget(theme);QObject::connect(theme,&QPushButton::clicked,this,[this]{dark=!dark;applyTheme();});
+        auto* save=new QPushButton(QStringLiteral("СОХРАНИТЬ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{QMessageBox::information(this,QStringLiteral("Сохранение"),QStringLiteral("Сохранение будет подключено к исходной схеме JSON на следующем этапе."));});
+        right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
+        applyTheme();refreshSelection();recalculate();
+        showFullScreen();
+    }
+private:
+    void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss));}
+    void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(v.startsWith('-'))style="CellNeg";else if(!v.isEmpty())style="CellPos";w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
+    void enterKey(const QString& key){
+        QString old=cells[selectedRow][selectedCol], next=old;
+        if(key=="⌫"){if(next.isEmpty())return;next.chop(1);}
+        else if(key=="−"){if(next.startsWith('-'))next.remove(0,1);else next.prepend('-');}
+        else next+=key;
+        if(next.isEmpty()||next=="-"){cells[selectedRow][selectedCol]=next;}
+        else {bool ok=false;int v=next.toInt(&ok);if(!ok||!poker_is_valid(selectedRow,v))return;cells[selectedRow][selectedCol]=next;}
+        refreshSelection();recalculate();
+    }
+    void move(int dr,int dc){selectedRow=std::clamp(selectedRow+dr,0,R-1);selectedCol=std::clamp(selectedCol+dc,0,C-1);refreshSelection();}
+    void resetGame(){for(auto& row:cells)for(auto& v:row)v.clear();for(int p=0;p<4;p++)players[p]->setText(QStringLiteral("ИГРОК-%1").arg(p+1));refreshSelection();recalculate();}
+    void recalculate(){
+        int values[R*C]={}; unsigned char present[R*C]={}; int out[C*5+5]={};
+        for(int r=0;r<R;r++)for(int c=0;c<C;c++){int i=r*C+c;bool ok=false;values[i]=cells[r][c].toInt(&ok);present[i]=(!cells[r][c].isEmpty()&&ok)?1:0;}
+        poker_recalculate(values,present,out);
+        for(int c=0;c<C;c++){int b=c*5;schoolLabels[c]->setText(present[c]||present[C+c]||present[2*C+c]||present[3*C+c]||present[4*C+c]||present[5*C+c]?QString::number(out[b]):QString());bonusLabels[c]->setText(out[b+1]?QString::number(out[b+1]):QString());penaltyLabels[c]->setText(out[b+2]?QString::number(out[b+2]):QString());roundLabels[c]->setText(out[b+4]?QString::number(out[b+3]):QString());}
+        for(int p=0;p<4;p++)totalLabels[p]->setText(QString::number(out[C*5+p]));
+    }
+protected:
+    void keyPressEvent(QKeyEvent* e) override {
+        if(e->key()>=Qt::Key_0&&e->key()<=Qt::Key_9){enterKey(QString::number(e->key()-Qt::Key_0));return;}
+        if(e->key()==Qt::Key_Minus){enterKey("−");return;}if(e->key()==Qt::Key_Backspace){enterKey("⌫");return;}
+        if(e->key()==Qt::Key_Up){move(-1,0);return;}if(e->key()==Qt::Key_Down){move(1,0);return;}
+        if(e->key()==Qt::Key_Left){move(0,-1);return;}if(e->key()==Qt::Key_Right){move(0,1);return;}
+        QMainWindow::keyPressEvent(e);
+    }
+};
+
+extern "C" int poker_qt_run(){
+    int argc=1; char name[]="poker-offline-qt"; char* argv[]={name,nullptr};
+    QApplication app(argc,argv); PokerWindow window; window.show(); return app.exec();
+}
