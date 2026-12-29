@@ -3,6 +3,7 @@
 from pathlib import Path
 import io
 import json
+from importlib.metadata import version as package_version
 import sys
 
 from xdis.disasm import disco, get_opcode
@@ -52,7 +53,7 @@ summary = {
     "root_name": code.co_name,
     "root_filename": code.co_filename,
     "disassembly_bytes": len(text.encode("utf-8")),
-    "xdis_version": __import__("xdis").__version__,
+    "xdis_version": package_version("xdis"),
 }
 (OUT / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 print(json.dumps(summary, indent=2))
