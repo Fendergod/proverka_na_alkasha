@@ -63,7 +63,7 @@ class PokerWindow final : public QMainWindow {
 public:
     PokerWindow() {
         setWindowTitle(QStringLiteral("Покер Офлайн"));
-        setWindowIcon(QIcon(QStringLiteral("assets/dice.ico")));
+        setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/dice.ico")));
         setMinimumSize(1100,700);
         auto* root=new QWidget(this); root->setObjectName("Root"); setCentralWidget(root);
         auto* outer=new QHBoxLayout(root); outer->setContentsMargins(1,1,1,1); outer->setSpacing(4);
@@ -74,9 +74,10 @@ public:
         int col=1;
         for(int p=0;p<4;p++){ for(int k=0;k<3;k++) grid->setColumnStretch(col++,6); if(p<3){auto* sep=new QWidget(left);sep->setObjectName("SepCol");sep->setFixedWidth(5);grid->addWidget(sep,0,col++,23,1);} }
         grid->setRowStretch(0,12); grid->setRowStretch(1,10); for(int r=2;r<23;r++)grid->setRowStretch(r,10);
+        auto* leftBackground=new QLabel(left); leftBackground->setPixmap(QPixmap(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_left_full.png"))); leftBackground->setScaledContents(true); grid->addWidget(leftBackground,0,0,23,1); leftBackground->lower();
         auto* top=new QWidget(left); auto* topLay=new QHBoxLayout(top);topLay->setContentsMargins(4,10,4,4);topLay->setSpacing(6);
         for(const char* icon:{"icons_btn_dice1.png","icons_btn_dice2.png","icons_btn_power.png"}) {
-            auto* b=new QPushButton(top); b->setFlat(true); b->setIcon(QIcon(QStringLiteral("assets/")+QString::fromLatin1(icon))); b->setIconSize(QSize(52,52)); b->setMinimumSize(52,52); topLay->addWidget(b,1);
+            auto* b=new QPushButton(top); b->setFlat(true); b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+QString::fromLatin1(icon))); b->setIconSize(QSize(52,52)); b->setMinimumSize(52,52); topLay->addWidget(b,1);
             if(QString::fromLatin1(icon).contains("dice1")) QObject::connect(b,&QPushButton::clicked,this,[this]{ resetGame(); });
             else if(QString::fromLatin1(icon).contains("dice2")) QObject::connect(b,&QPushButton::clicked,this,[this]{ QMessageBox::information(this,QStringLiteral("Правила"),QStringLiteral("Допустимые значения зависят от строки. Итоги, бонусы и штрафы рассчитываются автоматически.")); });
             else QObject::connect(b,&QPushButton::clicked,this,[this]{ close(); });
