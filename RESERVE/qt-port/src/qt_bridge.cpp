@@ -921,7 +921,8 @@ private:
         startBackgroundMusic();
     }
     void openExitMenu() {
-        if(!viewOnly)startExitMusic();
+        if(viewOnly)return;
+        startExitMusic();
         for(;;) {
             int action=0;
             QDialog dialog(this);
@@ -985,6 +986,7 @@ private:
             file.write(QJsonDocument(items).toJson(QJsonDocument::Indented));
     }
     void openSettings() {
+        if(viewOnly)return;
         QDialog dialog(this);
         dialog.setWindowTitle(QStringLiteral("Настройки"));
         dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
