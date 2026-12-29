@@ -44,6 +44,19 @@ QLabel#CellNormal, QLabel#CellZero { background-color: #ECEFF1; color: #000000; 
 QLineEdit { background: #000000; color: #FFFFFF; border: 1px solid #FFFFFF; font: bold 16pt "Bookman Old Style"; padding: 0px 4px; }
 QPushButton { background: transparent; color: #FFFFFF; border: 1px solid #FFFFFF; font: bold 12pt "Bookman Old Style"; padding: 5px; }
 )CSS";
+static const char* darkCss = R"CSS(
+QLabel#CellNormal { background-color: #000000; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellZero { background-color: transparent; color: #000000; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellPos { background-color: #008040; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcSchool { background-color: #FFFFFF; color: #000000; font: 22pt "Impact"; border: 1px solid #00838F; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBlack { background-color: #000000; color: #FFEA00; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; font: 24pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QWidget#SepCol { background-color: #00838F; }
+)CSS";
 
 class CellLabel final : public QLabel {
 public:
@@ -134,7 +147,7 @@ public:
         applyTheme();refreshSelection();recalculate();
     }
 private:
-    void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss));}
+    void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
     void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(v.startsWith('-'))style="CellNeg";else if(!v.isEmpty())style="CellPos";w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
     void enterKey(const QString& key){
         QString old=cells[selectedRow][selectedCol], next=old;
