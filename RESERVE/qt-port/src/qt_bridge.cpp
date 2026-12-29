@@ -314,7 +314,8 @@ private:
         rows->setSpacing(6);
         auto* host=new QWidget(&dialog);
         host->setLayout(rows);
-        auto rebuild=[this,&dialog,rows,saving]{
+        std::function<void()> rebuild;
+        rebuild=[this,&dialog,rows,saving,&rebuild]{
             while(QLayoutItem* item=rows->takeAt(0)){
                 if(QWidget* widget=item->widget())widget->deleteLater();
                 delete item;
