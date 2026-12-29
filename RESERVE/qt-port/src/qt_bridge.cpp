@@ -255,13 +255,22 @@ private:
         QObject::connect(closeButton,&QPushButton::clicked,&dialog,&QDialog::accept);
         dialog.resize(qMin(width()-80,1200),qMin(height()-80,850));dialog.exec();
     }
+    void deleteSlotDialog() {
+        const QJsonArray slots=getSlots();QStringList choices;
+        for(int i=0;i<10;i++){const QJsonObject item=slots[i].toObject();choices<<QStringLiteral("%1. %2").arg(i+1).arg(item.isEmpty()?QStringLiteral("Пусто"):item.value("name").toString());}
+        bool accepted=false;const QString choice=QInputDialog::getItem(this,QStringLiteral("Удаление сохранения"),QStringLiteral("Слот:"),choices,0,false,&accepted);
+        if(!accepted)return;
+        const int index=choices.indexOf(choice);if(index<0||slots[index].isNull())return;
+        if(QMessageBox::question(this,QStringLiteral("Удаление"),QStringLiteral("Удалить выбранное сохранение?"))==QMessageBox::Yes){QJsonArray updated=slots;updated[index]=QJsonValue(QJsonValue::Null);setSlots(updated);}
+    }
     void openExitMenu() {
-        const QStringList actions={QStringLiteral("Продолжить"),QStringLiteral("Сохранить партию"),QStringLiteral("Загрузить партию"),QStringLiteral("Выход")};
+        const QStringList actions={QStringLiteral("Продолжить"),QStringLiteral("Сохранить партию"),QStringLiteral("Загрузить партию"),QStringLiteral("Удалить сохранение"),QStringLiteral("Выход")};
         bool accepted=false;const QString action=QInputDialog::getItem(this,QStringLiteral("Меню"),QStringLiteral("Действие:"),actions,0,false,&accepted);
         if(!accepted||action==actions[0])return;
         if(action==actions[1])openSlots(true);
         else if(action==actions[2])openSlots(false);
-        else if(action==actions[3])QApplication::quit();
+        else if(action==actions[3])deleteSlotDialog();
+        else if(action==actions[4])QApplication::quit();
     }
     QString autosavePath() const {
         QString base=qEnvironmentVariable("APPDATA");
