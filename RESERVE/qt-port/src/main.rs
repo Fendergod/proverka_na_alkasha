@@ -16,7 +16,7 @@ const VALID: [&[i32]; ROWS] = [
     &[0,7,8,9,11,12,13,14,15,16,17,18,19,21,22,23,24,26,27,28,30,32,34,36,38,42,44,46,48,52,54,56],
     &[0,15,30], &[0,20,40],
     &[0,50,60,70,80,90,100,120,140,160,180,200],
-    &[0,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,70,80,90,100,120,140,160,180,200],
+    &[0,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60],
     &[0,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,70,80,90,100,120,140,160,180,200],
 ];
 
@@ -213,11 +213,15 @@ mod tests {
         assert!(poker_is_valid(13, 200));
         for value in [10, 20, 30, 40] { assert!(!poker_is_valid(13, value)); }
 
-        // Original VALID_VALUES[14] starts at 10 and includes 70..200.
+        // Original VALID_VALUES[14] is 0 plus the even values from 10 through 60.
         assert!(poker_is_valid(14, 10));
         assert!(poker_is_valid(14, 60));
-        assert!(poker_is_valid(14, 70));
-        assert!(poker_is_valid(14, 200));
+        assert!(!poker_is_valid(14, 8));
+        assert!(!poker_is_valid(14, 70));
+        assert!(!poker_is_valid(14, 200));
+        // Original VALID_VALUES[15] contains 0, selected small values, and 70..200.
+        assert!(poker_is_valid(15, 70));
+        assert!(poker_is_valid(15, 200));
         assert_eq!(poker_is_max_value(13, 200), true);
         assert_eq!(poker_is_max_value(14, 60), true);
     }
