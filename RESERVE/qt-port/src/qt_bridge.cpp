@@ -837,6 +837,12 @@ private:
             startBackgroundMusic();
         }
     }
+    void stopBackgroundMusic() {
+        musicFadeTimer.stop();
+        musicOpened=false;
+        mciSendStringW(L"stop bgm_track",nullptr,0,nullptr);
+        mciSendStringW(L"close bgm_track",nullptr,0,nullptr);
+    }
     void startBackgroundMusic() {
         if(muted||musicOpened)return;
         const QString path=QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("assets/intro.mp3"));
@@ -861,6 +867,7 @@ private:
         if(centralWidget())centralWidget()->hide();
         splashOverlay=new SplashOverlay(this,pix,[this]{
             if(!splashOverlay)return;
+            stopBackgroundMusic();
             splashOverlay->hide();
             splashOverlay->deleteLater();
             splashOverlay=nullptr;
