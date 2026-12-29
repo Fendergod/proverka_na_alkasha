@@ -91,9 +91,9 @@ pub unsafe extern "C" fn poker_recalculate(
     for p in 0..PLAYERS {
         out[COLS * 5 + p] = (0..3).map(|r| out[(p * 3 + r) * 5 + 3]).sum();
     }
-    let active_players: Vec<usize> = (0..PLAYERS).filter(|p| (0..3).any(|r| active[p * 3 + r])).collect();
+    let active_players: Vec<usize> = (0..PLAYERS).filter(|p| (0..3).any(|r| active[*p * 3 + r])).collect();
     let finished = active_players.iter().all(|p| (0..3).all(|c| (0..ROWS).all(|r| {
-        let i = r * COLS + p * 3 + c;
+        let i = r * COLS + *p * 3 + c;
         present[i] != 0 && VALID[r].contains(&values[i])
     })));
     out[COLS * 5 + PLAYERS] = if finished { 1 } else { 0 };
