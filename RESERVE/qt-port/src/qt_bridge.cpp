@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <QWidget>
 #include <QGridLayout>
+#include <QGraphicsDropShadowEffect>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QLabel>
@@ -1433,6 +1434,20 @@ private:
     }
     void saveState(){if(viewOnly)return;undoStack.push_back(cells);redoStack.clear();}
     void resetGame(){saveState();sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");for(auto& row:cells)for(auto& v:row)v.clear();selectedRow=-1;selectedCol=-1;replaceOnType=false;refreshSelection();recalculate();saveAutosave();}
+    void setLeaderGlow(QWidget* widget,bool active){
+        if(!widget)return;
+        if(active){
+            if(!widget->graphicsEffect()){
+                auto* effect=new QGraphicsDropShadowEffect(widget);
+                effect->setBlurRadius(26);
+                effect->setOffset(0,0);
+                effect->setColor(QColor("#FFD54F"));
+                widget->setGraphicsEffect(effect);
+            }
+        }else if(widget->graphicsEffect()){
+            widget->setGraphicsEffect(nullptr);
+        }
+    }
     void recalculate(){
         int values[R*C]={}; unsigned char present[R*C]={}; int out[C*5+5]={};
         for(int r=0;r<R;r++)for(int c=0;c<C;c++){int i=r*C+c;bool ok=false;values[i]=cells[r][c].toInt(&ok);present[i]=cells[r][c].isEmpty()?0:(ok?1:2);}
@@ -1455,7 +1470,24 @@ private:
                 if(portraitRound[p])portraitRound[p]->setText(round);
             }
         }
-        for(int p=0;p<4;p++){bool playerActive=false;for(int c=p*3;c<p*3+3;c++)for(int r=0;r<R;r++)playerActive=playerActive||present[r*C+c];const QString total=playerActive?QString::number(out[C*5+p]):QString();if(totalLabels[p])totalLabels[p]->setText(total);if(portraitTotal[p])portraitTotal[p]->setText(total);}
+        std::array<bool,4> activePlayers{};
+        std::array<int,4> gameTotals{};
+        int bestGameTotal=0;
+        for(int p=0;p<4;p++){
+            bool playerActive=false;
+            for(int c=p*3;c<p*3+3;c++)for(int r=0;r<R;r++)playerActive=playerActive||present[r*C+c];
+            activePlayers[p]=playerActive;
+            gameTotals[p]=out[C*5+p];
+            if(playerActive)bestGameTotal=qMax(bestGameTotal,gameTotals[p]);
+            const QString total=playerActive?QString::number(gameTotals[p]):QString();
+            if(totalLabels[p])totalLabels[p]->setText(total);
+            if(portraitTotal[p])portraitTotal[p]->setText(total);
+        }
+        for(int p=0;p<4;p++){
+            const bool leader=activePlayers[p]&&bestGameTotal>0&&gameTotals[p]==bestGameTotal;
+            setLeaderGlow(players[p],leader);
+            setLeaderGlow(portraitNames[p],leader);
+        }
         if(out[C*5+4]==1){
             int bestPlayer=-1,bestScore=200;
             for(int p=0;p<4;p++){
