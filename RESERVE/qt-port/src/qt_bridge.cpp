@@ -261,7 +261,8 @@ public:
         stage->setGeometry(root->rect());
         loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
-        QTimer::singleShot(0,this,[this]{showSplash();});
+        if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")!=1)
+            QTimer::singleShot(0,this,[this]{showSplash();});
     }
 private:
     QString settingsPath() const {
@@ -1016,5 +1017,13 @@ protected:
 
 extern "C" int poker_qt_run(){
     int argc=1; char name[]="poker-offline-qt"; char* argv[]={name,nullptr};
-    QApplication app(argc,argv); PokerWindow window; window.showFullScreen(); return app.exec();
+    QApplication app(argc,argv); PokerWindow window; window.showFullScreen();
+    if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")==1){
+        QTimer::singleShot(1200,&app,[&app,&window]{
+            const QString output=qEnvironmentVariable("POKER_QT_SMOKE_OUTPUT",QStringLiteral("qt-smoke.png"));
+            window.grab().save(output,"PNG");
+            app.quit();
+        });
+    }
+    return app.exec();
 }
