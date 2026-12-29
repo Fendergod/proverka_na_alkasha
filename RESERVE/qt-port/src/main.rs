@@ -94,7 +94,7 @@ pub unsafe extern "C" fn poker_recalculate(
         out[COLS * 5 + p] = (0..3).map(|r| out[(p * 3 + r) * 5 + 3]).sum();
     }
     let active_players: Vec<usize> = (0..PLAYERS).filter(|p| (0..3).any(|r| active[*p * 3 + r])).collect();
-    let finished = active_players.iter().all(|p| (0..3).all(|c| (0..ROWS).all(|r| {
+    let finished = !active_players.is_empty() && active_players.iter().all(|p| (0..3).all(|c| (0..ROWS).all(|r| {
         let i = r * COLS + *p * 3 + c;
         present[i] == 1 && VALID[r].contains(&values[i])
     })));
@@ -141,6 +141,14 @@ mod tests {
         let output = calculate(&values, &present);
         assert_eq!(output[0], -41);
         assert_eq!(output[2], -250);
+    }
+
+    #[test]
+    fn empty_game_is_not_finished() {
+        let values = [0; ROWS * COLS];
+        let present = [0; ROWS * COLS];
+        let output = calculate(&values, &present);
+        assert_eq!(output[COLS * 5 + PLAYERS], 0);
     }
 
     #[test]
