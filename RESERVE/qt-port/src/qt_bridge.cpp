@@ -605,6 +605,11 @@ private:
             portraitRulesCloseButton->raise();
         }
     }
+    void positionLeaderCloseButton(){
+        if(!leaderCloseButton||!centralWidget())return;
+        const QRect frame=stageFrame?stageFrame->geometry():centralWidget()->rect();
+        leaderCloseButton->move(frame.x()+qMax(10,frame.width()-68),frame.y()+14);
+    }
     void fitPortraitKeyboard(){
         if(!portraitKeyboard||!portraitView||portraitKeyboard->isHidden())return;
         const int w=qMin(portraitView->width()-16,qMin(330,qMax(160,portraitView->width()*2/3)));
@@ -1147,7 +1152,7 @@ private:
             leaderCloseButton->setStyleSheet("background:#D50000;color:#FFFFFF;font:bold 18pt 'Bookman Old Style';border:2px solid #FFFFFF;border-radius:8px;");
             QObject::connect(leaderCloseButton,&QPushButton::clicked,this,[this]{exitLeaderView();});
         }
-        leaderCloseButton->move(qMax(10,centralWidget()->width()-68),14);
+        positionLeaderCloseButton();
         leaderCloseButton->show();leaderCloseButton->raise();
         finishTimer.stop();pendingLeaderPlayer=-1;pendingLeaderScore=0;
         setFocus(Qt::OtherFocusReason);
@@ -1467,8 +1472,7 @@ protected:
     void resizeEvent(QResizeEvent* e) override {
         QMainWindow::resizeEvent(e);
         updateStageGeometry();
-        if(leaderCloseButton&&leaderCloseButton->isVisible()&&centralWidget())
-            leaderCloseButton->move(qMax(10,centralWidget()->width()-68),14);
+        if(leaderCloseButton&&leaderCloseButton->isVisible())positionLeaderCloseButton();
     }
     void keyPressEvent(QKeyEvent* e) override {
         if(viewOnly){if(e->key()==Qt::Key_Escape){exitLeaderView();return;}QMainWindow::keyPressEvent(e);return;}
