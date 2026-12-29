@@ -260,6 +260,7 @@ public:
         right->addStretch(1);stageLay->addWidget(rightPanel,1);
         loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
+        QTimer::singleShot(0,this,[this]{showSplash();});
     }
 private:
     QString settingsPath() const {
