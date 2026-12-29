@@ -12,6 +12,7 @@
 #include <QFrame>
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QResizeEvent>
 #include <QStyle>
 #include <QPixmap>
 #include <QIcon>
@@ -427,6 +428,8 @@ private:
         }
         leaderCloseButton->move(qMax(10,centralWidget()->width()-68),14);
         leaderCloseButton->show();leaderCloseButton->raise();
+        finishTimer.stop();pendingLeaderPlayer=-1;pendingLeaderScore=0;
+        setFocus(Qt::OtherFocusReason);
     }
     void exitLeaderView() {
         if(!hasViewBackup)return;
@@ -443,6 +446,7 @@ private:
         hasViewBackup=false;
         if(leaderCloseButton)leaderCloseButton->hide();
         refreshSelection();recalculate();
+        finishTimer.stop();pendingLeaderPlayer=-1;pendingLeaderScore=0;
     }
     void deleteLeader(int index) {
         QJsonArray items=getLeaders();
