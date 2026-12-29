@@ -336,6 +336,8 @@ private:
         outer->setContentsMargins(0,0,0,0);
         outer->setSpacing(1);
         auto* controls=new QWidget(portraitView);
+        controls->setMinimumWidth(0);
+        controls->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
         auto* controlGrid=new QGridLayout(controls);
         controlGrid->setContentsMargins(0,0,0,0);
         controlGrid->setSpacing(0);
@@ -385,6 +387,8 @@ private:
         controlGrid->addWidget(bottom,22,0);
         outer->addWidget(controls,48);
         auto* table=new QWidget(portraitView);
+        table->setMinimumWidth(0);
+        table->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
         auto* grid=new QGridLayout(table);
         grid->setContentsMargins(0,0,0,0);
         grid->setSpacing(1);
@@ -392,6 +396,8 @@ private:
         for(int r=0;r<23;r++)grid->setRowStretch(r,r==0?13:r==1?9:10);
         for(int p=0;p<4;p++){
             auto* name=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),table);
+            name->setMinimumWidth(0);
+            name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
             portraitNames[p]=name;
             QObject::connect(name,&QLineEdit::textChanged,this,[this,p](const QString& value){
                 if(players[p]&&players[p]->text()!=value)players[p]->setText(value);
