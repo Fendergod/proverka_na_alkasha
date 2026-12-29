@@ -1,4 +1,6 @@
 #include <QApplication>
+#include <QCoreApplication>
+#include <QStringList>
 #include <QMainWindow>
 #include <QWidget>
 #include <QGridLayout>
@@ -130,7 +132,6 @@ public:
         auto* save=new QPushButton(QStringLiteral("СОХРАНИТЬ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{QMessageBox::information(this,QStringLiteral("Сохранение"),QStringLiteral("Сохранение будет подключено к исходной схеме JSON на следующем этапе."));});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
         applyTheme();refreshSelection();recalculate();
-        showFullScreen();
     }
 private:
     void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss));}
@@ -165,5 +166,5 @@ protected:
 
 extern "C" int poker_qt_run(){
     int argc=1; char name[]="poker-offline-qt"; char* argv[]={name,nullptr};
-    QApplication app(argc,argv); PokerWindow window; window.show(); return app.exec();
+    QApplication app(argc,argv); PokerWindow window; window.showFullScreen(); return app.exec();
 }
