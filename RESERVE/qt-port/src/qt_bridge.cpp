@@ -11,7 +11,8 @@
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QStyle>
-#include <QPixmap>\n#include <QIcon>
+#include <QPixmap>
+#include <QIcon>
 #include <QMessageBox>
 #include <QFile>
 #include <QDir>
