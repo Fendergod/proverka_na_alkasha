@@ -184,6 +184,9 @@ public:
         auto* step=new QPushButton(QStringLiteral("АВТОПЕРЕХОД"),rightPanel);step->setCheckable(true);right->addWidget(step);QObject::connect(step,&QPushButton::toggled,this,[this](bool on){autoStep=on;saveSettings();});
         auto* sound=new QPushButton(QStringLiteral("ЗВУК КЛАВИШ"),rightPanel);sound->setCheckable(true);right->addWidget(sound);QObject::connect(sound,&QPushButton::toggled,this,[this](bool on){keySound=on;saveSettings();if(on)playKeySound(true);});
         auto* save=new QPushButton(QStringLiteral("СЛОТЫ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{openSlots(true);});
+        auto* leaders=new QPushButton(QStringLiteral("ТАБЛИЦА ЛИДЕРОВ"),rightPanel);
+        leaders->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 12pt 'Bookman Old Style';border:none;border-radius:8px;padding:10px 12px;");
+        right->addWidget(leaders);QObject::connect(leaders,&QPushButton::clicked,this,[this]{openLeaders();});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
         loadSettings();step->setChecked(autoStep);sound->setChecked(keySound);restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
@@ -316,6 +319,80 @@ private:
         QFile file(path);
         if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))
             file.write(QJsonDocument(items).toJson(QJsonDocument::Indented));
+    }
+    void openLeaders() {
+        QDialog dialog(this);
+        dialog.setWindowTitle(QStringLiteral("Таблица лидеров"));
+        dialog.setMinimumWidth(780);
+        dialog.setStyleSheet("QDialog{background:#FFEA00;}");
+        auto* layout=new QVBoxLayout(&dialog);
+        layout->setContentsMargins(24,18,24,20);
+        layout->setSpacing(8);
+        auto* header=new QHBoxLayout();
+        auto* spacer=new QWidget();spacer->setFixedSize(36,36);header->addWidget(spacer);
+        auto* title=new QLabel(QStringLiteral("ТАБЛИЦА ЛИДЕРОВ (ТОП-10 > 200)"));
+        title->setAlignment(Qt::AlignCenter);
+        title->setStyleSheet("color:#FFEA00;font:bold 18pt 'Bookman Old Style';border:none;");
+        header->addWidget(title,1);
+        auto* close=new QPushButton(QStringLiteral("✕"));close->setFixedSize(36,36);
+        close->setStyleSheet("background:#D50000;color:#FFF;font:bold 15pt 'Bookman Old Style';border:none;border-radius:6px;");
+        header->addWidget(close);QObject::connect(close,&QPushButton::clicked,&dialog,&QDialog::reject);
+        layout->addLayout(header);
+        auto* rowsHost=new QWidget();auto* rows=new QVBoxLayout(rowsHost);
+        rows->setContentsMargins(0,0,0,0);rows->setSpacing(6);
+        const QJsonArray leaders=getLeaders();
+        for(int i=0;i<10;i++){
+            const QJsonObject item=i<leaders.size()?leaders[i].toObject():QJsonObject();
+            const bool filled=!item.isEmpty();
+            auto* row=new QFrame();
+            const QString bg=filled?QStringLiteral("#263238"):QStringLiteral("#16181A");
+            const QString fg=filled?QStringLiteral("#FFEA00"):QStringLiteral("#90A4AE");
+            row->setStyleSheet(QStringLiteral("QFrame{background:%1;border:1px solid #455A64;border-radius:6px;}").arg(bg));
+            auto* line=new QHBoxLayout(row);line->setContentsMargins(12,6,10,6);
+            const QString medal=i==0?QStringLiteral("🥇"):i==1?QStringLiteral("🥈"):i==2?QStringLiteral("🥉"):QString::number(i+1)+QStringLiteral(".");
+            auto* number=new QLabel(medal);number->setFixedWidth(44);
+            number->setStyleSheet(QStringLiteral("color:%1;font:bold 14pt 'Bookman Old Style';border:none;").arg(fg));
+            line->addWidget(number);
+            if(filled){
+                const QString caption=item.value("title").toString(
+                    item.value("player").toString()+QStringLiteral(" (")+item.value("date").toString()+QStringLiteral(")"));
+                auto* open=new QPushButton(caption);open->setCursor(Qt::PointingHandCursor);
+                open->setStyleSheet("background:transparent;color:#FFEA00;font:bold 14pt 'Bookman Old Style';border:none;text-align:center;");
+                QObject::connect(open,&QPushButton::clicked,&dialog,[this,&dialog,item]{
+                    const QString summary=QStringLiteral("%1\n%2 очков\n%3")
+                        .arg(item.value("player").toString())
+                        .arg(item.value("score").toInt())
+                        .arg(item.value("date").toString());
+                    QMessageBox::information(&dialog,QStringLiteral("Запись партии"),summary);
+                });
+                line->addWidget(open,1);
+                auto* remove=new QPushButton(QStringLiteral("✕"));remove->setFixedSize(32,30);
+                remove->setCursor(Qt::PointingHandCursor);
+                remove->setStyleSheet("background:#B71C1C;color:#FFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:4px;");
+                QObject::connect(remove,&QPushButton::clicked,&dialog,[this,&dialog,i]{
+                    if(QMessageBox::question(&dialog,QStringLiteral("Удаление рекорда"),QStringLiteral("Удалить эту запись?"))==QMessageBox::Yes){
+                        deleteLeader(i);
+                        dialog.accept();
+                        openLeaders();
+                    }
+                });
+                line->addWidget(remove);
+            }else{
+                auto* empty=new QLabel(QStringLiteral("-ПУСТО-"));empty->setAlignment(Qt::AlignCenter);
+                empty->setStyleSheet("color:#90A4AE;font:bold 14pt 'Bookman Old Style';border:none;");
+                line->addWidget(empty,1);
+            }
+            rows->addWidget(row);
+        }
+        auto* scroll=new QScrollArea();scroll->setWidgetResizable(true);scroll->setFrameShape(QFrame::NoFrame);scroll->setWidget(rowsHost);
+        layout->addWidget(scroll);
+        dialog.exec();
+    }
+    void deleteLeader(int index) {
+        QJsonArray items=getLeaders();
+        if(index<0||index>=items.size())return;
+        items.removeAt(index);
+        saveLeaders(items);
     }
     void checkLeaderboard(int playerIndex,int score) {
         if(playerIndex<0||playerIndex>=4||score<=200)return;
