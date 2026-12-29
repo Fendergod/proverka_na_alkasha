@@ -164,7 +164,7 @@ private:
     QString settingsPath() const {
         QString base=qEnvironmentVariable("APPDATA");
         if(base.isEmpty())base=QDir::homePath();
-        return QDir(base).filePath("PokerDesktop/poker_settings.json");
+        return QDir(base).filePath("PokerOfflineRust/poker_settings.json");
     }
     void loadSettings() {
         QFile file(settingsPath());if(!file.exists()||!file.open(QIODevice::ReadOnly))return;
@@ -186,7 +186,7 @@ private:
     QString savesPath() const {
         QString base=qEnvironmentVariable("APPDATA");
         if(base.isEmpty())base=QDir::homePath();
-        return QDir(base).filePath("PokerDesktop/poker_saves.json");
+        return QDir(base).filePath("PokerOfflineRust/poker_saves.json");
     }
     QJsonArray getSlots() const {
         QFile file(savesPath());
@@ -272,7 +272,7 @@ private:
     QString autosavePath() const {
         QString base=qEnvironmentVariable("APPDATA");
         if(base.isEmpty())base=QDir::homePath();
-        return QDir(base).filePath("PokerDesktop/poker_autosave.json");
+        return QDir(base).filePath("PokerOfflineRust/poker_autosave.json");
     }
     void saveAutosave() {
         QJsonArray gridJson;
