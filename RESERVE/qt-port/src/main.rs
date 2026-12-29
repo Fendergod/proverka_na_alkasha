@@ -53,6 +53,16 @@ pub unsafe extern "C" fn poker_is_valid_prefix(row: c_int, text: *const c_char) 
 // Output layout: 12 columns × (school, bonus, penalty, round total, active),
 // followed by four player totals and all-finished (0/1).
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn poker_has_longer_valid_prefix(row: c_int, text: *const c_char) -> bool {
+    if row < 0 || row as usize >= ROWS || text.is_null() { return false; }
+    let Ok(prefix) = (unsafe { CStr::from_ptr(text) }).to_str() else { return false; };
+    VALID[row as usize].iter().any(|value| {
+        let candidate = value.to_string();
+        candidate.len() > prefix.len() && candidate.starts_with(prefix)
+    })
+}
+
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn poker_recalculate(
     values: *const c_int,
     present: *const u8,
