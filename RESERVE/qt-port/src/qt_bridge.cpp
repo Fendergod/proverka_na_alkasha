@@ -215,6 +215,7 @@ class PokerWindow final : public QMainWindow {
     std::array<QLabel*,4> portraitSchool{},portraitBonus{},portraitPenalty{},portraitRound{},portraitTotal{};
     std::array<QLineEdit*,4> portraitNames{};
     int portraitRoundIndex=0;
+    QPushButton* portraitRoundButton=nullptr;
     bool viewOnly=false;
     bool hasViewBackup=false;
     GridSnapshot backupCells{};
@@ -356,11 +357,13 @@ private:
         topRow->addWidget(addIcon(QStringLiteral("icons_port_kbd.png"),[this]{
             QMessageBox::information(this,QStringLiteral("Клавиатура"),QStringLiteral("Ввод: цифры 0–9 и Backspace. Навигация: стрелки."));
         }));
-        topRow->addWidget(addIcon(QStringLiteral("icons_port_round1.png"),[this]{
+        portraitRoundButton=addIcon(QStringLiteral("icons_port_round1.png"),[this]{
             portraitRoundIndex=(portraitRoundIndex+1)%3;
+            refreshPortraitRound();
             refreshSelection();
             recalculate();
-        }));
+        });
+        topRow->addWidget(portraitRoundButton);
         topRow->addWidget(addIcon(QStringLiteral("icons_rules_port.png"),[this]{showRules();}));
         controlGrid->addWidget(top,0,0);
         auto* bottom=new QWidget(controls);
@@ -413,6 +416,13 @@ private:
         outer->addWidget(table,52);
         portraitView->hide();
     }
+    void refreshPortraitRound(){
+        if(portraitRoundButton){
+            const QString icon=QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_port_round%1.png").arg(portraitRoundIndex+1);
+            portraitRoundButton->setIcon(QIcon(icon));
+        }
+        for(int p=0;p<4;p++)if(portraitNames[p]&&players[p])portraitNames[p]->setText(players[p]->text());
+    }
     void setOrientation(bool vertical){
         portrait=vertical;
         if(landscapePanel)landscapePanel->setVisible(!vertical);
@@ -424,6 +434,7 @@ private:
         }
         if(stageFrame)stageFrame->update();
         if(centralWidget())centralWidget()->updateGeometry();
+        refreshPortraitRound();
         refreshSelection();
         recalculate();
     }
