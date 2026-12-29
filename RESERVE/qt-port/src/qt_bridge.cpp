@@ -24,6 +24,7 @@
 #include <algorithm>
 
 extern "C" bool poker_is_valid(int row, int value);
+extern "C" bool poker_is_max_value(int row, int value);
 extern "C" bool poker_is_valid_prefix(int row, const char* text);
 extern "C" void poker_recalculate(const int* values, const unsigned char* present, int* output);
 
@@ -149,7 +150,7 @@ public:
     }
 private:
     void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
-    void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(v.startsWith('-'))style="CellNeg";else if(!v.isEmpty())style="CellPos";w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
+    void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(!v.isEmpty()){bool ok=false;int value=v.toInt(&ok);if(ok&&poker_is_max_value(r,value))style="CellMax";else if(v.startsWith('-'))style="CellNeg";else style="CellPos";}w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
     void enterKey(const QString& key){
         const QString old=cells[selectedRow][selectedCol];
         QString next=old;
