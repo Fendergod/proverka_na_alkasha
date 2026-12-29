@@ -16,6 +16,7 @@
 #include <QResizeEvent>
 #include <QStyle>
 #include <QSizePolicy>
+#include <QStackedWidget>
 #include <QPixmap>
 #include <QPainter>
 #include <QPolygonF>
@@ -99,6 +100,66 @@ protected:
     void mouseDoubleClickEvent(QMouseEvent* event) override {
         if(event->button()==Qt::LeftButton&&doubleClicked){doubleClicked();event->accept();return;}
         QPushButton::mouseDoubleClickEvent(event);
+    }
+};
+
+class QuickToggleButton final : public QPushButton {
+    QString kind;
+    std::function<bool()> active,darkMode;
+public:
+    QuickToggleButton(QString buttonKind,std::function<bool()> isActive,
+                      std::function<bool()> isDark,QWidget* parent=nullptr)
+        :QPushButton(parent),kind(std::move(buttonKind)),active(std::move(isActive)),darkMode(std::move(isDark)){
+        setMinimumSize(0,0);
+        setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+        setCursor(Qt::PointingHandCursor);
+        setFlat(true);
+    }
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing,true);
+        const bool dark=darkMode&&darkMode();
+        const bool on=active&&active();
+        const QColor bg=dark?QColor("#3E4147"):QColor("#FFFFFF");
+        const QColor fg=dark?QColor("#FFFFFF"):QColor("#263238");
+        p.fillRect(rect(),bg);
+        p.setPen(QPen(isDown()?QColor("#FFEA00"):(dark?QColor("#1C1E22"):QColor("#37474F"),isDown()?2:1));
+        p.setBrush(Qt::NoBrush);
+        p.drawRect(rect().adjusted(1,1,-1,-1));
+        const qreal unit=qMin(width(),height());
+        const QPointF c=QPointF(width()/2.0,height()/2.0);
+        if(kind=="sound"){
+            QPolygonF speaker;
+            speaker<<QPointF(c.x()-unit*.25,c.y()-unit*.10)
+                   <<QPointF(c.x()-unit*.10,c.y()-unit*.10)
+                   <<QPointF(c.x()+unit*.08,c.y()-unit*.27)
+                   <<QPointF(c.x()+unit*.08,c.y()+unit*.27)
+                   <<QPointF(c.x()-unit*.10,c.y()+unit*.10)
+                   <<QPointF(c.x()-unit*.25,c.y()+unit*.10);
+            p.setPen(Qt::NoPen);p.setBrush(fg);p.drawPolygon(speaker);
+            p.setPen(QPen(fg,2.0,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);
+            if(on){
+                p.drawArc(QRectF(c.x()-unit*.02,c.y()-unit*.22,unit*.38,unit*.44),-55*16,110*16);
+                p.drawArc(QRectF(c.x()-unit*.04,c.y()-unit*.34,unit*.60,unit*.68),-55*16,110*16);
+            }else{
+                p.setPen(QPen(QColor("#D50000"),3.0,Qt::SolidLine,Qt::RoundCap));
+                p.drawLine(QPointF(c.x()-unit*.28,c.y()-unit*.30),QPointF(c.x()+unit*.32,c.y()+unit*.30));
+            }
+        }else{
+            if(on){
+                p.setPen(Qt::NoPen);p.setBrush(fg);p.drawEllipse(c,unit*.24,unit*.24);
+                p.setBrush(bg);p.drawEllipse(QPointF(c.x()+unit*.12,c.y()-unit*.12),unit*.22,unit*.22);
+            }else{
+                p.setPen(QPen(fg,2.0));p.setBrush(QColor("#FFCA28"));p.drawEllipse(c,unit*.15,unit*.15);
+                p.setPen(QPen(fg,2.0,Qt::SolidLine,Qt::RoundCap));
+                for(int i=0;i<8;i++){
+                    const qreal a=i*3.141592653589793/4.0;
+                    p.drawLine(QPointF(c.x()+std::cos(a)*unit*.24,c.y()+std::sin(a)*unit*.24),
+                               QPointF(c.x()+std::cos(a)*unit*.34,c.y()+std::sin(a)*unit*.34));
+                }
+            }
+        }
     }
 };
 
@@ -267,6 +328,7 @@ class PokerWindow final : public QMainWindow {
     int pendingLeaderScore=0;
     QString sessionId;
     QWidget* rightPanel=nullptr;
+    QStackedWidget* rightStack=nullptr;
     QWidget* stageFrame=nullptr;
     QWidget* landscapePanel=nullptr;
     QWidget* portraitView=nullptr;
@@ -375,18 +437,59 @@ public:
             }
         }
         stageLay->addWidget(left,5);
-        rightPanel=new QWidget(stage); auto* right=new QVBoxLayout(rightPanel);right->setContentsMargins(4,8,4,4);right->setSpacing(6);
-        auto* title=new QLabel(QStringLiteral("ВВОД ЗНАЧЕНИЙ"),rightPanel);title->setStyleSheet("color:#FFEA00;font:bold 15pt 'Bookman Old Style';");title->setAlignment(Qt::AlignCenter);right->addWidget(title);
-        auto* pad=new QGridLayout();pad->setSpacing(5);const char* keys[4][3]={{"7","8","9"},{"4","5","6"},{"1","2","3"},{"−","0","⌫"}};
-        for(int r=0;r<4;r++)for(int c=0;c<3;c++){auto* b=new QPushButton(QString::fromUtf8(keys[r][c]),rightPanel);b->setMinimumSize(48,48);b->setStyleSheet("font: bold 22pt Impact;");pad->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,key=QString::fromUtf8(keys[r][c])]{enterKey(key);});}
-        right->addLayout(pad);
-        auto* nav=new QGridLayout();const char* dirs[2][3]={{"↑","←","↓"},{"","→",""}};
-        for(int r=0;r<2;r++)for(int c=0;c<3;c++){if(!dirs[r][c][0])continue;auto* b=new QPushButton(QString::fromUtf8(dirs[r][c]),rightPanel);nav->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,r,c]{if(r==0&&c==0)move(-1,0);else if(r==0&&c==1)move(0,-1);else if(r==0&&c==2)move(1,0);else move(0,1);});}
-        right->addLayout(nav);
-        auto* settings=new QPushButton(QStringLiteral("НАСТРОЙКИ"),rightPanel);
-        settings->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 13pt 'Bookman Old Style';border:none;border-radius:8px;padding:12px;");
-        right->addWidget(settings);QObject::connect(settings,&QPushButton::clicked,this,[this]{openSettings();});
-        right->addStretch(1);stageLay->addWidget(rightPanel,1);
+        rightStack=new QStackedWidget(stage);
+        rightStack->setMinimumSize(0,0);
+        rightStack->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+        rightPanel=rightStack;
+        auto* padWidget=new QWidget(rightStack);
+        auto* pad=new QGridLayout(padWidget);
+        pad->setContentsMargins(0,0,0,0);
+        pad->setSpacing(2);
+        for(int c=0;c<3;c++)pad->setColumnStretch(c,1);
+        for(int r=0;r<6;r++)pad->setRowStretch(r,1);
+        const char* keys[4][3]={{"7","8","9"},{"4","5","6"},{"1","2","3"},{"−","0","⌫"}};
+        for(int r=0;r<4;r++)for(int c=0;c<3;c++){
+            auto* b=new QPushButton(QString::fromUtf8(keys[r][c]),padWidget);
+            b->setMinimumSize(0,0);b->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+            b->setStyleSheet("QPushButton{background:#000000;color:#FFFFFF;font:bold 22pt Impact;border:1px solid #FFFFFF;border-radius:0px;} QPushButton:pressed{background:#263238;border:2px solid #FFEA00;}");
+            pad->addWidget(b,r,c);
+            QObject::connect(b,&QPushButton::clicked,this,[this,key=QString::fromUtf8(keys[r][c])]{enterKey(key);});
+        }
+        auto* soundButton=new QuickToggleButton(QStringLiteral("sound"),[this]{return keySound;},[this]{return dark;},padWidget);
+        pad->addWidget(soundButton,4,0);
+        QObject::connect(soundButton,&QPushButton::clicked,this,[this,soundButton]{
+            if(viewOnly)return;
+            keySound=!keySound;saveSettings();
+            if(keySound&&!muted)playKeySound(true);
+            soundButton->update();
+        });
+        auto addArrow=[&](const QString& glyph,int row,int column,int dr,int dc){
+            auto* button=new QPushButton(glyph,padWidget);
+            button->setMinimumSize(0,0);button->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+            button->setStyleSheet("QPushButton{background:#000000;color:#FFFFFF;font:bold 22pt Impact;border:1px solid #FFFFFF;border-radius:0px;} QPushButton:pressed{background:#263238;border:2px solid #FFEA00;}");
+            pad->addWidget(button,row,column);
+            QObject::connect(button,&QPushButton::clicked,this,[this,dr,dc]{move(dr,dc);});
+        };
+        addArrow(QStringLiteral("↑"),4,1,-1,0);
+        auto* themeButton=new QuickToggleButton(QStringLiteral("theme"),[this]{return dark;},[this]{return dark;},padWidget);
+        pad->addWidget(themeButton,4,2);
+        QObject::connect(themeButton,&QPushButton::clicked,this,[this,soundButton,themeButton]{
+            if(viewOnly)return;
+            dark=!dark;applyTheme();saveSettings();
+            soundButton->update();themeButton->update();
+        });
+        addArrow(QStringLiteral("←"),5,0,0,-1);
+        addArrow(QStringLiteral("↓"),5,1,1,0);
+        addArrow(QStringLiteral("→"),5,2,0,1);
+        rightStack->addWidget(padWidget);
+        auto* rulesWidget=new QWidget(rightStack);
+        auto* rulesLayout=new QVBoxLayout(rulesWidget);
+        rulesLayout->setContentsMargins(0,0,0,0);
+        auto* rulesImage=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules.png"),rulesWidget);
+        rulesLayout->addWidget(rulesImage);
+        rightStack->addWidget(rulesWidget);
+        rightStack->setCurrentIndex(0);
+        stageLay->addWidget(rightStack,1);
         buildPortraitView();
         stage->setGeometry(root->rect());
         loadSettings();restoreAutosave();applyTheme();setOrientation(portrait);if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_PORTRAIT")==1)setOrientation(true);
@@ -831,24 +934,11 @@ private:
         if(viewOnly)return;
         if(portrait){
             if(!portraitRulesOverlay)return;
-            fitPortraitRulesOverlay();
-            portraitRulesOverlay->show();
-            portraitRulesOverlay->raise();
+            if(portraitRulesOverlay->isVisible())portraitRulesOverlay->hide();
+            else{fitPortraitRulesOverlay();portraitRulesOverlay->show();portraitRulesOverlay->raise();}
             return;
         }
-        QDialog dialog(this);dialog.setWindowTitle(QStringLiteral("Правила"));dialog.setModal(true);
-        auto* layout=new QVBoxLayout(&dialog);auto* scroll=new QScrollArea(&dialog);scroll->setWidgetResizable(true);
-        auto* image=new QLabel();image->setAlignment(Qt::AlignCenter);
-        QPixmap pixmap;
-        if(portrait)pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules_port.png"));
-        else{
-            pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules.png"));
-            if(pixmap.isNull())pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_rules.png"));
-        }
-        image->setPixmap(pixmap);image->setScaledContents(false);scroll->setWidget(image);layout->addWidget(scroll);
-        auto* closeButton=new QPushButton(QStringLiteral("ЗАКРЫТЬ"),&dialog);layout->addWidget(closeButton);
-        QObject::connect(closeButton,&QPushButton::clicked,&dialog,&QDialog::accept);
-        dialog.resize(qMin(width()-80,1200),qMin(height()-80,850));dialog.exec();
+        if(rightStack)rightStack->setCurrentIndex(rightStack->currentIndex()==0?1:0);
     }
     void deleteSlotDialog() {
         const QJsonArray saveSlots=getSlots();QStringList choices;
