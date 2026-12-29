@@ -124,6 +124,16 @@ mod tests {
     }
 
     #[test]
+    fn auto_step_prefix_distinguishes_longer_and_complete_values() {
+        let longer = std::ffi::CString::new("1").unwrap();
+        let complete = std::ffi::CString::new("24").unwrap();
+        let single = std::ffi::CString::new("7").unwrap();
+        assert!(unsafe { poker_has_longer_valid_prefix(6, longer.as_ptr()) });
+        assert!(!unsafe { poker_has_longer_valid_prefix(6, complete.as_ptr()) });
+        assert!(!unsafe { poker_has_longer_valid_prefix(10, single.as_ptr()) });
+    }
+
+    #[test]
     fn exact_school_bonus_thresholds_and_column_activity() {
         let mut values = [0; ROWS * COLS];
         let mut present = [0; ROWS * COLS];
