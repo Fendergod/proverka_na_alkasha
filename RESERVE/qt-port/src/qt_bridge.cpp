@@ -18,6 +18,10 @@
 #include <QMessageBox>
 #include <QFile>
 #include <QDir>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <array>
 #include <functional>
 #include <vector>
@@ -103,6 +107,7 @@ public:
         grid->addWidget(top,0,0,2,1);
         for(int p=0;p<4;p++){
             players[p]=new QLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),left);
+            QObject::connect(players[p],&QLineEdit::textChanged,this,[this]{saveAutosave();});
             grid->addWidget(players[p],0,1+p*4,1,3);
             for(int k=0;k<3;k++){auto* h=new QLabel(QString::number(k+1),left);h->setObjectName("RoundHdr");grid->addWidget(h,1,1+p*4+k);}
         }
@@ -144,11 +149,35 @@ public:
         for(int r=0;r<2;r++)for(int c=0;c<3;c++){if(!dirs[r][c][0])continue;auto* b=new QPushButton(QString::fromUtf8(dirs[r][c]),rightPanel);nav->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,r,c]{if(r==0&&c==0)move(-1,0);else if(r==0&&c==1)move(0,-1);else if(r==0&&c==2)move(1,0);else move(0,1);});}
         right->addLayout(nav);
         auto* theme=new QPushButton(QStringLiteral("ТЕМА"),rightPanel);right->addWidget(theme);QObject::connect(theme,&QPushButton::clicked,this,[this]{dark=!dark;applyTheme();});
-        auto* save=new QPushButton(QStringLiteral("СОХРАНИТЬ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{QMessageBox::information(this,QStringLiteral("Сохранение"),QStringLiteral("Сохранение будет подключено к исходной схеме JSON на следующем этапе."));});
+        auto* save=new QPushButton(QStringLiteral("СОХРАНИТЬ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{saveAutosave();});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
-        applyTheme();refreshSelection();recalculate();
+        restoreAutosave();applyTheme();refreshSelection();recalculate();
     }
 private:
+    QString autosavePath() const {
+        QString base=qEnvironmentVariable("APPDATA");
+        if(base.isEmpty())base=QDir::homePath();
+        return QDir(base).filePath("PokerDesktop/poker_autosave.json");
+    }
+    void saveAutosave() {
+        QJsonArray gridJson;
+        for(int r=0;r<R;r++){QJsonArray row;for(int c=0;c<C;c++)row.append(cells[r][c]);gridJson.append(row);}
+        QJsonArray names;
+        for(int p=0;p<4;p++){QString name=players[p]?players[p]->text().trimmed():QString();if(name.isEmpty())name=QStringLiteral("ИГРОК-%1").arg(p+1);names.append(name);}
+        QJsonObject payload;payload.insert("grid",gridJson);payload.insert("players",names);payload.insert("session_id",QString());
+        const QString path=autosavePath();QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile file(path);if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))file.write(QJsonDocument(payload).toJson(QJsonDocument::Compact));
+    }
+    void restoreAutosave() {
+        QFile file(autosavePath());if(!file.exists()||!file.open(QIODevice::ReadOnly))return;
+        QJsonParseError error;const auto doc=QJsonDocument::fromJson(file.readAll(),&error);
+        if(error.error!=QJsonParseError::NoError||!doc.isObject())return;
+        const QJsonObject payload=doc.object();const QJsonArray gridJson=payload.value("grid").toArray();
+        if(gridJson.size()!=R)return;
+        for(int r=0;r<R;r++){const QJsonArray row=gridJson[r].toArray();if(row.size()!=C)return;for(int c=0;c<C;c++)cells[r][c]=row[c].toString();}
+        const QJsonArray names=payload.value("players").toArray();
+        for(int p=0;p<4&&p<names.size();p++)if(!names[p].toString().isEmpty())players[p]->setText(names[p].toString());
+    }
     void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
     void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(!v.isEmpty()){bool ok=false;int value=v.toInt(&ok);if(ok&&poker_is_max_value(r,value))style="CellMax";else if(v.startsWith('-'))style="CellNeg";else style="CellPos";}w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
     void enterKey(const QString& key){
@@ -170,10 +199,10 @@ private:
             if(!poker_is_valid_prefix(selectedRow,utf8.constData()))return;
             cells[selectedRow][selectedCol]=next;
         }
-        refreshSelection();recalculate();
+        refreshSelection();recalculate();saveAutosave();
     }
     void move(int dr,int dc){selectedRow=std::clamp(selectedRow+dr,0,R-1);selectedCol=std::clamp(selectedCol+dc,0,C-1);refreshSelection();}
-    void resetGame(){for(auto& row:cells)for(auto& v:row)v.clear();for(int p=0;p<4;p++)players[p]->setText(QStringLiteral("ИГРОК-%1").arg(p+1));refreshSelection();recalculate();}
+    void resetGame(){for(auto& row:cells)for(auto& v:row)v.clear();for(int p=0;p<4;p++)players[p]->setText(QStringLiteral("ИГРОК-%1").arg(p+1));refreshSelection();recalculate();saveAutosave();}
     void recalculate(){
         int values[R*C]={}; unsigned char present[R*C]={}; int out[C*5+5]={};
         for(int r=0;r<R;r++)for(int c=0;c<C;c++){int i=r*C+c;bool ok=false;values[i]=cells[r][c].toInt(&ok);present[i]=cells[r][c].isEmpty()?0:1;}
