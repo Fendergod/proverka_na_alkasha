@@ -197,15 +197,15 @@ private:
             const auto doc=QJsonDocument::fromJson(file.readAll());
             if(doc.isArray()&&doc.array().size()==10)return doc.array();
         }
-        QJsonArray slots;for(int i=0;i<10;i++)slots.append(QJsonValue(QJsonValue::Null));
-        return slots;
+        QJsonArray saveSlots;for(int i=0;i<10;i++)saveSlots.append(QJsonValue(QJsonValue::Null));
+        return saveSlots;
     }
-    void setSlots(const QJsonArray& slots) {
+    void setSlots(const QJsonArray& saveSlots) {
         const QString path=savesPath();QDir().mkpath(QFileInfo(path).absolutePath());
-        QFile file(path);if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))file.write(QJsonDocument(slots).toJson(QJsonDocument::Indented));
+        QFile file(path);if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))file.write(QJsonDocument(saveSlots).toJson(QJsonDocument::Indented));
     }
     void saveToSlot(int index) {
-        QJsonArray slots=getSlots();
+        QJsonArray saveSlots=getSlots();
         QStringList realNames;
         QJsonArray names;
         for(int p=0;p<4;p++){
@@ -214,14 +214,14 @@ private:
             if(!name.isEmpty()&&name.compare(QStringLiteral("ИГРОК-%1").arg(p+1),Qt::CaseInsensitive)!=0)realNames.append(name);
         }
         QString defaultName=realNames.isEmpty()?QStringLiteral("Партия"):realNames.join("-");
-        if(!slots[index].isNull())defaultName=slots[index].toObject().value("name").toString();
+        if(!saveSlots[index].isNull())defaultName=saveSlots[index].toObject().value("name").toString();
         else defaultName+=QStringLiteral(" (")+QDate::currentDate().toString("dd.MM.yy")+QStringLiteral(")");
         bool accepted=false;
         const QString name=QInputDialog::getText(this,QStringLiteral("Сохранение"),QStringLiteral("Название партии:"),QLineEdit::Normal,defaultName,&accepted).trimmed();
         if(!accepted)return;
         QJsonArray gridJson;for(int r=0;r<R;r++){QJsonArray row;for(int c=0;c<C;c++)row.append(cells[r][c]);gridJson.append(row);}
         QJsonObject item;item.insert("name",name.isEmpty()?QStringLiteral("Партия #%1").arg(index+1):name);item.insert("grid",gridJson);item.insert("players",names);
-        slots[index]=item;setSlots(slots);
+        saveSlots[index]=item;setSlots(saveSlots);
     }
     void loadFromSlot(int index) {
         const QJsonObject item=getSlots()[index].toObject();
@@ -235,13 +235,13 @@ private:
         refreshSelection();recalculate();saveAutosave();
     }
     void openSlots(bool saving) {
-        const QJsonArray slots=getSlots();QStringList choices;
-        for(int i=0;i<10;i++){const QJsonObject item=slots[i].toObject();choices<<QStringLiteral("%1. %2").arg(i+1).arg(item.isEmpty()?QStringLiteral("Пусто"):item.value("name").toString());}
+        const QJsonArray saveSlots=getSlots();QStringList choices;
+        for(int i=0;i<10;i++){const QJsonObject item=saveSlots[i].toObject();choices<<QStringLiteral("%1. %2").arg(i+1).arg(item.isEmpty()?QStringLiteral("Пусто"):item.value("name").toString());}
         bool accepted=false;const QString choice=QInputDialog::getItem(this,saving?QStringLiteral("Сохранить партию"):QStringLiteral("Загрузить партию"),QStringLiteral("Слот:"),choices,0,false,&accepted);
         if(!accepted)return;
         const int index=choices.indexOf(choice);if(index<0)return;
         if(saving){saveToSlot(index);return;}
-        if(slots[index].isNull()){QMessageBox::information(this,QStringLiteral("Загрузка"),QStringLiteral("Этот слот пуст."));return;}
+        if(saveSlots[index].isNull()){QMessageBox::information(this,QStringLiteral("Загрузка"),QStringLiteral("Этот слот пуст."));return;}
         if(QMessageBox::question(this,QStringLiteral("Загрузка"),QStringLiteral("Загрузить выбранную партию?"))==QMessageBox::Yes)loadFromSlot(index);
     }
     void showRules() {
@@ -256,12 +256,12 @@ private:
         dialog.resize(qMin(width()-80,1200),qMin(height()-80,850));dialog.exec();
     }
     void deleteSlotDialog() {
-        const QJsonArray slots=getSlots();QStringList choices;
-        for(int i=0;i<10;i++){const QJsonObject item=slots[i].toObject();choices<<QStringLiteral("%1. %2").arg(i+1).arg(item.isEmpty()?QStringLiteral("Пусто"):item.value("name").toString());}
+        const QJsonArray saveSlots=getSlots();QStringList choices;
+        for(int i=0;i<10;i++){const QJsonObject item=saveSlots[i].toObject();choices<<QStringLiteral("%1. %2").arg(i+1).arg(item.isEmpty()?QStringLiteral("Пусто"):item.value("name").toString());}
         bool accepted=false;const QString choice=QInputDialog::getItem(this,QStringLiteral("Удаление сохранения"),QStringLiteral("Слот:"),choices,0,false,&accepted);
         if(!accepted)return;
-        const int index=choices.indexOf(choice);if(index<0||slots[index].isNull())return;
-        if(QMessageBox::question(this,QStringLiteral("Удаление"),QStringLiteral("Удалить выбранное сохранение?"))==QMessageBox::Yes){QJsonArray updated=slots;updated[index]=QJsonValue(QJsonValue::Null);setSlots(updated);}
+        const int index=choices.indexOf(choice);if(index<0||saveSlots[index].isNull())return;
+        if(QMessageBox::question(this,QStringLiteral("Удаление"),QStringLiteral("Удалить выбранное сохранение?"))==QMessageBox::Yes){QJsonArray updated=saveSlots;updated[index]=QJsonValue(QJsonValue::Null);setSlots(updated);}
     }
     void openExitMenu() {
         const QStringList actions={QStringLiteral("Продолжить"),QStringLiteral("Сохранить партию"),QStringLiteral("Загрузить партию"),QStringLiteral("Удалить сохранение"),QStringLiteral("Выход")};
