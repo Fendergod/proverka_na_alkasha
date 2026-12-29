@@ -2,13 +2,12 @@ use std::{env, path::PathBuf};
 
 fn main() {
     let qt_dir = PathBuf::from(env::var("QT_DIR").expect("QT_DIR must point to the Qt installation"));
-    let msvc_dir = qt_dir.join("lib");
     let include = qt_dir.join("include");
+    let lib = qt_dir.join("lib");
 
-    for name in ["QtWidgets", "QtGui", "QtCore"] {
-        println!("cargo:rustc-link-search=native={}", msvc_dir.display());
+    println!("cargo:rustc-link-search=native={}", lib.display());
+    for name in ["Qt6Widgets", "Qt6Gui", "Qt6Core"] {
         println!("cargo:rustc-link-lib=dylib={name}");
-        println!("cargo:rerun-if-changed={}", include.join(name).display());
     }
 
     cc::Build::new()
@@ -22,4 +21,5 @@ fn main() {
         .compile("poker_qt_bridge");
 
     println!("cargo:rerun-if-env-changed=QT_DIR");
+    println!("cargo:rerun-if-changed=src/qt_bridge.cpp");
 }
