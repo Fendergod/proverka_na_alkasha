@@ -102,6 +102,9 @@ class PokerWindow final : public QMainWindow {
     bool keySound=false;
     bool replaceOnType=false;
     QTimer autoStepTimer;
+    QTimer finishTimer;
+    int pendingLeaderPlayer=-1;
+    int pendingLeaderScore=0;
     QString sessionId;
     QWidget* rightPanel=nullptr;
 public:
@@ -109,6 +112,13 @@ public:
         setFocusPolicy(Qt::StrongFocus);
         autoStepTimer.setSingleShot(true);
         QObject::connect(&autoStepTimer,&QTimer::timeout,this,[this]{selectedRow=-1;selectedCol=-1;refreshSelection();});
+        finishTimer.setSingleShot(true);
+        finishTimer.setInterval(5000);
+        QObject::connect(&finishTimer,&QTimer::timeout,this,[this]{
+            if(pendingLeaderPlayer>=0 && pendingLeaderScore>200)
+                checkLeaderboard(pendingLeaderPlayer,pendingLeaderScore);
+            pendingLeaderPlayer=-1;pendingLeaderScore=0;
+        });
         setWindowTitle(QStringLiteral("Покер Офлайн"));
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/dice.ico")));
         setMinimumSize(1100,700);
@@ -288,6 +298,89 @@ private:
         else if(action==actions[3])deleteSlotDialog();
         else if(action==actions[4])QApplication::quit();
     }
+    QString leadersPath() const {
+        QString base=qEnvironmentVariable("APPDATA");
+        if(base.isEmpty())base=QDir::homePath();
+        return QDir(base).filePath("PokerOfflineRust/poker_leaders.json");
+    }
+    QJsonArray getLeaders() const {
+        QFile file(leadersPath());
+        if(file.exists()&&file.open(QIODevice::ReadOnly)){
+            const auto doc=QJsonDocument::fromJson(file.readAll());
+            if(doc.isArray())return doc.array();
+        }
+        return QJsonArray();
+    }
+    void saveLeaders(const QJsonArray& items) {
+        const QString path=leadersPath();QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile file(path);
+        if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))
+            file.write(QJsonDocument(items).toJson(QJsonDocument::Indented));
+    }
+    void checkLeaderboard(int playerIndex,int score) {
+        if(playerIndex<0||playerIndex>=4||score<=200)return;
+        if(sessionId.isEmpty())sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");
+        int maxScore=0;
+        for(int p=0;p<4;p++)maxScore=qMax(maxScore,totalLabels[p]->text().toInt());
+        QStringList topNames;
+        for(int p=0;p<4;p++){
+            if(totalLabels[p]->text().toInt()==maxScore){
+                QString name=players[p]->text().trimmed();
+                if(name.isEmpty())name=QStringLiteral("ИГРОК-%1").arg(p+1);
+                topNames<<name;
+            }
+        }
+        QString playerName=players[playerIndex]->text().trimmed();
+        if(playerName.isEmpty())playerName=QStringLiteral("ИГРОК-%1").arg(playerIndex+1);
+        QJsonArray items=getLeaders();
+        int existingIndex=-1,oldRank=-1;
+        for(int i=0;i<items.size();i++){
+            if(items[i].toObject().value("key").toString()==sessionId){existingIndex=i;oldRank=i+1;break;}
+        }
+        QJsonObject existing=existingIndex>=0?items[existingIndex].toObject():QJsonObject();
+        if(!existing.isEmpty()&&score<=existing.value("score").toInt())return;
+        if(existing.isEmpty()&&items.size()>=10&&score<=items.last().toObject().value("score").toInt())return;
+
+        static const QRegularExpression defaultName(QStringLiteral("^игрок-[1-4]$"),QRegularExpression::CaseInsensitiveOption);
+        QStringList realPlayers;
+        QJsonArray snapPlayers;
+        for(int p=0;p<4;p++){
+            const QString name=players[p]->text().trimmed();
+            snapPlayers.append(name);
+            if(!name.isEmpty()&&!defaultName.match(name).hasMatch())realPlayers<<name;
+        }
+        const QString title=(realPlayers.isEmpty()?QStringLiteral("Партия"):realPlayers.join("-"))
+            +QStringLiteral(" (")+QDate::currentDate().toString("dd.MM.yy")+QStringLiteral(")");
+        QJsonArray snapGrid;
+        for(int r=0;r<R;r++){QJsonArray row;for(int c=0;c<C;c++)row.append(cells[r][c]);snapGrid.append(row);}
+        QJsonObject record=existing;
+        record.insert("key",sessionId);
+        record.insert("title",title);
+        record.insert("player",playerName);
+        record.insert("score",score);
+        record.insert("date",QDate::currentDate().toString("dd.MM.yy"));
+        record.insert("grid",snapGrid);
+        record.insert("players",snapPlayers);
+        record.insert("orientation",QStringLiteral("landscape"));
+        if(existingIndex>=0)items[existingIndex]=record;else items.append(record);
+        QList<QJsonObject> sorted;
+        for(const auto& item:items)if(item.isObject())sorted.append(item.toObject());
+        std::stable_sort(sorted.begin(),sorted.end(),[](const QJsonObject& a,const QJsonObject& b){
+            return a.value("score").toInt()>b.value("score").toInt();
+        });
+        QJsonArray limited;
+        for(int i=0;i<sorted.size()&&i<10;i++)limited.append(sorted[i]);
+        saveLeaders(limited);
+        int newRank=-1;
+        for(int i=0;i<limited.size();i++)if(limited[i].toObject().value("key").toString()==sessionId){newRank=i+1;break;}
+        if(newRank>0&&(oldRank<0||newRank<oldRank)){
+            QMessageBox congratulation(this);
+            congratulation.setWindowTitle(QStringLiteral("НОВЫЙ РЕКОРД"));
+            congratulation.setText(QStringLiteral("Место в таблице лидеров: %1").arg(newRank));
+            congratulation.setInformativeText(QStringLiteral("%1\n%2 очков").arg(topNames.join(QStringLiteral(", "))).arg(score));
+            congratulation.exec();
+        }
+    }
     QString autosavePath() const {
         QString base=qEnvironmentVariable("APPDATA");
         if(base.isEmpty())base=QDir::homePath();
@@ -409,6 +502,17 @@ private:
         poker_recalculate(values,present,out);
         for(int c=0;c<C;c++){int b=c*5;schoolLabels[c]->setText(present[c]||present[C+c]||present[2*C+c]||present[3*C+c]||present[4*C+c]||present[5*C+c]?QString::number(out[b]):QString());bonusLabels[c]->setText(out[b+1]?QString::number(out[b+1]):QString());penaltyLabels[c]->setText(out[b+2]?QString::number(out[b+2]):QString());roundLabels[c]->setText(out[b+4]?QString::number(out[b+3]):QString());}
         for(int p=0;p<4;p++){bool playerActive=false;for(int c=p*3;c<p*3+3;c++)for(int r=0;r<R;r++)playerActive=playerActive||present[r*C+c];totalLabels[p]->setText(playerActive?QString::number(out[C*5+p]):QString());}
+        if(out[C*5+PLAYERS]==1){
+            int bestPlayer=-1,bestScore=200;
+            for(int p=0;p<4;p++){
+                bool playerActive=false;
+                for(int c=p*3;c<p*3+3;c++)for(int r=0;r<R;r++)playerActive=playerActive||present[r*C+c];
+                const int score=out[C*5+p];
+                if(playerActive&&score>bestScore){bestScore=score;bestPlayer=p;}
+            }
+            if(bestPlayer>=0){pendingLeaderPlayer=bestPlayer;pendingLeaderScore=bestScore;finishTimer.start();}
+            else{finishTimer.stop();pendingLeaderPlayer=-1;pendingLeaderScore=0;}
+        }else{finishTimer.stop();pendingLeaderPlayer=-1;pendingLeaderScore=0;}
     }
 protected:
     void keyPressEvent(QKeyEvent* e) override {
