@@ -1,0 +1,79 @@
+use std::ffi::c_int;
+
+const ROWS: usize = 16;
+const COLS: usize = 12;
+const PLAYERS: usize = 4;
+
+const VALID: [&[i32]; ROWS] = [
+    &[-3,-2,-1,0,1,2], &[-6,-4,-2,0,2,4], &[-9,-6,-3,0,3,6],
+    &[-12,-8,-4,0,4,8], &[-15,-10,-5,0,5,10], &[-18,-12,-6,0,6,12],
+    &[0,2,4,6,8,10,12,16,20,24],
+    &[0,6,8,10,12,14,16,18,20,22,24,28,32,36,40,44],
+    &[0,3,6,9,12,15,18,24,30,36],
+    &[0,4,8,12,16,20,24,32,40,48],
+    &[0,7,8,9,11,12,13,14,15,16,17,18,19,21,22,23,24,26,27,28,30,32,34,36,38,42,44,46,48,52,54,56],
+    &[0,15,30], &[0,20,40],
+    &[0,10,20,30,40,50,60,70,80,90,100,120,140,160,180,200],
+    &[0,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60],
+    &[0,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,70,80,90,100,120,140,160,180,200],
+];
+
+unsafe extern "C" { fn poker_qt_run() -> c_int; }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn poker_is_valid(row: c_int, value: c_int) -> bool {
+    row >= 0 && (row as usize) < ROWS && VALID[row as usize].contains(&value)
+}
+
+// Output layout: 12 columns × (school, bonus, penalty, round total, active),
+// followed by four player totals and all-finished (0/1).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn poker_recalculate(
+    values: *const c_int,
+    present: *const u8,
+    output: *mut c_int,
+) {
+    if values.is_null() || present.is_null() || output.is_null() { return; }
+    let values = unsafe { std::slice::from_raw_parts(values, ROWS * COLS) };
+    let present = unsafe { std::slice::from_raw_parts(present, ROWS * COLS) };
+    let out = unsafe { std::slice::from_raw_parts_mut(output, COLS * 5 + PLAYERS + 1) };
+    let mut school = [0_i32; COLS];
+    let mut active = [false; COLS];
+    for c in 0..COLS {
+        for r in 0..ROWS {
+            let i = r * COLS + c;
+            if present[i] != 0 { active[c] = true; }
+            if r < 6 { school[c] += values[i]; }
+        }
+    }
+    for c in 0..COLS {
+        let s = school[c];
+        let bonus = if s > 40 { 500 } else if s > 35 { 300 } else if s > 30 { 250 }
+            else if s > 25 { 200 } else if s > 20 { 150 } else if s > 15 { 100 }
+            else if s > 10 { 50 } else { 0 };
+        let mut penalty = if s <= -41 { -200 } else if s <= -31 { -150 }
+            else if s <= -21 { -100 } else if s <= -11 { -50 } else { 0 };
+        let ri = c % 3;
+        if s < 0 && (0..PLAYERS).any(|p| p * 3 + ri != c && school[p * 3 + ri] > 0) {
+            penalty -= 50;
+        }
+        let lower: i32 = (6..ROWS).map(|r| values[r * COLS + c]).sum();
+        let base = c * 5;
+        out[base] = s;
+        out[base + 1] = bonus;
+        out[base + 2] = penalty;
+        out[base + 3] = s + lower + bonus + penalty;
+        out[base + 4] = i32::from(active[c]);
+    }
+    for p in 0..PLAYERS {
+        out[COLS * 5 + p] = (0..3).map(|r| out[(p * 3 + r) * 5 + 3]).sum();
+    }
+    let active_players: Vec<usize> = (0..PLAYERS).filter(|p| (0..3).any(|r| active[p * 3 + r])).collect();
+    let finished = active_players.iter().all(|p| (0..3).all(|c| (0..ROWS).all(|r| {
+        let i = r * COLS + p * 3 + c;
+        present[i] != 0 && VALID[r].contains(&values[i])
+    })));
+    out[COLS * 5 + PLAYERS] = i32::from(finished);
+}
+
+fn main() { std::process::exit(unsafe { poker_qt_run() }); }
