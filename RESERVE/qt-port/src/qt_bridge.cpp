@@ -382,24 +382,32 @@ private:
         layout->addWidget(load);
         QObject::connect(load,&QPushButton::clicked,&dialog,[this,&dialog]{dialog.accept();QTimer::singleShot(0,this,[this]{openSlots(false);});});
 
+        auto updatePair=[](QLabel* left,QLabel* right,bool state){
+            const QString active=QStringLiteral("color:#FFEA00;font:bold 13pt 'Bookman Old Style';border:none;");
+            const QString passive=QStringLiteral("color:#78909C;font:bold 13pt 'Bookman Old Style';border:none;");
+            left->setStyleSheet(state?passive:active);
+            right->setStyleSheet(state?active:passive);
+        };
         auto addSettingRow=[&](const QString& leftText,const QString& rightText,bool initial,std::function<void(bool)> changed){
             auto* frame=new QFrame(&dialog);
             frame->setStyleSheet("QFrame{background:#181A1D;border:1px solid #455A64;border-radius:8px;}");
             auto* row=new QHBoxLayout(frame);row->setContentsMargins(16,10,16,10);
-            auto* left=new QLabel(leftText,frame);left->setStyleSheet("color:#FFEA00;font:bold 13pt 'Bookman Old Style';border:none;");
-            auto* right=new QLabel(rightText,frame);right->setStyleSheet("color:#FFEA00;font:bold 13pt 'Bookman Old Style';border:none;");
-            auto* toggle=new ThemeToggleSwitch(initial,std::move(changed),frame);
+            auto* left=new QLabel(leftText,frame);
+            auto* right=new QLabel(rightText,frame);
+            updatePair(left,right,initial);
+            auto* toggle=new ThemeToggleSwitch(initial,[left,right,changed,updatePair](bool on){
+                updatePair(left,right,on);
+                if(changed)changed(on);
+            },frame);
             row->addWidget(left,1,Qt::AlignRight);row->addWidget(toggle);row->addWidget(right,1,Qt::AlignLeft);
             layout->addWidget(frame);
             return std::pair<QLabel*,QLabel*>(left,right);
         };
 
-        const bool isDark=dark;
-        auto themeLabels=addSettingRow(QStringLiteral("СВЕТЛАЯ ТЕМА"),QStringLiteral("ТЁМНАЯ ТЕМА"),isDark,[this](bool on){dark=on;applyTheme();saveSettings();});
-        auto orientLabels=addSettingRow(QStringLiteral("ГОРИЗОНТАЛЬНАЯ"),QStringLiteral("ВЕРТИКАЛЬНАЯ"),portrait,[this](bool on){portrait=on;saveSettings();});
-        auto stepLabels=addSettingRow(QStringLiteral("РУЧНОЙ ПЕРЕХОД"),QStringLiteral("АВТОПЕРЕХОД"),autoStep,[this](bool on){autoStep=on;saveSettings();});
-        auto soundLabels=addSettingRow(QStringLiteral("ЗВУК КНОПОК: ВЫКЛ"),QStringLiteral("ЗВУК КНОПОК: ВКЛ"),keySound,[this](bool on){keySound=on;saveSettings();if(on&&!muted)playKeySound(true);});
-        Q_UNUSED(themeLabels);Q_UNUSED(orientLabels);Q_UNUSED(stepLabels);Q_UNUSED(soundLabels);
+        addSettingRow(QStringLiteral("СВЕТЛАЯ ТЕМА"),QStringLiteral("ТЁМНАЯ ТЕМА"),dark,[this](bool on){dark=on;applyTheme();saveSettings();});
+        addSettingRow(QStringLiteral("ГОРИЗОНТАЛЬНАЯ"),QStringLiteral("ВЕРТИКАЛЬНАЯ"),portrait,[this](bool on){portrait=on;saveSettings();});
+        addSettingRow(QStringLiteral("РУЧНОЙ ПЕРЕХОД"),QStringLiteral("АВТОПЕРЕХОД"),autoStep,[this](bool on){autoStep=on;saveSettings();});
+        addSettingRow(QStringLiteral("ЗВУК КНОПОК: ВЫКЛ"),QStringLiteral("ЗВУК КНОПОК: ВКЛ"),keySound,[this](bool on){keySound=on;saveSettings();if(on&&!muted)playKeySound(true);});
 
         auto* leaders=new QPushButton(QStringLiteral("ТАБЛИЦА ЛИДЕРОВ"),&dialog);
         leaders->setMinimumHeight(52);leaders->setCursor(Qt::PointingHandCursor);
