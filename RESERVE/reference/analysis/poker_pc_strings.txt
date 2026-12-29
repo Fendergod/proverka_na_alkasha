@@ -1,0 +1,2087 @@
+H s
+H$s	]
+H(s
+H,s
+H0s
+H4s
+H8G
+H<G
+HxG
+G s G!s!G"s"G#s#
+G$s$G%s%G&s&G's'G(s(G)s)G*s*G+s+G,s,
+s-]
+s.Q
+s/Q
+s0Q
+s1Q	
+s2-
+s3Q
+s4Q
+s5-
+]	.
+]	j
+] j
+]"j
+]$j
+]&j
+]*j
+],j
+].j
+]0j
+]4j
+]6j
+]8j
+]=]
+s9]
+],]
+]$]	]0]
+]8]
+](]
+]<]
+]<-
+s:,
+s;Q
+s<\<Q
+s=\<Q
+Q \
+Q"\
+Q$\
+Q&\
+Q(\@2
+Q*\@2
+Q,\@2
+Q.\@2
+Q0\@2
+Q2\@2
+Q4\
+Q6\
+Q8\J2
+Q:\
+Q<\
+Q>\K2
+Q@\
+QB\
+sP\Q
+QC2
+\RQD6X
+sT\	O
+QE2
+\TO
+QE2
+\TO
+sY\YO
+\TO
+AlexKloo.PokerDesktop.1.0
+QBrush
+datetime
+QApplication
+QMainWindow
+QWidget
+QGridLayout
+QVBoxLayout
+QHBoxLayout
+QLabel
+	QLineEdit
+QSizePolicy
+QStackedWidget
+QDialog
+QPushButton
+QFrame
+QGraphicsDropShadowEffect
+QRect
+QRectF
+QPointF
+QTimer
+QIcon
+QPainter
+QPainterPath
+QPixmap
+QPen
+QColor
+	QPolygonF
+QFont
+QFontMetrics
+P	Q
+Q	[
+Ve*
+Q	[
+Vh*
+U	2
+Q	[
+Vi*
+APPDATA
+PokerDesktop
+exist_okz
+key_click.wavz
+key_max.wavi"V
+<hi
+?g333333
+iPF
+path
+join
+environ
+get
+expanduser
+makedirs
+exists
+wave
+open
+setnchannels
+setsampwidth
+setframerate
+int
+range
+struct
+pack
+math
+sin
+writeframes)
+f_std
+f_max
+srr-
+frames
+f2s
+            
+poker_pc.py
+_ensure_click_wavsrT
+"O5
+A#P
+:(P
+P%	
+ctypes
+windll
+winmm
+mciSendStringW
+	Exception)
+cmd
+ rS
+_mcir^
+frozen
+getattr
+sysr3
+dirname
+executable
+abspath
+app_dirri
+_MEIPASSrb
+rel
+exts
+  rS
+res_pathro
+Lr0
+_PIX_CACHEr 
+isNull
+trim_pixmap)
+rel_path
+trim
+key
+pxs
+    rS
+get_cached_pixrz
+q2V#]
+qEqg[
+o	U
+S	o
+S	o
+Vd6
+Vu6
+VEVd*
+Vu*
+toImage
+convertToFormat
+Format
+Format_ARGB32
+width
+heightrA
+pixelColor
+alpha
+red
+green
+blue
+copyr
+pix
+imgr-
+min_x
+min_y
+max_x
+max_y
+xry
+           rS
+Jr0
+inputr}
+calc
+SCHOOL)
+BONUS)
+PENALTY)
+ROUND_TOTAL)
+GAME_TOTAL
+QMainWindow, QWidget#Root { background-color: #000000; }
+QWidget#StageFrame { background-color: #000000; border: 1px solid #FFFFFF; }
+QWidget#StageFramePort { background-color: #000000; border: 2px solid #FFFFFF; }
+QLabel#RoundHdr { background-color: #5C4B99; color: #FFFFFF; font: bold 24pt "Bookman Old Style"; border: 1px solid #000000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellPos { background-color: #008040; color: #000000; font: 22pt "Impact"; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #004D40; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellSelected { background-color: #FFF59D; color: #000000; font: 22pt "Impact"; border: 3px solid #D50000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; font: 24pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNormal, QLabel#CellZero { background-color: #ECEFF1; color: #000000; font: 22pt "Impact"; border: 1px solid #37474F; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellPos { background-color: #008040; color: #000000; font: 22pt "Impact"; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #004D40; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcSchool, QLabel#CalcBlack { background-color: #000000; color: #FFEA00; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; font: 24pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QWidget#SepCol { background-color: #00838F; }
+QLabel#CellNormal { background-color: #000000; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellZero { background-color: transparent; color: #000000; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellPos { background-color: #008040; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcSchool { background-color: #FFFFFF; color: #000000; font: 22pt "Impact"; border: 1px solid #00838F; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBlack { background-color: #000000; color: #FFEA00; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; font: 24pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QWidget#SepCol { background-color: #00838F; }
+s	Q
+Q	s
+SplashOverlayc
+](2
+super
+__init__r
+_phaser
+_pulse_timer
+setInterval
+timeout
+connect
+_tick_pulse
+start
+setGeometryr
+raise_)
+self
+parentr
+	__class__s
+   
+SplashOverlay.__init__
+g)\
+update)
+SplashOverlay._tick_pulse
+q![
+]0[
+V#*
+V32
+?r.
+maxr@
+szs
+    rS
+_speaker_rect
+SplashOverlay._speaker_rect
+<r0
+q![
+]0[
+V#*
+V32
+    rS
+_gear_rect
+SplashOverlay._gear_rect
+Er0
+qC[
+]F]
+]r2
+V4Q
+](*
+o	U	%
+]U]U]
+Q	[<
+U	%
+#000000
+Bookman Old Styleg
+?gNb
+?r1
+	_is_mutedg
+?gffffff
+F@i
+)=r
+setRenderHint
+RenderHint
+Antialiasing
+fillRect
+rectr"
+SmoothPixmapTransform
+drawPixmapr
+Weight
+Bold
+setLetterSpacing
+SpacingType
+PercentageSpacing
+setFontr
+setPen
+min
+drawText
+translatedr
+AlignmentFlag
+AlignCenterr
+setBrush
+drawRoundedRectr
+hasattrr
+PenStyle
+	SolidLine
+PenCapStyle
+RoundCap
+PenJoinStyle
+	RoundJoin
+centerr
+drawPolygonr#
+BrushStyle
+NoBrush
+drawLine
+drawArcr
+radians
+cos
+drawEllipse)
+event
+pr-
+fontr
+muted
+col
+gcx
+gcy
+r_outer
+r_tooth
+r_inner
+angs
+                       rS
+paintEvent
+SplashOverlay.paintEvent
+Ur0
+z+https://www.youtube.com/@AlexKloo/playlists)
+webbrowserr<
+quit)
+_open_youtube_and_quit
+$SplashOverlay._open_youtube_and_quit
+q2U
+LNU
+qeU
+VPQ
+toggle_mute
+restore_splashr
+buttonr
+MouseButton
+LeftButtonr
+positionr
+adjusted
+containsr
+SettingsDialog
+exec
+loaded_game
+close_splash
+viewed_record
+hide
+_enter_leader_view)
+rec
+pars
+       rS
+mousePressEvent
+SplashOverlay.mousePressEvent
+centralWidget
+_fit_aspect_ratio
+_stop_music)
+stopr
+showrn
+splashre
+deleteLater)
+SplashOverlay.close_splash
+__name__
+__module__
+__qualname__
+__firstlineno__r
+__static_attributes__
+__classdictcell__
+__classcell__)
+__classdict__s
+@@rS
+StyledDialog
+z/QDialog { background:#212121; border:3px solid z
+; border-radius:10px; })
+setWindowFlagsr
+WindowType
+FramelessWindowHint
+Dialog
+setStyleSheet)
+border_colorr
+   
+StyledDialog.__init__
+xr0
+#00C853N
+@@rS
+s	!
+ThemeToggleSwitch
+]T]&2
+)	r
+is_on
+	on_change
+setFixedSize
+	setCursorr
+CursorShape
+PointingHandCursor)
+    
+ThemeToggleSwitch.__init__$
+9r0
+  rS
+!ThemeToggleSwitch.mousePressEvent*
+7r0
+V3O
+VSO'
+VD2
+#FFEA00z
+#78909C
+#5C4B99z
+#B0BEC5
+#FFFFFF)
+right
+leftr
+NoPenr=
+top)
+knob_d
+kxs
+      rS
+ThemeToggleSwitch.paintEvent1
+>r0
+FNN)
+@@rS
+?r0
+s	!
+LeaderViewOverlay
+V m
+]0]02
+]D*
+ztbackground:#D50000; color:#FFFFFF; font: bold 18pt "Bookman Old Style"; border:2px solid #FFFFFF; border-radius:8px;)
+on_closer
+btnr
+clickedr
+close_view
+mover
+   
+LeaderViewOverlay.__init__@
+]D*
+resizeEventr
+LeaderViewOverlay.resizeEventL
+5r0
+LeaderViewOverlay.close_viewP
+@@rS
+s	!
+LeaderCongratsDialog
+R	U
+] ]
+] ]
+]42
+Q	2
+!z@color:#FFEA00; font: bold 22pt "Bookman Old Style"; border:none;z background:#FFEA00; border:none;uG
+zccolor:#FFFFFF; font: bold 18pt "Bookman Old Style"; border:none; margin-top:4px; margin-bottom:6px;
+zwbackground:#008040; color:#FFF; font: bold 16pt "Bookman Old Style"; border:none; border-radius:8px; padding:10px 36px;)
+setMinimumWidthr
+setContentsMargins
+setSpacingr
+setAlignmentr
+	addWidgetr
+setFixedHeightr
+setMinimumSizer
+acceptr
+addStretch
+	addLayout
+_play_fanfare)
+placer
+lay
+hdr
+sep
+lbl
+ok_b
+b_rowr
+         
+LeaderCongratsDialog.__init__W
+stop fanfare_track
+close fanfare_track
+open "z$" type mpegvideo alias fanfare_trackz$setaudio fanfare_track volume to 950z
+play fanfare_track)
+fanfare.mp3z
+fanfare.wav)
+fps
+   rS
+"LeaderCongratsDialog._play_fanfareu
+1r0
+done)
+resr
+LeaderCongratsDialog.done
+@@rS
+s	U
+LeadersDialog
+pUO
+]$]$2
+pfO
+pwO
+]$]$2
+-10 > 200)
+@color:#FFEA00; font: bold 18pt "Bookman Old Style"; border:none;r
+zdbackground:#D50000; color:#FFF; font: bold 15pt "Bookman Old Style"; border:none; border-radius:6px;)
+app_win
+selected_recordr
+rejectr
+rows_box
+rebuild_rows)	r
+title
+close_br
+        
+LeadersDialog.__init__
+bur0
+V#*
+Q	-
+o	U	O!
+],2
+U	O
+U	2
+] ]
+LV[
+#263238
+#16181Ar
+#90A4AE
+QFrame { background:
+0; border:1px solid #455A64; border-radius:6px; }u
+color:
+3; font: bold 14pt "Bookman Old Style"; border:none;r
+player
+date
+)zkbackground:transparent; color:#FFEA00; font: bold 14pt "Bookman Old Style"; border:none; text-align:center;c
+_view_record)
+_rh
+<lambda>
+,LeadersDialog.rebuild_rows.<locals>.<lambda>
+8Nr0
+zdbackground:#B71C1C; color:#FFF; font: bold 16pt "Bookman Old Style"; border:none; border-radius:4px;c
+_del_leader)
+idxr
+7Lr0
+-z@color:#90A4AE; font: bold 14pt "Bookman Old Style"; border:none;)
+count
+takeAt
+widgetrs
+_get_leadersrA
+lenr
+str
+setFixedWidthr
+leadersrM
+item
+row
+num_lblr
+del_b
+	empty_lbls
+`            rS
+LeadersDialog.rebuild_rows
+  rS
+LeadersDialog._view_record
+]r0
+_delete_leaderr
+  rS
+LeadersDialog._del_leader
+BUr0
+@@rS
+Ur0
+s	Q
+p3O
+pUO
+]$]$2
+pfO
+pwO
+]$]$2
+]42
+U	2
+Q	2
+U	2
+]42
+#F5D77F
+@color:#FFEA00; font: bold 20pt "Bookman Old Style"; border:none;r
+zgbackground:#D50000; color:#FFFFFF; font: bold 15pt "Bookman Old Style"; border:none; border-radius:6px;u
+zzbackground:#6A1B9A; color:#FFFFFF; font: bold 16pt "Bookman Old Style"; border:none; border-radius:8px; padding:10px 24px;zKQFrame { background:#181A1D; border:1px solid #455A64; border-radius:8px; }u
+darkr
+portraitu
+zzbackground:#E65100; color:#FFFFFF; font: bold 16pt "Bookman Old Style"; border:none; border-radius:8px; padding:10px 24px;)7r
+setMinimumHeight
+_open_loadr
+	lbl_light
+lbl_dark
+_get_themer
+_on_theme_toggled
+sw_theme
+AlignRight
+	AlignLeft
+lbl_land
+lbl_port
+_get_orientation
+_on_orient_toggled
+	sw_orient
+lbl_man
+lbl_auto
+_is_auto_step
+_on_step_toggled
+sw_step
+lbl_snd_off
+lbl_snd_on
+_is_key_sound
+_on_snd_toggled
+sw_snd
+_update_pair
+_open_leaders)
+	close_btn
+load_btn
+	theme_box
+t_lay
+is_dark
+orient_box
+o_lay
+is_port
+step_box
+s_lay
+is_auto
+snd_box
+k_lay
+is_snd
+lead_btnr
+                      
+SettingsDialog.__init__
+6Mr0
+qTS
+z@color:#FFEA00; font: bold 13pt "Bookman Old Style"; border:none;z@color:#78909C; font: bold 13pt "Bookman Old Style"; border:none;
+l_off
+l_on
+state
+act
+pass
+      rS
+SettingsDialog._update_pair
+4]r0
+light)
+_set_theme)
+  rS
+ SettingsDialog._on_theme_toggled
+	landscape)
+_set_orientation)
+3SettingsDialog._on_orient_toggled.<locals>.<lambda>
+&er0
+repaintr
+singleShot)
+``rS
+!SettingsDialog._on_orient_toggled
+fr0
+_set_auto_step)
+  rS
+SettingsDialog._on_step_toggled
+Vtr0
+P	Q
+max_hit)
+_set_key_sound
+_play_key_click)
+  rS
+SettingsDialog._on_snd_toggled
+1r0
+lds
+  rS
+SettingsDialog._open_leaders
+9r0
+P	U
+load)
+SlotsDialogr
+_get_slots
+_load_from_slot
+_delete_slotra
+  rS
+SettingsDialog._open_load
+9r0
+@@rS
+=r0
+ExitMenuDialog
+p"O	
+] ]
+] ]
+p3O
+pDO
+qVqxo	[
+]82
+U	2
+]82
+qVqxo	[
+]82
+U	2
+ ?r
+background:ze; color:#FFF; font: bold 16pt "Bookman Old Style"; border:none; border-radius:6px; padding:10px 20px;c
+_choose)
+)ExitMenuDialog.__init__.<locals>.<lambda>
+zzbackground:#F5C842; color:#000000; font: bold 16pt "Bookman Old Style"; border:none; border-radius:6px; padding:10px 20px;c
+	main_menury
+#<r0
+Nry
+#1565C0
+saver}
+#6A1B9Arm
+#D50000
+exitr
+#008040
+stayr
+actionr
+grid
+textr
+mbr
+`           
+ExitMenuDialog.__init__
+  rS
+ExitMenuDialog._choose
+}r0
+)	ru
+@@rS
+<r0
+SaveNameDialog
+p3O	
+pDO
+]A2
+pUO
+pfO'
+pwO'
+)	r
+z~background:#000; color:#FFEA00; font: bold 16pt "Bookman Old Style"; border:2px solid #00C853; border-radius:6px; padding:8px;r
+zwbackground:#008040; color:#FFF; font: bold 15pt "Bookman Old Style"; border:none; border-radius:6px; padding:10px 38px;u
+zwbackground:#D50000; color:#FFF; font: bold 15pt "Bookman Old Style"; border:none; border-radius:6px; padding:10px 28px;)
+inp
+setMaxLength
+	selectAllr
+)	r
+default_textr
+can_br
+        
+SaveNameDialog.__init__
+Wir0
+@@rS
+s	U
+R	U
+V4U
+pwO
+)	r
+ (1-10)u
+zScolor:#FFEA00; font: bold 18pt "Bookman Old Style"; border:none; margin-bottom:6px;u
+background:#546E7A; color:#FFF; font: bold 15pt "Bookman Old Style"; border:none; border-radius:6px; padding:10px 36px; margin-top:8px;)
+	alignment)
+mode
+slots
+on_save_cb
+on_load_cb
+on_delete_cbr
+back_btnr
+         
+SlotsDialog.__init__"
+/sr0
+qVU
+pwO
+U	O
+Q	*
+U	O&
+U	]
+]"] 2
+namer
+background:transparent; color:zF; font: bold 14pt "Bookman Old Style"; border:none; text-align:center;c
+_click_slot)
+*SlotsDialog.rebuild_rows.<locals>.<lambda>9
+6Kr0
+zdbackground:#B71C1C; color:#FFF; font: bold 13pt "Bookman Old Style"; border:none; border-radius:4px;c
+	_del_slot)
+9Lr0
+name_btn
+del_btns
+`          rS
+SlotsDialog.rebuild_rows-
+  rS
+SlotsDialog._del_slot@
+CVr0
+  rS
+SlotsDialog._click_slotA
+@@rS
+s	U
+AutoFitLineEdit
+V m
+]2U
+_is_leader
+_is_portr
+setSizePolicyr
+Policy
+Ignored
+setFocusPolicy
+FocusPolicy
+ClickFocus
+textChangedr
+_adjust_fontr
+   
+AutoFitLineEdit.__init__F
+0r0
+#FFD54F)
+setBlurRadius
+	setOffset
+setColorr"
+setGraphicsEffectr
+active
+effs
+   rS
+set_leader_glow
+AutoFitLineEdit.set_leader_glowQ
+AutoFitLineEdit.resizeEvent_
+Q	*
+Q	*
+Q	*
+Q	*
+-1r
+background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.85, fx:0.5, fy:0.5, stop:0 #FFF9C4, stop:1 #FFE082);color:#000000; border:2px solid #FFB300; border-radius:4px; padding:0px;font:bold z
+pt "Bookman Old Style";zZbackground-color:#FFFFFF; color:#000000; border:1px solid #000000; padding:0px; font:bold z
+background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.85, fx:0.5, fy:0.5, stop:0 #3E2F00, stop:1 #000000);color:#FFF59D; border:2px solid #FFD54F; border-radius:6px; padding:0px;font:bold z0background-color:#000000; color:#FFEA00; border:z
+1px solid #FFFFFF
+nonez
+; padding:0px; font:bold )
+striprA
+horizontalAdvance
+ascent
+window
+boolr.
+)	r
+avail_w
+avail_h
+txt
+chosen
+winr?
+         rS
+AutoFitLineEdit._adjust_fontc
+@@rS
+StretchImage
+icons/
+.png)	r
+img_namer
+StretchImage.__init__
+#mr0
+p"O
+   rS
+StretchImage.paintEvent
+!r0
+)	ru
+@@rS
+s	U
+	ImgPadBtn
+P	2
+V#U
+background-color:z
+; border:1px solid #1C1E22;)
+on_click
+keep_aspectr
+      
+ImgPadBtn.__init__
+p"O
+scaled
+sizer
+AspectRatioMode
+KeepAspectRatio
+TransformationMode
+SmoothTransformationr
+scs
+    rS
+ImgPadBtn.paintEvent
+!r0
+; border:2px solid #FFEA00;)
+mouseReleaseEvent)
+  rS
+ImgPadBtn.mousePressEvent
+7r0
+transparentr
+1px solid #1C1E22r
+z	; border:
+   rS
+ImgPadBtn.mouseReleaseEvent
+Qr0
+leaveEvent)
+ImgPadBtn.leaveEvent
+@Yr0
+TFz
+#3E4147)
+@@rS
+Yr0
+s	U
+VectorKeyBtn
+3background-color:#3E4147; border:1px solid #1C1E22;)
+kindr
+   
+VectorKeyBtn.__init__
+]2U
+z3background-color:#2E3136; border:2px solid #FFEA00;rg
+undord
+theme)
+   rS
+VectorKeyBtn.mousePressEvent
+7r0
+  rS
+VectorKeyBtn.mouseReleaseEvent
+(qr0
+R1U
+p"O
+qCU
+qeU
+V42
+pwO-
+Q	[
+V42
+VXQ
+ViQ
+VZ]
+VZ]
+Vk]
+VZ]
+Vk]
+VZ]
+Vk]
+VZ]
+Vk]
+V\Q
+Vm*
+Vm*
+Vm*
+Vm*
+Q47
+V42
+VoQ
+Q5L
+Q6v
+o o
+U U
+Q77
+o"o!U!Q
+U"Q
+o$o#U
+U!]
+U!]
+U#*
+U"]
+U!]
+U#*
+U$*
+U!]
+U$*
+U!]
+U$*
+U!]
+U#*
+U$*
+U!]
+U#*
+U"]
+U!]
+U!]
+U#*
+U"]
+U!]
+U#*
+U$*
+U!]
+U$*
+U!]
+U$*
+U!]
+U#*
+U$*
+U!]
+U#*
+U"]
+o%U
+U%2
+o&[a
+S&9
+U&Q
+U&Oe
+o'U
+V42
+V_Q
+o([E
+U(U
+VoQ *
+U(U
+VoQ *
+U(U
+Q!*
+VoQ"*
+U(U
+Q!*
+VoQ"*
+U(U
+VoQ *
+U(U
+VoQ *
+o)U
+U)2
+U'%
+U(U
+Q#*
+VoQ$*
+Q%*
+Q8Q92
+U(U
+Q&*
+VoQ'*
+Q(*
+Q8Q92
+Q)2
+Q**
+U(U
+Q'*
+Vm*
+Vm*
+Vm*
+Vm*
+Q+6X
+o&[a
+S&9
+U&Q,2
+U&Oo
+Q-6H
+o*U*%
+Q.2
+o+U
+U+Q
+U*%
+S+2
+V42
+Q/*
+Q0*
+Q1*
+o,[q
+o-[L
+U-Q2*
+o.U
+U.2
+U.2
+U.2
+U.2
+VV2
+U,U,2
+Q:7
+o"o!U"Q
+U!Q
+o0o/U
+Q36X
+VVU"]
+U!]
+U"]
+U/*
+U0*
+U"]
+U/*
+U0*
+U"]
+U0*
+U"]
+U0*
+U"]
+U/*
+U!]
+U"]
+U/*
+VVU"]
+U!]
+U"]
+U/*
+U0*
+U"]
+U/*
+U0*
+U"]
+U0*
+U"]
+U0*
+U"]
+U/*
+U!]
+U"]
+U/*
+o%U
+U%2
+);r
+0123456789r
+Impactg
+minus
+P@g
+0@r
+	backspacer
+Q@g
+G@g{
+?gffffff
+?g333333
+gq=
+soundr6
+#FF5252g
+up)
+redo)
+e@g
+E@)
+`h@g
+ @g
+down):r
+setCapStyler1
+setJoinStyler3
+	MiterJoinr,
+drawRectr
+	arcMoveTo
+arcTo
+lineTo
+closeSubpath
+drawPathr
+)2r
+pen
+tip
+xcrE
+r_out
+r_in
+r_mid
+acyr4
+a_s
+a_e
+d_tip
+span
+rad_e
+rad_t
+ptsr
+polyr?
+r_crM
+swr
+                                                 
+VectorKeyBtn.paintEvent
+)r0
+@@rS
+*r0
+s	U
+	CellLabel
+CellNormal)
+setObjectNamer
+    
+CellLabel.__init__
+*[r0
+p0O
+CellZeror%
+objectNamer
+DiagCrossPattern
+endr
+innerr
+     
+CellLabel.paintEvent
+!r0
+  rS
+CellLabel.mousePressEvent
+6r0
+_cycle_street_cell
+)	rZ
+   rS
+mouseDoubleClickEvent
+CellLabel.mouseDoubleClickEvent
+6r0
+@@rS
+PortRoundPngBtnr/
+P	P	Q
+port_round1r
+icons/port_roundr
+&background: transparent; border: none;)
+)	r
+get_round_fnru
+pix_listr
+refresh_chip)
+    
+PortRoundPngBtn.__init__
+,A7
+  rS
+PortRoundPngBtn.refresh_chip
+)	ru
+@@rS
+s	U
+PortRulesOverlay
+V m
+icons/rules_port.pngr
+QPushButton { background-color:#D50000; color:#FFFFFF; font: bold 18pt "Bookman Old Style"; border:2px solid #FFFFFF; border-radius:6px; })
+_reposition_close)
+   
+PortRulesOverlay.__init__
+7Or0
+PortRulesOverlay.resizeEvent
+>Vr0
+] [
+V"2
+?zBQPushButton { background-color:#D50000; color:#FFFFFF; font: bold r
+pt "Bookman Old Style"; border:2px solid #FFFFFF; border-radius:5px; padding:0px; }QPushButton:pressed { background-color:#B71C1C; border:2px solid #FFEA00; }g
+?)	r
+   rS
+"PortRulesOverlay._reposition_close
+p"O
+   rS
+PortRulesOverlay.paintEvent*
+ r0
+@@rS
+s	Q
+QIQ
+s Q
+s!Q 
+s"Q!
+s#Q"
+s$Q#
+s%Q$
+s&Q%
+s'Q&
+s(Q'
+s)Q(
+s*Q)
+s+Q*
+s,Q+
+s-Q,
+s.Q-
+s/Q.
+s0Q/
+s1Q0
+s2Q1
+s3Q2
+s4Q3
+s5Q4
+s6Q5
+s7Q6
+s8Q7
+s9Q8
+s:Q9
+s;QJQ:
+s<QJQ;
+s=Q<
+s>Q=
+s?Q>
+s@Q?
+sAQ@
+sBQA
+sCQB
+sDQC
+sEQD
+sFQE
+sGQF
+sHU
+sIQHsJU
+sKU
+sL!
+PokerPCApp
+P	2
+P	2
+]22
+P	U
+dice.ico
+%Y%m%d_%H%M%S_%fi
+	intro.mp3
+splash.pngz
+splash.jpgz
+splash.jpeg)7r
+setWindowTitler3
+setWindowIconr
+sel_r
+sel_c
+port_round
+port_kbd_visiblerA
+	grid_data
+undo_stack
+redo_stackrr
+_view_onlyr
+now
+strftime
+_session_idr
+_autostep_timer
+setSingleShotr
+_do_auto_step_down
+_finish_timerr
+_on_party_finished
+_pending_winners
+_fade_timer
+_step_fade
+_cur_vol
+_bgm_opened
+_is_loading
+	_build_ui
+_apply_themer%
+_restore_autosave
+player_entriesr
+_write_autosave
+_refresh_all_styles
+showFullScreenr 
+_play_fade)
+splash_pix
+sp_name
+sp_pathr
+      
+PokerPCApp.__init__/
+P	Q
+poker_settings.json
+  rS
+_settings_file
+PokerPCApp._settings_fileV
+5r0
+K(h
+utf-8
+encodingrA
+orientationrZ
+jsonrm
+isinstance
+dictr[
+frH
+   rS
+_load_settings
+PokerPCApp._load_settings[
+.A1
+ensure_ascii
+indent)
+dump)
+datar
+   rS
+_save_settings
+PokerPCApp._save_settingse
+PokerPCApp._is_mutedi
+>r0
+valrH
+   rS
+_set_muted
+PokerPCApp._set_mutedl
+PokerPCApp._get_themeq
+:r0
+trH
+   rS
+PokerPCApp._set_themet
+_clear_name_focusr%
+nxts
+  rS
+_toggle_theme_quick
+PokerPCApp._toggle_theme_quickz
+L6U
+Q	,
+stager 
+port_round_lbl
+port_gt_lblzabackground:#000000; color:#FFEA00; font: bold 16pt "Bookman Old Style"; border:1px solid #FFFFFF;zabackground:#000000; color:#FFEA00; font: bold 21pt "Bookman Old Style"; border:1px solid #FFFFFF;zabackground:#FFFFFF; color:#000000; font: bold 16pt "Bookman Old Style"; border:1px solid #37474F;zabackground:#FFFFFF; color:#000000; font: bold 21pt "Bookman Old Style"; border:1px solid #37474F;r
+cell_widgets)
+DARK_CSS
+	LIGHT_CSSr.
+_recalculater
+cssr
+    rS
+PokerPCApp._apply_theme
+!r0
+	auto_stepr
+PokerPCApp._is_auto_step
+Br0
+   rS
+PokerPCApp._set_auto_step
+=Sr0
+	key_soundr
+PokerPCApp._is_key_sound
+   rS
+PokerPCApp._set_key_sound
+P	Q
+findChildrenr
+   rS
+_toggle_key_sound_quick
+"PokerPCApp._toggle_key_sound_quick
+1r0
+q4[
+wow.mp3z
+stop wow_sndz
+close wow_sndr
+" type mpegvideo alias wow_sndz
+setaudio wow_snd volume to 950z
+play wow_snd from 0)
+winsoundrT
+	PlaySound
+SND_FILENAME
+	SND_ASYNCr[
+wprI
+     rS
+PokerPCApp._play_key_click
+PokerPCApp._do_auto_step_down
+"r0
+PokerPCApp._get_orientation
+Dr0
+_rebuild_for_orientation)
+orH
+   rS
+PokerPCApp._set_orientation
+'r0
+pause bgm_trackz
+resume bgm_trackr
+)	r
+	new_states
+  rS
+PokerPCApp.toggle_mute
+P	t
+z " type mpegvideo alias bgm_trackz setaudio bgm_track volume to 250z
+play bgm_track repeat)
+fnamer
+   rS
+PokerPCApp._play_fade
+]2*
+z setaudio bgm_track volume to 850z
+setaudio bgm_track volume to )
+PokerPCApp._step_fade
+Fr0
+stop bgm_trackz
+close bgm_track)
+PokerPCApp._stop_music
+leader_overlay)	r
+PokerPCApp.resizeEvent
+?r0
+q!U
+V$*
+LUS
+LAQ
+V$*
+V%*
+Ve2
+Q	*
+o	U
+U	O
+U	O
+Xc%
+]	[!
+?g{
+port_kbd_overlay
+calc_widgetsr
+port_rules_overlayr
+(@g{
+5@r
+setRowMinimumHeightr.
+set
+valuesr%
+itemsr
+HrB
+target_ratio
+box_h
+box_w
+hdr_h
+bonus_w
+gt_w
+top_y
+bot_y
+sample_w
+sample_h
+pt_cell
+pt_bonus
+f_cell
+f_bonusr-
+lst
+pt_rnd
+pt_gts
+                       rS
+PokerPCApp._fit_aspect_ratio
+(r0
+p"O	
+qTU
+p"O
+U	[+
+U	*
+U	[+
+U	*
+Vi*
+VEt
+port_round_btn)#r
+deepcopyr
+isReadOnlyr
+delattrrm
+	setParentrs
+	enumerater
+setText
+setReadOnlyr
+_refresh_cellsrn
+saved_gridr
+saved_names
+saved_r
+saved_c
+saved_readonly
+attr
+old_centralrM
+nms
+           rS
+#PokerPCApp._rebuild_for_orientation:
+qe[
+o	R
+Q	R
+P	P	Q
+VW*
+o	[;
+U	]
+U	*
+VW*
+o	[;
+U	*
+o	U
+U	*
+U	*
+]J2
+Q U
+Q"U
+Q$U
+Q&U
+Q(U
+Q*U
+Q,U
+Q.U
+Q0R
+Q1R
+Q2U
+Q4R
+Q5U
+Q7U
+Q9U
+Q;2
+)=r 
+Root
+StageFramePort
+StageFrame
+SepCol
+	left_fullz
+background: transparent;
+	btn_dice1
+	btn_dice2
+	btn_powerr
+RoundHdrr
+CalcGameTotal
+CalcSchool
+CalcBonusCell
+CalcPenalty
+	CalcBlack
+_input_char)
+&PokerPCApp._build_ui.<locals>.<lambda>
+ 5r0
+Lar0
+-rS
+$9r0
+Per0
+_move)
+Par0
+#4r0
+N^r0
+rulesc
+_toggle_rules)
+6Jr0
+)4r,
+setCentralWidgetr
+_build_portrait_uir
+setColumnStretchrA
+appendr
+setRowStretchr
+_reset_gameru
+_open_exit_menur
+round_hdrsr
+ROWS_MAPrP
+_select_cellr
+right_stack
+pad_widget
+_backspacer
+rules_widgetr
+root
+main_lay
+left_w
+player_cols
+col_cursorr?
+p_start
+rcr
+top_ctrl
+tc_lay
+img_nr
+ent
+rhr
+rtyper
+obj
+cell
+pgr
+`                              rS
+PokerPCApp._build_ui`
+0r0
+]02
+]	2
+P	P	Q
+Q	R
+P	P	Q
+P	Q
+o	U	O
+U	]
+P	Q
+P	Q
+Q R
+Q%N
+Q&N
+Q#R
+Q$R
+)'r
+left_full2z
+background:#000000;
+port_kbdr
+$background:transparent; border:none;c
+_toggle_port_kbd_lock)
+/PokerPCApp._build_portrait_ui.<locals>.<lambda>
+or0
+port_reset1
+port_exit1r
+background:transparent;
+_on_port_cell_click)
+plr
+   
+Xwr0
+z1background:#1C1E22; border-top:2px solid #FFEA00;r
+8Mr0
+NrS
+chr
+;Or0
+NrS
+)<r
+_toggle_port_kbd
+port_kbd_btnrc
+_cycle_port_roundr/
+setVisibler
+_close_port_rulesr
+top_left
+tl_lay
+b_rules
+	top_right
+tr_lay
+b_reset
+b_exitr
+bot_labels
+bl_layr
+col_posr
+pk_gridr
+`                          rS
+PokerPCApp._build_portrait_ui
+&r0
+P	U
+port_kbd_locked)
+p_idx
+real_cs
+    rS
+PokerPCApp._on_port_cell_click_
+$r0
+zEbackground:transparent; border:2px solid #D50000; border-radius:14px;r
+ PokerPCApp._toggle_port_kbd_lockg
+-r0
+)	rc
+PokerPCApp._toggle_port_kbdu
+-r0
+_validate_currentr
+PokerPCApp._cycle_port_round
+PokerPCApp._close_port_rules
+/r0
+focusWidgetr
+clearFocus
+setFocus)
+fws
+  rS
+PokerPCApp._clear_name_focus
+V O
+L	U
+CellMax
+CellPos
+CellNegrX
+CellSelected
+MAX_GAME_VALUES
+ValueErrorrY
+style
+unpolish
+polish)
+is_sel
+val_strr
+        rS
+_apply_cell_style
+PokerPCApp._apply_cell_style
+4*E.
+	E.
+)	E.
+3	E.
+   rS
+PokerPCApp._refresh_all_styles
+VC7
+V3O
+VPO
+)	r
+40rd
+index
+_save_stater
+seq
+curr
+is_maxs
+       rS
+PokerPCApp._cycle_street_cell
+,r0
+P	U
+_replace_on_typer
+   rS
+PokerPCApp._select_cell
+"r0
+P	!
+P	!
+P	!
+P	!
+VALID_VALUESr
+  rS
+PokerPCApp._validate_current
+,%D
+clear)
+PokerPCApp._save_state
+L.U
+P	L%	
+V!*
+P	L(	
+P	L
+Q	2
+K+h
+.0rV
+  rS
+	<genexpr>
+)PokerPCApp._input_char.<locals>.<genexpr>
+startswith)
+-0r
+anyr
+isdigitr
+)	r
+max_vr
+allowed_strs
+has_longerr
+        @rS
+PokerPCApp._input_char
+  rS
+PokerPCApp._backspace
+Nr 
+)	r
+dcr
+new_cs
+     rS
+PokerPCApp._move-
+8r0
+0123456789-)#r
+Key
+Key_Escaper.
+Key_Return
+	Key_Enterr
+Key_Backspace
+Key_Deleter
+Key_Upro
+Key_Down
+Key_Left
+	Key_Rightr}
+Key_F11
+isFullScreen
+showNormalr
+   rS
+keyPressEvent
+PokerPCApp.keyPressEvent;
++r0
+V#1
+    rS
+PokerPCApp._refresh_cells\
+   rS
+_get_int
+PokerPCApp._get_inte
+P	!
+,PokerPCApp._has_any_input.<locals>.<genexpr>l
+rowss
+`` rS
+_has_any_input
+PokerPCApp._has_any_inputk
+Or0
+q2R
+](6
+L7U
+]#6
+L.U
+L%U
+]dL
+]2L
+P	L
+]2*
+Q	*
+P	]
+qxn
+o	[
+U	]
+U	]
+P	L
+U	$
+U	*
+U	2
+o	V
+U	*
+U	*
+L5[
+o	R
+U	*
+T	t
+o	R
+U	*
+U	R
+U	*
+o	U
+T	T
+o	o
+U	M
+o	o
+o	h
+o	h
+*PokerPCApp._recalculate.<locals>.<genexpr>o
+schoolss
+Nr*
+Nrh
+col_actives
+Nrh
+round_totalss
+Nrh
+game_totalss
+Nrh
+   rS
+sumr&
+has_schoolrE
+bonus
+penalty
+rtot
+active_players
+all_finishedr?
+p_cols
+p_active
+gtotr
+best_gt
+is_top
+	above_200
+best_scorer
+tied_winners
+winnersr3
+``                    @@@@@rS
+PokerPCApp._recalculaten
+)Z(
+&Z-
+3&[
+q#U
+V#2
+list
+_check_leaderboard)
+    rS
+PokerPCApp._on_party_finished
+Nr 
+setCurrentIndex
+currentIndex)
+PokerPCApp._toggle_rules
+Zr0
+  rS
+PokerPCApp._reset_game
+P	Q
+poker_leaders.jsonr
+  rS
+_leaders_file
+PokerPCApp._leaders_file
+4r0
+   rS
+PokerPCApp._get_leaders
+$A?
+.A+
+A<	
+   rS
+_save_leaders
+PokerPCApp._save_leaders
+popr\
+   rS
+PokerPCApp._delete_leader
+!r0
+LOR
+o	U
+V(Q
+V'P
+Q	2
+L1Q
+P	Q
+U	d
+U	6
+0PokerPCApp._check_leaderboard.<locals>.<genexpr>
+A	A
+rec_keys
+score
+-[1-4]$
+%d.%m.%yr
+playersr
+/PokerPCApp._check_leaderboard.<locals>.<lambda>
+reverse:Nr
+nextr
+match
+sortr\
+player_idxrf
+max_scr
+	top_names
+pnamer
+existing
+old_rankr
+real_players
+names
+	title_str
+	snap_grid
+snap_players
+target_rec
+new_rankre
+`                  @rS
+PokerPCApp._check_leaderboard
+?(P
+p3O	
+P	R
+VEQ
+qxU
+P	2
+TrZ
+_exit_leader_view)
+/PokerPCApp._enter_leader_view.<locals>.<lambda>
+>dr0
+_backup_stater
+)	r
+rec_orientrH
+` `      rS
+PokerPCApp._enter_leader_view
+7cs
+(G?
+q#qEo
+V`O
+VgQ
+V m
+U	2
+VEt
+plsrK
+orig_orientrH
+            rS
+PokerPCApp._exit_leader_view"
+&r0
+P	Q
+poker_autosave.jsonr
+  rS
+_autosave_file
+PokerPCApp._autosave_file>
+P	2
+Q	Q
+V4P
+session_idr
+payloadr
+     rS
+PokerPCApp._write_autosaveC
+!?C9
+ 6D
+qgU
+        rS
+PokerPCApp._restore_autosaveQ
+'C>E?
+E<	
+6	E?
+P	Q
+poker_saves.jsonr
+  rS
+_saves_file
+PokerPCApp._saves_filee
+2r0
+K*h
+   rS
+PokerPCApp._get_slotsj
+   rS
+_set_slots
+PokerPCApp._set_slotst
+)	ro
+   rS
+_show_splash
+PokerPCApp._show_splashy
+P	o
+exit.mp3r
+_save_to_slotrq
+activateWindowr
+go_menu
+dlgs
+   rS
+PokerPCApp._open_exit_menu
+V!$
+   rS
+PokerPCApp._delete_slot
+p3O
+V!*
+V!*
+L8U
+V`2
+Q	U
+p3O
+V!$
+ #r
+default_title
+nds
+        rS
+PokerPCApp._save_to_slot
+V!*
+V!*
+V!*
+q4U
+     rS
+PokerPCApp._load_from_slot
+closeEvent)
+PokerPCApp.closeEvent
+!r0
+)$r
+)Mru
+@@rS
+"r0
+from PyQt6.QtCore import Qt, QRectF, QPointF
+from PyQt6.QtGui import QPainter, QColor, QPen
+_pk_original_paint = SplashOverlay.paintEvent
+_pk_original_mouse = SplashOverlay.mousePressEvent
+def _pk_exit_rect(self):
+    w, h = self.width(), self.height()
+    size = max(42, min(60, int(h * 0.06)))
+    return QRectF(w - size - w * 0.025, h * 0.022, size, size)
+def _pk_exit_paint(self, event):
+    _pk_original_paint(self, event)
+    r = _pk_exit_rect(self)
+    size = r.width()
+    p = QPainter(self)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    pen = QPen(QColor(245, 215, 127, 224))
+    pen.setWidthF(2.5)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    p.setPen(pen)
+    p.setBrush(QColor(15, 15, 15, 199))
+    p.drawRoundedRect(r, 12, 12)
+    pen.setWidthF(2.4 * (size * 0.62 / 24))
+    p.setPen(pen)
+    a = size * 0.345
+    b = size * 0.655
+    p.drawLine(QPointF(r.x()+a, r.y()+a),
+               QPointF(r.x()+b, r.y()+b))
+    p.drawLine(QPointF(r.x()+b, r.y()+a),
+               QPointF(r.x()+a, r.y()+b))
+    p.end()
+def _pk_exit_mouse(self, event):
+    if (event.button() == Qt.MouseButton.LeftButton
+            and _pk_exit_rect(self).contains(event.position())):
+        try:
+            self.parent()._stop_music()
+        except Exception:
+            pass
+        QApplication.quit()
+        event.accept()
+        return
+    _pk_original_mouse(self, event)
+SplashOverlay.paintEvent = _pk_exit_paint
+SplashOverlay.mousePressEvent = _pk_exit_mouse
+__main__r
+)]rW
+shell32
+'SetCurrentProcessExplicitAppUserModelIDr
+PyQt6.QtGuir
+PyQt6.QtWidgetsr
+PyQt6.QtCorer
+COMMON_CSSr
+argv
+appr4
+setQuitOnLastWindowClosedr
+<module>r
+%L#
+1	L>
