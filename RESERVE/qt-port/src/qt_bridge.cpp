@@ -384,7 +384,7 @@ private:
         auto* host=new QWidget(&dialog);
         host->setLayout(rows);
         std::function<void()> rebuild;
-        rebuild=[this,&dialog,rows,saving,&rebuild]{
+        rebuild=[this,&dialog,rows,saving,&rebuild,&loaded]{
             while(QLayoutItem* item=rows->takeAt(0)){
                 if(QWidget* widget=item->widget())widget->deleteLater();
                 delete item;
