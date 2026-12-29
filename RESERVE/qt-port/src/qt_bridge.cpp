@@ -270,6 +270,9 @@ class PokerWindow final : public QMainWindow {
     QWidget* landscapePanel=nullptr;
     QWidget* portraitView=nullptr;
     QWidget* portraitKeyboard=nullptr;
+    QWidget* portraitRulesOverlay=nullptr;
+    StretchImage* portraitRulesImage=nullptr;
+    QPushButton* portraitRulesCloseButton=nullptr;
     std::array<std::array<CellLabel*,4>,R> portraitInputs{};
     std::array<QLabel*,4> portraitSchool{},portraitBonus{},portraitPenalty{},portraitRound{},portraitTotal{};
     std::array<QLineEdit*,4> portraitNames{};
@@ -543,6 +546,13 @@ private:
         QObject::connect(down,&QPushButton::clicked,this,[this]{move(1,0);});
         QObject::connect(right,&QPushButton::clicked,this,[this]{move(0,1);});
         portraitKeyboard->hide();
+        portraitRulesOverlay=new QWidget(portraitView);
+        portraitRulesOverlay->setStyleSheet("background:#000000;");
+        portraitRulesImage=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules_port.png"),portraitRulesOverlay);
+        portraitRulesCloseButton=new QPushButton(QStringLiteral("✕"),portraitRulesOverlay);
+        portraitRulesCloseButton->setCursor(Qt::PointingHandCursor);
+        QObject::connect(portraitRulesCloseButton,&QPushButton::clicked,portraitRulesOverlay,&QWidget::hide);
+        portraitRulesOverlay->hide();
         portraitView->hide();
     }
     void refreshPortraitRound(){
@@ -553,6 +563,18 @@ private:
         for(int p=0;p<4;p++)
             if(portraitNames[p]&&players[p])portraitNames[p]->setText(players[p]->text());
         if(portraitRoundTitle)portraitRoundTitle->setText(QStringLiteral("ИТОГИ РАУНДА №%1").arg(portraitRoundIndex+1));
+    }
+    void fitPortraitRulesOverlay(){
+        if(!portraitRulesOverlay||!portraitView)return;
+        portraitRulesOverlay->setGeometry(portraitView->rect());
+        if(portraitRulesImage)portraitRulesImage->setGeometry(portraitRulesOverlay->rect());
+        if(portraitRulesCloseButton){
+            const int size=qMax(32,int(portraitRulesOverlay->width()*0.054));
+            portraitRulesCloseButton->setFixedSize(size,size);
+            portraitRulesCloseButton->setStyleSheet(QString("QPushButton{background:#D50000;color:#FFFFFF;font:bold %1pt 'Bookman Old Style';border:2px solid #FFFFFF;border-radius:5px;padding:0px;} QPushButton:pressed{background:#B71C1C;border:2px solid #FFEA00;}").arg(qMax(10,int(size*0.52))));
+            portraitRulesCloseButton->move(portraitRulesOverlay->width()-size-int(portraitRulesOverlay->width()*0.016),int(portraitRulesOverlay->height()*0.011));
+            portraitRulesCloseButton->raise();
+        }
     }
     void fitPortraitKeyboard(){
         if(!portraitKeyboard||!portraitView||portraitKeyboard->isHidden())return;
@@ -574,6 +596,7 @@ private:
         stageFrame->setGeometry(x,y,boxW,boxH);
         if(portraitView)portraitView->setGeometry(stageFrame->rect());
         fitPortraitKeyboard();
+        fitPortraitRulesOverlay();
     }
     void setOrientation(bool vertical){
         portrait=vertical;
@@ -584,6 +607,7 @@ private:
             portraitView->setVisible(vertical);
             if(vertical)portraitView->raise();
         }
+        if(!vertical&&portraitRulesOverlay)portraitRulesOverlay->hide();
         if(stageFrame)stageFrame->update();
         if(centralWidget())centralWidget()->updateGeometry();
         refreshPortraitRound();
@@ -769,6 +793,14 @@ private:
         return loaded;
     }
     void showRules() {
+        if(viewOnly)return;
+        if(portrait){
+            if(!portraitRulesOverlay)return;
+            fitPortraitRulesOverlay();
+            portraitRulesOverlay->show();
+            portraitRulesOverlay->raise();
+            return;
+        }
         QDialog dialog(this);dialog.setWindowTitle(QStringLiteral("Правила"));dialog.setModal(true);
         auto* layout=new QVBoxLayout(&dialog);auto* scroll=new QScrollArea(&dialog);scroll->setWidgetResizable(true);
         auto* image=new QLabel();image->setAlignment(Qt::AlignCenter);
