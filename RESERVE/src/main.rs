@@ -13,7 +13,7 @@ struct PokerApp {
  show_settings: bool, show_leaders: bool, undo: Vec<LocalState>, redo: Vec<LocalState>,
 }
 impl PokerApp {
- fn new()->Self { let save_path=data_dir().join("poker_autosave.json"); let mut a=Self{grid:GameGrid::default(),players:std::array::from_fn(|i|format!("ИГРОК-{}",i+1)),selected:Some((0,0)),status:String::new(),save_path,dark:true,auto_step:false,key_sound:false,show_rules:false,show_settings:false,show_leaders:false,undo:Vec::new(),redo:Vec::new()};a.load();a }
+ fn new()->Self { let save_path=data_dir().join("poker_autosave.json"); let mut a=Self{grid:GameGrid::default(),players:std::array::from_fn(|i|format!("ИГРОК-{}",i+1)),selected:Some((0,0)),status:String::new(),save_path,dark:false,auto_step:false,key_sound:false,show_rules:false,show_settings:false,show_leaders:false,undo:Vec::new(),redo:Vec::new()};a.load();a }
  fn snapshot(&self)->LocalState{LocalState{cells:self.grid.cells.clone(),players:self.players.clone()}}
  fn remember(&mut self){self.undo.push(self.snapshot());if self.undo.len()>100{self.undo.remove(0);}self.redo.clear();}
  fn load(&mut self){if let Ok(b)=fs::read(&self.save_path){if let Ok(s)=serde_json::from_slice::<LocalState>(&b){if s.cells.len()==ROW_COUNT&&s.cells.iter().all(|r|r.len()==COLUMN_COUNT){self.grid.cells=s.cells;self.players=s.players;}}}}
@@ -60,4 +60,4 @@ impl eframe::App for PokerApp {
   if self.show_leaders{egui::Window::new("РЕКОРДЫ").open(&mut self.show_leaders).show(ctx,|ui|{ui.label("Формат рекордов оригинала ещё не подключён.");});}
  }
 }
-fn main()->eframe::Result<()>{let options=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_title("Покер Офлайн").with_maximized(true).with_min_inner_size([1100.0,700.0]),..Default::default()};eframe::run_native("Покер Офлайн",options,Box::new(|_|Ok(Box::new(PokerApp::new()))))}
+fn main()->eframe::Result<()>{let options=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_title("Покер Офлайн").with_fullscreen(true).with_min_inner_size([1100.0,700.0]),..Default::default()};eframe::run_native("Покер Офлайн",options,Box::new(|_|Ok(Box::new(PokerApp::new()))))}
