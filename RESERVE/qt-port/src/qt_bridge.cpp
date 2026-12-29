@@ -101,6 +101,7 @@ class PokerWindow final : public QMainWindow {
     bool dark=false;
     bool autoStep=false;
     bool keySound=false;
+    bool muted=false;
     bool replaceOnType=false;
     QTimer autoStepTimer;
     QTimer finishTimer;
@@ -205,13 +206,13 @@ private:
     void loadSettings() {
         QFile file(settingsPath());if(!file.exists()||!file.open(QIODevice::ReadOnly))return;
         const auto doc=QJsonDocument::fromJson(file.readAll());
-        if(doc.isObject()){const auto o=doc.object();dark=o.value("theme").toString("light")=="dark";autoStep=o.value("auto_step").toBool(false);keySound=o.value("key_sound").toBool(false);}
+        if(doc.isObject()){const auto o=doc.object();dark=o.value("theme").toString("light")=="dark";autoStep=o.value("auto_step").toBool(false);keySound=o.value("key_sound").toBool(false);muted=o.value("muted").toBool(false);}
     }
     void saveSettings() {
         QJsonObject settings;
         QFile file(settingsPath());
         if(file.exists()&&file.open(QIODevice::ReadOnly)){const auto doc=QJsonDocument::fromJson(file.readAll());if(doc.isObject())settings=doc.object();}
-        settings.insert("muted",settings.value("muted").toBool(false));
+        settings.insert("muted",muted);
         settings.insert("theme",dark?QString("dark"):QString("light"));
         settings.insert("auto_step",autoStep);
         settings.insert("key_sound",keySound);
@@ -352,7 +353,12 @@ private:
         auto* sound=new QPushButton(keySound?QStringLiteral("ЗВУК КЛАВИШ: ВКЛ"):QStringLiteral("ЗВУК КЛАВИШ: ВЫКЛ"),&dialog);
         sound->setCheckable(true);sound->setChecked(keySound);layout->addWidget(sound);
         QObject::connect(sound,&QPushButton::toggled,&dialog,[this,sound](bool on){
-            keySound=on;sound->setText(on?QStringLiteral("ЗВУК КЛАВИШ: ВКЛ"):QStringLiteral("ЗВУК КЛАВИШ: ВЫКЛ"));saveSettings();if(on)playKeySound(true);
+            keySound=on;sound->setText(on?QStringLiteral("ЗВУК КЛАВИШ: ВКЛ"):QStringLiteral("ЗВУК КЛАВИШ: ВЫКЛ"));saveSettings();if(on&&!muted)playKeySound(true);
+        });
+        auto* mute=new QPushButton(muted?QStringLiteral("ОБЩИЙ ЗВУК: ВЫКЛ"):QStringLiteral("ОБЩИЙ ЗВУК: ВКЛ"),&dialog);
+        mute->setCheckable(true);mute->setChecked(muted);layout->addWidget(mute);
+        QObject::connect(mute,&QPushButton::toggled,&dialog,[this,mute](bool on){
+            muted=on;mute->setText(on?QStringLiteral("ОБЩИЙ ЗВУК: ВЫКЛ"):QStringLiteral("ОБЩИЙ ЗВУК: ВКЛ"));saveSettings();
         });
         auto* saves=new QPushButton(QStringLiteral("СОХРАНИТЬ ПАРТИЮ"),&dialog);layout->addWidget(saves);
         QObject::connect(saves,&QPushButton::clicked,&dialog,[this]{openSlots(true);});
@@ -652,7 +658,7 @@ private:
         selectedRow=row;selectedCol=column;setFocus(Qt::OtherFocusReason);refreshSelection();
     }
     void playKeySound(bool maxHit=false) {
-        if(!keySound) return;
+        if(!keySound||muted) return;
         const QString appData=qEnvironmentVariable("APPDATA",QDir::homePath());
         const QString soundDir=QDir(appData).filePath("PokerOfflineRust");
         QDir().mkpath(soundDir);
