@@ -15,8 +15,8 @@ const VALID: [&[i32]; ROWS] = [
     &[0,4,8,12,16,20,24,32,40,48],
     &[0,7,8,9,11,12,13,14,15,16,17,18,19,21,22,23,24,26,27,28,30,32,34,36,38,42,44,46,48,52,54,56],
     &[0,15,30], &[0,20,40],
-    &[0,10,20,30,40,50,60,70,80,90,100,120,140,160,180,200],
-    &[0,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60],
+    &[0,50,60,70,80,90,100,120,140,160,180,200],
+    &[0,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,70,80,90,100,120,140,160,180,200],
     &[0,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,70,80,90,100,120,140,160,180,200],
 ];
 
@@ -203,6 +203,23 @@ mod tests {
         let output = calculate(&values, &present);
         assert_eq!(output[0], -41);
         assert_eq!(output[2], -250);
+    }
+
+    #[test]
+    fn final_rows_match_original_allowed_values() {
+        // Original VALID_VALUES[13] contains only 0, 50..100 and 120..200.
+        assert!(poker_is_valid(13, 0));
+        assert!(poker_is_valid(13, 50));
+        assert!(poker_is_valid(13, 200));
+        for value in [10, 20, 30, 40] { assert!(!poker_is_valid(13, value)); }
+
+        // Original VALID_VALUES[14] starts at 10 and includes 70..200.
+        assert!(poker_is_valid(14, 10));
+        assert!(poker_is_valid(14, 60));
+        assert!(poker_is_valid(14, 70));
+        assert!(poker_is_valid(14, 200));
+        assert_eq!(poker_is_max_value(13, 200), true);
+        assert_eq!(poker_is_max_value(14, 60), true);
     }
 
     #[test]
