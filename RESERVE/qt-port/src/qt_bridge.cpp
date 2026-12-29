@@ -401,6 +401,7 @@ private:
             auto* roundHeader=new QLabel(QStringLiteral("РАУНД %1").arg(portraitRoundIndex+1),table);
             roundHeader->setObjectName("RoundHdr");
             roundHeader->setAlignment(Qt::AlignCenter);
+            roundHeader->setStyleSheet("font: bold 8pt 'Bookman Old Style'; padding: 0px;");
             portraitRoundHeaders[p]=roundHeader;
             grid->addWidget(roundHeader,1,p);
         }
@@ -411,6 +412,7 @@ private:
                 for(int p=0;p<4;p++){
                     auto* cell=new CellLabel(table);
                     cell->setObjectName("CellNormal");
+                    cell->setStyleSheet("font: 11pt Impact; padding: 0px;");
                     portraitInputs[dataRow][p]=cell;
                     cell->clicked=[this,dataRow,p]{selectCell(dataRow,p*3+portraitRoundIndex);};
                     grid->addWidget(cell,gr,p);
@@ -421,6 +423,7 @@ private:
                     cell->setAlignment(Qt::AlignCenter);
                     const char* style=rr==6?"CalcSchool":rr==17?"CalcBonusCell":rr==18?"CalcPenalty":"CalcBlack";
                     cell->setObjectName(style);
+                    cell->setStyleSheet("font: 9pt Impact; padding: 0px;");
                     if(rr==6)portraitSchool[p]=cell;
                     else if(rr==17)portraitBonus[p]=cell;
                     else if(rr==18)portraitPenalty[p]=cell;
