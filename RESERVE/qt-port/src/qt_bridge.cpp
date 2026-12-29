@@ -390,7 +390,7 @@ public:
         stage->setGeometry(root->rect());
         loadSettings();restoreAutosave();applyTheme();setOrientation(portrait);if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_PORTRAIT")==1)setOrientation(true);
         if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_GAMEPLAY")==1){
-            const int sampleValues[6]={1,2,3,4,5,6};
+            const int sampleValues[6]={1,4,6,8,10,12};
             const int sampleColumn=portrait?portraitRoundIndex:0;
             for(int row=0;row<6;row++){
                 selectedRow=row;selectedCol=sampleColumn;replaceOnType=true;
