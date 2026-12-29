@@ -103,6 +103,50 @@ protected:
     }
 };
 
+class VectorKeyButton final : public QPushButton {
+    QString label;
+public:
+    explicit VectorKeyButton(QString text,QWidget* parent=nullptr)
+        :QPushButton(parent),label(std::move(text)){
+        setMinimumSize(0,0);
+        setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+        setCursor(Qt::PointingHandCursor);
+        setFlat(true);
+    }
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing,true);
+        p.fillRect(rect(),QColor("#3E4147"));
+        p.setPen(QPen(isDown()?QColor("#FFEA00"):QColor("#1C1E22"),isDown()?2:1));
+        p.setBrush(Qt::NoBrush);
+        p.drawRect(rect().adjusted(1,1,-1,-1));
+        const qreal u=qMin(width(),height());
+        const qreal cx=width()/2.0,cy=height()/2.0;
+        if(label==QStringLiteral("↑")||label==QStringLiteral("↓")||label==QStringLiteral("←")||label==QStringLiteral("→")){
+            QPolygonF a;
+            if(label==QStringLiteral("↑")){
+                a<<QPointF(cx,cy-u*.36)<<QPointF(cx+u*.28,cy-u*.05)<<QPointF(cx+u*.12,cy-u*.05)
+                 <<QPointF(cx+u*.12,cy+u*.36)<<QPointF(cx-u*.12,cy+u*.36)<<QPointF(cx-u*.12,cy-u*.05)<<QPointF(cx-u*.28,cy-u*.05);
+            }else if(label==QStringLiteral("↓")){
+                a<<QPointF(cx,cy+u*.36)<<QPointF(cx+u*.28,cy+u*.05)<<QPointF(cx+u*.12,cy+u*.05)
+                 <<QPointF(cx+u*.12,cy-u*.36)<<QPointF(cx-u*.12,cy-u*.36)<<QPointF(cx-u*.12,cy+u*.05)<<QPointF(cx-u*.28,cy+u*.05);
+            }else if(label==QStringLiteral("←")){
+                a<<QPointF(cx-u*.36,cy)<<QPointF(cx-u*.05,cy-u*.28)<<QPointF(cx-u*.05,cy-u*.12)
+                 <<QPointF(cx+u*.36,cy-u*.12)<<QPointF(cx+u*.36,cy+u*.12)<<QPointF(cx-u*.05,cy+u*.12)<<QPointF(cx-u*.05,cy+u*.28);
+            }else{
+                a<<QPointF(cx+u*.36,cy)<<QPointF(cx+u*.05,cy-u*.28)<<QPointF(cx+u*.05,cy-u*.12)
+                 <<QPointF(cx-u*.36,cy-u*.12)<<QPointF(cx-u*.36,cy+u*.12)<<QPointF(cx+u*.05,cy+u*.12)<<QPointF(cx+u*.05,cy+u*.28);
+            }
+            p.setPen(Qt::NoPen);p.setBrush(QColor("#FFFFFF"));p.drawPolygon(a);
+        }else{
+            QFont font("Impact",qMax(18,int(u*.74)));
+            p.setFont(font);p.setPen(QColor("#FFFFFF"));
+            p.drawText(rect(),Qt::AlignCenter,label);
+        }
+    }
+};
+
 class QuickToggleButton final : public QPushButton {
     QString kind;
     std::function<bool()> active,darkMode;
@@ -449,9 +493,7 @@ public:
         for(int r=0;r<6;r++)pad->setRowStretch(r,1);
         const char* keys[4][3]={{"7","8","9"},{"4","5","6"},{"1","2","3"},{"−","0","⌫"}};
         for(int r=0;r<4;r++)for(int c=0;c<3;c++){
-            auto* b=new QPushButton(QString::fromUtf8(keys[r][c]),padWidget);
-            b->setMinimumSize(0,0);b->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
-            b->setStyleSheet("QPushButton{background:#3E4147;color:#FFFFFF;font:bold 22pt Impact;border:1px solid #1C1E22;border-radius:0px;} QPushButton:pressed{background:#263238;border:2px solid #FFEA00;}");
+            auto* b=new VectorKeyButton(QString::fromUtf8(keys[r][c]),padWidget);
             pad->addWidget(b,r,c);
             QObject::connect(b,&QPushButton::clicked,this,[this,key=QString::fromUtf8(keys[r][c])]{enterKey(key);});
         }
@@ -464,9 +506,7 @@ public:
             soundButton->update();
         });
         auto addArrow=[&](const QString& glyph,int row,int column,int dr,int dc){
-            auto* button=new QPushButton(glyph,padWidget);
-            button->setMinimumSize(0,0);button->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
-            button->setStyleSheet("QPushButton{background:#000000;color:#FFFFFF;font:bold 22pt Impact;border:1px solid #FFFFFF;border-radius:0px;} QPushButton:pressed{background:#263238;border:2px solid #FFEA00;}");
+            auto* button=new VectorKeyButton(glyph,padWidget);
             pad->addWidget(button,row,column);
             QObject::connect(button,&QPushButton::clicked,this,[this,dr,dc]{move(dr,dc);});
         };
