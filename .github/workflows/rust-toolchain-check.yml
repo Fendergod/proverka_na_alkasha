@@ -29,3 +29,19 @@ jobs:
           cargo --version
       - name: Check Rust project
         run: cargo check --manifest-path RESERVE/Cargo.toml
+
+      - name: Set up Python for bytecode analysis
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install CPython 3.15 bytecode tools
+        run: python -m pip install --disable-pip-version-check xdis==6.3.1
+      - name: Decode and disassemble original module
+        run: python RESERVE/tools/disassemble_pyc315.py
+      - name: Upload disassembly report
+        uses: actions/upload-artifact@v4
+        with:
+          name: poker-pc-cpython315-analysis
+          path: |
+            RESERVE/analysis-output/poker_pc.dis.txt
+            RESERVE/analysis-output/summary.json
