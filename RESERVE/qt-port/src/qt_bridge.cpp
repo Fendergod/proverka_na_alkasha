@@ -406,8 +406,8 @@ private:
         auto* bg=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_left_full2.png"),controls);
         controlGrid->addWidget(bg,0,0,23,1);
         for(int r=0;r<23;r++)controlGrid->setRowStretch(r,r==0?13:r==1?9:10);
-        auto addIcon=[this,controls](const QString& file,std::function<void()> action){
-            auto* b=new DoubleClickButton(controls);
+        auto addIcon=[this](QWidget* parent,const QString& file,std::function<void()> action){
+            auto* b=new DoubleClickButton(parent);
             b->setFlat(true);
             b->setCursor(Qt::PointingHandCursor);
             b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+file));
@@ -420,7 +420,7 @@ private:
         auto* topRow=new QHBoxLayout(top);
         topRow->setContentsMargins(2,2,2,2);
         topRow->setSpacing(1);
-        auto* keyboardButton=static_cast<DoubleClickButton*>(addIcon(QStringLiteral("icons_port_kbd.png"),[this]{
+        auto* keyboardButton=static_cast<DoubleClickButton*>(addIcon(controls,QStringLiteral("icons_port_kbd.png"),[this]{
             if(viewOnly||!portraitKeyboard)return;
             if(portraitKeyboardLocked){
                 portraitKeyboardLocked=false;
@@ -440,7 +440,7 @@ private:
                 :"QPushButton{background:transparent;border:0;padding:0;}");
         };
         topRow->addWidget(keyboardButton);
-        portraitRoundButton=addIcon(QStringLiteral("icons_port_round1.png"),[this]{
+        portraitRoundButton=addIcon(controls,QStringLiteral("icons_port_round1.png"),[this]{
             portraitRoundIndex=(portraitRoundIndex+1)%3;
             if(selectedCol>=0)selectedCol=(selectedCol/3)*3+portraitRoundIndex;
             refreshPortraitRound();
@@ -448,7 +448,7 @@ private:
             recalculate();
         });
         topRow->addWidget(portraitRoundButton);
-        topRow->addWidget(addIcon(QStringLiteral("icons_btn_dice2.png"),[this]{showRules();}));
+        topRow->addWidget(addIcon(controls,QStringLiteral("icons_btn_dice2.png"),[this]{showRules();}));
         controlGrid->addWidget(top,0,0,2,1);
         auto* bottomLabels=new QWidget(controls);
         bottomLabels->setStyleSheet("background:transparent;");
@@ -478,8 +478,8 @@ private:
         topRightLayout->setContentsMargins(0,0,0,0);
         topRightLayout->setSpacing(2);
         topRightLayout->addStretch(1);
-        topRightLayout->addWidget(addIcon(QStringLiteral("icons_port_reset1.png"),[this]{if(!viewOnly)resetGame();}));
-        topRightLayout->addWidget(addIcon(QStringLiteral("icons_port_exit1.png"),[this]{if(!viewOnly)openExitMenu();}));
+        topRightLayout->addWidget(addIcon(topRight,QStringLiteral("icons_port_reset1.png"),[this]{if(!viewOnly)resetGame();}));
+        topRightLayout->addWidget(addIcon(topRight,QStringLiteral("icons_port_exit1.png"),[this]{if(!viewOnly)openExitMenu();}));
         grid->addWidget(topRight,0,0,1,4);
         for(int p=0;p<4;p++){
             auto* name=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),table);
