@@ -258,7 +258,7 @@ public:
         settings->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 13pt 'Bookman Old Style';border:none;border-radius:8px;padding:12px;");
         right->addWidget(settings);QObject::connect(settings,&QPushButton::clicked,this,[this]{openSettings();});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);
-        outer->addWidget(stage);
+        stage->setGeometry(root->rect());
         loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
         QTimer::singleShot(0,this,[this]{showSplash();});
@@ -986,6 +986,16 @@ private:
 protected:
     void resizeEvent(QResizeEvent* e) override {
         QMainWindow::resizeEvent(e);
+        if(centralWidget()) {
+            const QRect area=centralWidget()->rect();
+            constexpr double targetRatio=16.0/9.0;
+            int boxW=area.width(),boxH=area.height();
+            if(double(boxW)/qMax(1,boxH)>targetRatio) boxW=int(boxH*targetRatio);
+            else boxH=int(boxW/targetRatio);
+            const int x=(area.width()-boxW)/2;
+            const int y=(area.height()-boxH)/2;
+            if(auto* stage=centralWidget()->findChild<QWidget*>("StageFrame")) stage->setGeometry(x,y,boxW,boxH);
+        }
         if(leaderCloseButton&&leaderCloseButton->isVisible()&&centralWidget())
             leaderCloseButton->move(qMax(10,centralWidget()->width()-68),14);
     }
