@@ -81,6 +81,7 @@ class PokerWindow final : public QMainWindow {
     std::array<QLabel*,4> totalLabels{};
     int selectedRow=0, selectedCol=0;
     bool dark=false;
+    bool replaceOnType=false;
     QString sessionId;
     QWidget* rightPanel=nullptr;
 public:
@@ -122,7 +123,7 @@ public:
                 const int dataRow = rr<=5 ? rr : rr-1;
                 for(int c=0;c<C;c++){
                     auto* cell=new CellLabel(left); cell->setObjectName("CellNormal"); inputs[dataRow][c]=cell;
-                    cell->clicked=[this,dataRow,c]{selectedRow=dataRow;selectedCol=c;refreshSelection();};
+                    cell->clicked=[this,dataRow,c]{selectCell(dataRow,c);};
                     grid->addWidget(cell,gr,1+c+(c/3)*1);
                 }
             } else if(rr==20) {
@@ -181,8 +182,23 @@ private:
     }
     void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
     void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(!v.isEmpty()){bool ok=false;int value=v.toInt(&ok);if(ok&&poker_is_max_value(r,value))style="CellMax";else if(v.startsWith('-'))style="CellNeg";else style="CellPos";}w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
+    void selectCell(int row,int column){
+        replaceOnType=true;
+        if(row==selectedRow&&column==selectedCol){refreshSelection();return;}
+        const QString current=cells[selectedRow][selectedCol].trimmed();
+        if(!current.isEmpty()){
+            bool ok=false;const int value=current.toInt(&ok);
+            if(!ok||!poker_is_valid(selectedRow,value)){
+                cells[selectedRow][selectedCol].clear();recalculate();saveAutosave();
+            }
+        }
+        selectedRow=row;selectedCol=column;refreshSelection();
+    }
     void enterKey(const QString& key){
-        const QString old=cells[selectedRow][selectedCol];
+        const QString current=cells[selectedRow][selectedCol];
+        QString old=current;
+        if(key!="⌫"&&replaceOnType)old.clear();
+        replaceOnType=false;
         QString next=old;
         if(key=="⌫"){
             if(next.isEmpty())return;
@@ -202,7 +218,7 @@ private:
         }
         refreshSelection();recalculate();saveAutosave();
     }
-    void move(int dr,int dc){selectedRow=std::clamp(selectedRow+dr,0,R-1);selectedCol=std::clamp(selectedCol+dc,0,C-1);refreshSelection();}
+    void move(int dr,int dc){const int row=(selectedRow+dr+R)%R;const int column=(selectedCol+dc+C)%C;selectCell(row,column);}
     void resetGame(){for(auto& row:cells)for(auto& v:row)v.clear();for(int p=0;p<4;p++)players[p]->setText(QStringLiteral("ИГРОК-%1").arg(p+1));refreshSelection();recalculate();saveAutosave();}
     void recalculate(){
         int values[R*C]={}; unsigned char present[R*C]={}; int out[C*5+5]={};
