@@ -515,7 +515,8 @@ private:
         QDialog dialog(this);
         dialog.setWindowTitle(QStringLiteral("ПОЗДРАВЛЯЮ!"));
         dialog.setMinimumWidth(540);
-        dialog.setStyleSheet("QDialog{background:#FFEA00;}");
+        dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
+        dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #FFEA00;border-radius:10px;}");
         auto* layout=new QVBoxLayout(&dialog);
         layout->setContentsMargins(32,20,32,24);
         layout->setSpacing(14);
