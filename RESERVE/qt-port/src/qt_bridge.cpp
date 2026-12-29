@@ -15,6 +15,7 @@
 #include <QResizeEvent>
 #include <QStyle>
 #include <QPixmap>
+#include <QPainter>
 #include <QIcon>
 #include <QMessageBox>
 #include <QInputDialog>
@@ -85,6 +86,31 @@ public:
     explicit CellLabel(QWidget* parent=nullptr):QLabel(parent){setAlignment(Qt::AlignCenter);setFocusPolicy(Qt::StrongFocus);}
 protected:
     void mousePressEvent(QMouseEvent* e) override { if(e->button()==Qt::LeftButton && clicked) clicked(); QLabel::mousePressEvent(e); }
+};
+
+class ThemeToggleSwitch final : public QWidget {
+public:
+    bool isOn=false;
+    std::function<void(bool)> onChange;
+    explicit ThemeToggleSwitch(bool initial,std::function<void(bool)> callback,QWidget* parent=nullptr)
+        :QWidget(parent),isOn(initial),onChange(std::move(callback)){
+        setFixedSize(84,38);setCursor(Qt::PointingHandCursor);
+    }
+protected:
+    void mousePressEvent(QMouseEvent* e) override {
+        if(e->button()==Qt::LeftButton){isOn=!isOn;update();if(onChange)onChange(isOn);}
+        QWidget::mousePressEvent(e);
+    }
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);p.setRenderHint(QPainter::Antialiasing);
+        QRectF track(2,2,width()-4,height()-4);
+        p.setPen(QPen(isOn?QColor("#FFEA00"):QColor("#78909C"),2));
+        p.setBrush(isOn?QColor("#5C4B99"):QColor("#B0BEC5"));
+        p.drawRoundedRect(track,track.height()/2,track.height()/2);
+        const qreal d=track.height()-6;
+        const qreal x=isOn?track.right()-d-3:track.left()+3;
+        p.setPen(Qt::NoPen);p.setBrush(QColor("#FFFFFF"));p.drawEllipse(QRectF(x,track.top()+3,d,d));
+    }
 };
 
 class PokerWindow final : public QMainWindow {
@@ -330,49 +356,63 @@ private:
         QDialog dialog(this);
         dialog.setWindowTitle(QStringLiteral("Настройки"));
         dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
-        dialog.setMinimumWidth(520);
-        dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #FFEA00;border-radius:10px;} QLabel{color:#FFEA00;font:bold 18pt 'Bookman Old Style';border:none;} QPushButton{background:#263238;color:#FFFFFF;border:1px solid #FFEA00;border-radius:7px;padding:10px 16px;font:bold 12pt 'Bookman Old Style';}");
+        dialog.setMinimumWidth(640);
+        dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #F5D77F;border-radius:10px;} QLabel{border:none;}");
         auto* layout=new QVBoxLayout(&dialog);
-        layout->setContentsMargins(24,20,24,24);
-        layout->setSpacing(10);
+        layout->setContentsMargins(24,18,24,24);
+        layout->setSpacing(14);
+
+        auto* header=new QHBoxLayout();
+        auto* spacer=new QWidget(&dialog);spacer->setFixedSize(36,36);header->addWidget(spacer);
         auto* heading=new QLabel(QStringLiteral("НАСТРОЙКИ"),&dialog);
         heading->setAlignment(Qt::AlignCenter);
-        layout->addWidget(heading);
-        auto* theme=new QPushButton(dark?QStringLiteral("ТЁМНАЯ ТЕМА: ВКЛ"):QStringLiteral("ТЁМНАЯ ТЕМА: ВЫКЛ"),&dialog);
-        theme->setCheckable(true);theme->setChecked(dark);
-        layout->addWidget(theme);
-        QObject::connect(theme,&QPushButton::toggled,&dialog,[this,theme](bool on){
-            dark=on;theme->setText(on?QStringLiteral("ТЁМНАЯ ТЕМА: ВКЛ"):QStringLiteral("ТЁМНАЯ ТЕМА: ВЫКЛ"));
-            applyTheme();saveSettings();
+        heading->setStyleSheet("color:#FFEA00;font:bold 20pt 'Bookman Old Style';border:none;");
+        header->addWidget(heading,1);
+        auto* close=new QPushButton(QStringLiteral("✕"),&dialog);close->setFixedSize(36,36);
+        close->setCursor(Qt::PointingHandCursor);
+        close->setStyleSheet("background:#D50000;color:#FFFFFF;font:bold 15pt 'Bookman Old Style';border:none;border-radius:6px;");
+        header->addWidget(close);QObject::connect(close,&QPushButton::clicked,&dialog,&QDialog::reject);
+        layout->addLayout(header);
+
+        auto* load=new QPushButton(QStringLiteral("ЗАГРУЗИТЬ ИГРУ"),&dialog);
+        load->setMinimumHeight(52);load->setCursor(Qt::PointingHandCursor);
+        load->setStyleSheet("background:#6A1B9A;color:#FFFFFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:8px;padding:10px 24px;");
+        layout->addWidget(load);
+        QObject::connect(load,&QPushButton::clicked,&dialog,[this,&dialog]{dialog.accept();QTimer::singleShot(0,this,[this]{openSlots(false);});});
+
+        auto addSettingRow=[&](const QString& leftText,const QString& rightText,bool initial,std::function<void(bool)> changed){
+            auto* frame=new QFrame(&dialog);
+            frame->setStyleSheet("QFrame{background:#181A1D;border:1px solid #455A64;border-radius:8px;}");
+            auto* row=new QHBoxLayout(frame);row->setContentsMargins(16,10,16,10);
+            auto* left=new QLabel(leftText,frame);left->setStyleSheet("color:#FFEA00;font:bold 13pt 'Bookman Old Style';border:none;");
+            auto* right=new QLabel(rightText,frame);right->setStyleSheet("color:#FFEA00;font:bold 13pt 'Bookman Old Style';border:none;");
+            auto* toggle=new ThemeToggleSwitch(initial,std::move(changed),frame);
+            row->addWidget(left,1,Qt::AlignRight);row->addWidget(toggle);row->addWidget(right,1,Qt::AlignLeft);
+            layout->addWidget(frame);
+            return std::pair<QLabel*,QLabel*>(left,right);
+        };
+
+        const bool isDark=dark;
+        auto themeLabels=addSettingRow(QStringLiteral("СВЕТЛАЯ ТЕМА"),QStringLiteral("ТЁМНАЯ ТЕМА"),isDark,[this](bool on){dark=on;applyTheme();saveSettings();});
+        auto orientLabels=addSettingRow(QStringLiteral("ГОРИЗОНТАЛЬНАЯ"),QStringLiteral("ВЕРТИКАЛЬНАЯ"),false,[this](bool on){
+            QFile file(settingsPath());QJsonObject settings;
+            if(file.exists()&&file.open(QIODevice::ReadOnly)){auto doc=QJsonDocument::fromJson(file.readAll());if(doc.isObject())settings=doc.object();}
+            settings.insert("orientation",on?QString("portrait"):QString("landscape"));
+            const QString path=settingsPath();QDir().mkpath(QFileInfo(path).absolutePath());
+            QFile out(path);if(out.open(QIODevice::WriteOnly|QIODevice::Truncate))out.write(QJsonDocument(settings).toJson(QJsonDocument::Indented));
         });
-        auto* step=new QPushButton(autoStep?QStringLiteral("АВТОПЕРЕХОД: ВКЛ"):QStringLiteral("АВТОПЕРЕХОД: ВЫКЛ"),&dialog);
-        step->setCheckable(true);step->setChecked(autoStep);layout->addWidget(step);
-        QObject::connect(step,&QPushButton::toggled,&dialog,[this,step](bool on){
-            autoStep=on;step->setText(on?QStringLiteral("АВТОПЕРЕХОД: ВКЛ"):QStringLiteral("АВТОПЕРЕХОД: ВЫКЛ"));saveSettings();
-        });
-        auto* sound=new QPushButton(keySound?QStringLiteral("ЗВУК КЛАВИШ: ВКЛ"):QStringLiteral("ЗВУК КЛАВИШ: ВЫКЛ"),&dialog);
-        sound->setCheckable(true);sound->setChecked(keySound);layout->addWidget(sound);
-        QObject::connect(sound,&QPushButton::toggled,&dialog,[this,sound](bool on){
-            keySound=on;sound->setText(on?QStringLiteral("ЗВУК КЛАВИШ: ВКЛ"):QStringLiteral("ЗВУК КЛАВИШ: ВЫКЛ"));saveSettings();if(on&&!muted)playKeySound(true);
-        });
-        auto* mute=new QPushButton(muted?QStringLiteral("ОБЩИЙ ЗВУК: ВЫКЛ"):QStringLiteral("ОБЩИЙ ЗВУК: ВКЛ"),&dialog);
-        mute->setCheckable(true);mute->setChecked(muted);layout->addWidget(mute);
-        QObject::connect(mute,&QPushButton::toggled,&dialog,[this,mute](bool on){
-            muted=on;mute->setText(on?QStringLiteral("ОБЩИЙ ЗВУК: ВЫКЛ"):QStringLiteral("ОБЩИЙ ЗВУК: ВКЛ"));saveSettings();
-        });
-        auto* saves=new QPushButton(QStringLiteral("СОХРАНИТЬ ПАРТИЮ"),&dialog);layout->addWidget(saves);
-        QObject::connect(saves,&QPushButton::clicked,&dialog,[this]{openSlots(true);});
-        auto* load=new QPushButton(QStringLiteral("ЗАГРУЗИТЬ ПАРТИЮ"),&dialog);layout->addWidget(load);
-        QObject::connect(load,&QPushButton::clicked,&dialog,[this]{openSlots(false);});
-        auto* leaders=new QPushButton(QStringLiteral("ТАБЛИЦА ЛИДЕРОВ"),&dialog);layout->addWidget(leaders);
+        auto stepLabels=addSettingRow(QStringLiteral("РУЧНОЙ ПЕРЕХОД"),QStringLiteral("АВТОПЕРЕХОД"),autoStep,[this](bool on){autoStep=on;saveSettings();});
+        auto soundLabels=addSettingRow(QStringLiteral("ЗВУК КНОПОК: ВЫКЛ"),QStringLiteral("ЗВУК КНОПОК: ВКЛ"),keySound,[this](bool on){keySound=on;saveSettings();if(on&&!muted)playKeySound(true);});
+        Q_UNUSED(themeLabels);Q_UNUSED(orientLabels);Q_UNUSED(stepLabels);Q_UNUSED(soundLabels);
+
+        auto* leaders=new QPushButton(QStringLiteral("ТАБЛИЦА ЛИДЕРОВ"),&dialog);
+        leaders->setMinimumHeight(52);leaders->setCursor(Qt::PointingHandCursor);
+        leaders->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:8px;padding:10px 24px;");
+        layout->addWidget(leaders);
         QObject::connect(leaders,&QPushButton::clicked,&dialog,[this,&dialog]{
-            returnToSettingsAfterLeader=true;
-            dialog.accept();
-            openLeaders();
+            returnToSettingsAfterLeader=true;dialog.accept();openLeaders();
             if(!hasViewBackup)returnToSettingsAfterLeader=false;
         });
-        auto* close=new QPushButton(QStringLiteral("ЗАКРЫТЬ"),&dialog);layout->addWidget(close);
-        QObject::connect(close,&QPushButton::clicked,&dialog,&QDialog::accept);
         dialog.exec();
     }
     void openLeaders() {
