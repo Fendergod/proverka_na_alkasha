@@ -390,13 +390,42 @@ private:
         if(QMessageBox::question(this,QStringLiteral("Удаление"),QStringLiteral("Удалить выбранное сохранение?"))==QMessageBox::Yes){QJsonArray updated=saveSlots;updated[index]=QJsonValue(QJsonValue::Null);setSlots(updated);}
     }
     void openExitMenu() {
-        const QStringList actions={QStringLiteral("Продолжить"),QStringLiteral("Сохранить партию"),QStringLiteral("Загрузить партию"),QStringLiteral("Удалить сохранение"),QStringLiteral("Выход")};
-        bool accepted=false;const QString action=QInputDialog::getItem(this,QStringLiteral("Меню"),QStringLiteral("Действие:"),actions,0,false,&accepted);
-        if(!accepted||action==actions[0])return;
-        if(action==actions[1])openSlots(true);
-        else if(action==actions[2])openSlots(false);
-        else if(action==actions[3])deleteSlotDialog();
-        else if(action==actions[4])QApplication::quit();
+        QDialog dialog(this);
+        dialog.setWindowTitle(QStringLiteral("Выход"));
+        dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
+        dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #00C853;border-radius:10px;} QLabel{border:none;}");
+        auto* layout=new QVBoxLayout(&dialog);
+        layout->setContentsMargins(32,24,32,24);
+        layout->setSpacing(18);
+        auto* heading=new QLabel(QStringLiteral("УВЕРЕН, ЧТО НАИГРАЛСЯ ?"));
+        heading->setAlignment(Qt::AlignCenter);
+        heading->setStyleSheet("color:#FFEA00;font:bold 20pt 'Bookman Old Style';border:none;");
+        layout->addWidget(heading);
+        auto* grid=new QGridLayout();
+        grid->setSpacing(14);
+        auto addAction=[&](const QString& label,const QString& color,int row,int column,std::function<void()> callback){
+            auto* button=new QPushButton(label);
+            button->setMinimumSize(210,56);
+            button->setCursor(Qt::PointingHandCursor);
+            button->setStyleSheet(QString("background:%1;color:#FFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:6px;padding:10px 20px;").arg(color));
+            QObject::connect(button,&QPushButton::clicked,&dialog,[&dialog,callback]{dialog.accept();callback();});
+            grid->addWidget(button,row,column);
+        };
+        addAction(QStringLiteral("СОХРАНИТЬ"),QStringLiteral("#1565C0"),0,0,[this]{openSlots(true);});
+        addAction(QStringLiteral("ЗАГРУЗИТЬ"),QStringLiteral("#6A1B9A"),0,1,[this]{openSlots(false);});
+        auto* mainMenu=new QPushButton(QStringLiteral("ГЛАВНОЕ МЕНЮ"));
+        mainMenu->setMinimumHeight(56);
+        mainMenu->setCursor(Qt::PointingHandCursor);
+        mainMenu->setStyleSheet("background:#F5C842;color:#000000;font:bold 16pt 'Bookman Old Style';border:none;border-radius:6px;padding:10px 20px;");
+        QObject::connect(mainMenu,&QPushButton::clicked,&dialog,[this,&dialog]{
+            dialog.accept();
+            resetGame();
+        });
+        grid->addWidget(mainMenu,1,0,1,2);
+        addAction(QStringLiteral("ВЫЙТИ"),QStringLiteral("#D50000"),2,0,[this]{QApplication::quit();});
+        addAction(QStringLiteral("ОСТАТЬСЯ"),QStringLiteral("#008040"),2,1,[&dialog]{dialog.reject();});
+        layout->addLayout(grid);
+        dialog.exec();
     }
     QString leadersPath() const {
         QString base=qEnvironmentVariable("APPDATA");
