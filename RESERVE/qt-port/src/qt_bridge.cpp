@@ -332,7 +332,8 @@ private:
         QDialog dialog(this);
         dialog.setWindowTitle(QStringLiteral("Таблица лидеров"));
         dialog.setMinimumWidth(780);
-        dialog.setStyleSheet("QDialog{background:#FFEA00;}");
+        dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
+        dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #FFEA00;border-radius:10px;}");
         auto* layout=new QVBoxLayout(&dialog);
         layout->setContentsMargins(24,18,24,20);
         layout->setSpacing(8);
@@ -348,45 +349,51 @@ private:
         layout->addLayout(header);
         auto* rowsHost=new QWidget();auto* rows=new QVBoxLayout(rowsHost);
         rows->setContentsMargins(0,0,0,0);rows->setSpacing(6);
-        const QJsonArray leaders=getLeaders();
-        for(int i=0;i<10;i++){
-            const QJsonObject item=i<leaders.size()?leaders[i].toObject():QJsonObject();
-            const bool filled=!item.isEmpty();
-            auto* row=new QFrame();
-            const QString bg=filled?QStringLiteral("#263238"):QStringLiteral("#16181A");
-            const QString fg=filled?QStringLiteral("#FFEA00"):QStringLiteral("#90A4AE");
-            row->setStyleSheet(QStringLiteral("QFrame{background:%1;border:1px solid #455A64;border-radius:6px;}").arg(bg));
-            auto* line=new QHBoxLayout(row);line->setContentsMargins(12,6,10,6);
-            const QString medal=i==0?QStringLiteral("🥇"):i==1?QStringLiteral("🥈"):i==2?QStringLiteral("🥉"):QString::number(i+1)+QStringLiteral(".");
-            auto* number=new QLabel(medal);number->setFixedWidth(44);
-            number->setStyleSheet(QStringLiteral("color:%1;font:bold 14pt 'Bookman Old Style';border:none;").arg(fg));
-            line->addWidget(number);
-            if(filled){
-                const QString caption=item.value("title").toString(
-                    item.value("player").toString()+QStringLiteral(" (")+item.value("date").toString()+QStringLiteral(")"));
-                auto* open=new QPushButton(caption);open->setCursor(Qt::PointingHandCursor);
-                open->setStyleSheet("background:transparent;color:#FFEA00;font:bold 14pt 'Bookman Old Style';border:none;text-align:center;");
-                QObject::connect(open,&QPushButton::clicked,&dialog,[this,&dialog,item]{
-                    dialog.accept();
-                    enterLeaderView(item);
-                });
-                line->addWidget(open,1);
-                auto* remove=new QPushButton(QStringLiteral("✕"));remove->setFixedSize(32,30);
-                remove->setCursor(Qt::PointingHandCursor);
-                remove->setStyleSheet("background:#B71C1C;color:#FFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:4px;");
-                QObject::connect(remove,&QPushButton::clicked,&dialog,[this,&dialog,i]{
-                    deleteLeader(i);
-                    dialog.accept();
-                    openLeaders();
-                });
-                line->addWidget(remove);
-            }else{
-                auto* empty=new QLabel(QStringLiteral("-ПУСТО-"));empty->setAlignment(Qt::AlignCenter);
-                empty->setStyleSheet("color:#90A4AE;font:bold 14pt 'Bookman Old Style';border:none;");
-                line->addWidget(empty,1);
+        auto rebuildRows=[this,&dialog,rows]{
+            while(QLayoutItem* item=rows->takeAt(0)){
+                if(QWidget* widget=item->widget())widget->deleteLater();
+                delete item;
             }
-            rows->addWidget(row);
-        }
+            const QJsonArray leaders=getLeaders();
+            for(int i=0;i<10;i++){
+                const QJsonObject item=i<leaders.size()?leaders[i].toObject():QJsonObject();
+                const bool filled=!item.isEmpty();
+                auto* row=new QFrame();
+                const QString bg=filled?QStringLiteral("#263238"):QStringLiteral("#16181A");
+                const QString fg=filled?QStringLiteral("#FFEA00"):QStringLiteral("#90A4AE");
+                row->setStyleSheet(QStringLiteral("QFrame{background:%1;border:1px solid #455A64;border-radius:6px;}").arg(bg));
+                auto* line=new QHBoxLayout(row);line->setContentsMargins(12,6,10,6);
+                const QString medal=i==0?QStringLiteral("🥇"):i==1?QStringLiteral("🥈"):i==2?QStringLiteral("🥉"):QString::number(i+1)+QStringLiteral(".");
+                auto* number=new QLabel(medal);number->setFixedWidth(44);
+                number->setStyleSheet(QStringLiteral("color:%1;font:bold 14pt 'Bookman Old Style';border:none;").arg(fg));
+                line->addWidget(number);
+                if(filled){
+                    const QString caption=item.value("title").toString(
+                        item.value("player").toString()+QStringLiteral(" (")+item.value("date").toString()+QStringLiteral(")"));
+                    auto* open=new QPushButton(caption);open->setCursor(Qt::PointingHandCursor);
+                    open->setStyleSheet("background:transparent;color:#FFEA00;font:bold 14pt 'Bookman Old Style';border:none;text-align:center;");
+                    QObject::connect(open,&QPushButton::clicked,&dialog,[this,&dialog,item]{
+                        dialog.accept();
+                        enterLeaderView(item);
+                    });
+                    line->addWidget(open,1);
+                    auto* remove=new QPushButton(QStringLiteral("✕"));remove->setFixedSize(32,30);
+                    remove->setCursor(Qt::PointingHandCursor);
+                    remove->setStyleSheet("background:#B71C1C;color:#FFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:4px;");
+                    QObject::connect(remove,&QPushButton::clicked,&dialog,[this,rebuildRows,i]{
+                        deleteLeader(i);
+                        rebuildRows();
+                    });
+                    line->addWidget(remove);
+                }else{
+                    auto* empty=new QLabel(QStringLiteral("-ПУСТО-"));empty->setAlignment(Qt::AlignCenter);
+                    empty->setStyleSheet("color:#90A4AE;font:bold 14pt 'Bookman Old Style';border:none;");
+                    line->addWidget(empty,1);
+                }
+                rows->addWidget(row);
+            }
+        };
+        rebuildRows();
         auto* scroll=new QScrollArea();scroll->setWidgetResizable(true);scroll->setFrameShape(QFrame::NoFrame);scroll->setWidget(rowsHost);
         layout->addWidget(scroll);
         dialog.exec();
