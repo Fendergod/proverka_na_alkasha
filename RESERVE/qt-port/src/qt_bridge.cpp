@@ -9,7 +9,7 @@
 #include <QPushButton>
 #include <QFrame>
 #include <QKeyEvent>
-#include <QPixmap>
+#include <QPixmap>\n#include <QIcon>
 #include <QMessageBox>
 #include <QFile>
 #include <QDir>
@@ -82,8 +82,8 @@ public:
         grid->addWidget(top,0,0,2,1);
         for(int p=0;p<4;p++){
             players[p]=new QLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),left);
-            grid->addWidget(players[p],1,1+p*3,1,3);
-            for(int k=0;k<3;k++){auto* h=new QLabel(QString::number(k+1),left);h->setObjectName("RoundHdr");grid->addWidget(h,1,1+p*3+k);}
+            grid->addWidget(players[p],0,1+p*4,1,3);
+            for(int k=0;k<3;k++){auto* h=new QLabel(QString::number(k+1),left);h->setObjectName("RoundHdr");grid->addWidget(h,1,1+p*4+k);}
         }
         const QStringList rowLabels={"1","2","3","4","5","6","ШКОЛА","7","8","9","10","11","12","13","14","15","16","БОНУС","ШТРАФ","ИТОГ РАУНДА","ИТОГ ИГРЫ"};
         for(int rr=0;rr<rowLabels.size();rr++){
@@ -91,24 +91,27 @@ public:
             auto* hdr=new QLabel(rowLabels[rr],left); hdr->setAlignment(Qt::AlignCenter);
             hdr->setStyleSheet("color:#FFEA00;background:#000000;border:1px solid #FFFFFF;font: bold 12pt 'Bookman Old Style';");
             grid->addWidget(hdr,gr,0);
-            for(int c=0;c<C;c++){
-                if(rr<16){
-                    auto* cell=new CellLabel(left); cell->setObjectName("CellNormal"); inputs[rr][c]=cell;
-                    cell->clicked=[this,rr,c]{selectedRow=rr;selectedCol=c;refreshSelection();};
+            if(rr<=5 || (rr>=7 && rr<=16)){
+                const int dataRow = rr<=5 ? rr : rr-1;
+                for(int c=0;c<C;c++){
+                    auto* cell=new CellLabel(left); cell->setObjectName("CellNormal"); inputs[dataRow][c]=cell;
+                    cell->clicked=[this,dataRow,c]{selectedRow=dataRow;selectedCol=c;refreshSelection();};
                     grid->addWidget(cell,gr,1+c+(c/3)*1);
-                } else {
-                    QLabel* cell=new QLabel(left); cell->setAlignment(Qt::AlignCenter);
-                    const char* style=rr==16?"CalcSchool":rr==17?"CalcBonusCell":rr==18?"CalcPenalty":rr==19?"CalcBlack":"CalcGameTotal";
+                }
+            } else if(rr==20) {
+                for(int p=0;p<4;p++){
+                    auto* total=new QLabel("",left);total->setObjectName("CalcGameTotal");total->setAlignment(Qt::AlignCenter);
+                    totalLabels[p]=total;grid->addWidget(total,gr,1+p*4,1,3);
+                }
+            } else {
+                for(int c=0;c<C;c++){
+                    auto* cell=new QLabel(left); cell->setAlignment(Qt::AlignCenter);
+                    const char* style=rr==6?"CalcSchool":rr==17?"CalcBonusCell":rr==18?"CalcPenalty":"CalcBlack";
                     cell->setObjectName(style);
-                    if(rr==16)schoolLabels[c]=cell; else if(rr==17)bonusLabels[c]=cell; else if(rr==18)penaltyLabels[c]=cell; else if(rr==19)roundLabels[c]=cell;
+                    if(rr==6)schoolLabels[c]=cell; else if(rr==17)bonusLabels[c]=cell; else if(rr==18)penaltyLabels[c]=cell; else roundLabels[c]=cell;
                     grid->addWidget(cell,gr,1+c+(c/3)*1);
-                    if(rr==20) { /* player totals are shown in each player's 3-column group below */ }
                 }
             }
-        }
-        for(int p=0;p<4;p++){
-            auto* total=new QLabel("",left);total->setObjectName("CalcGameTotal");total->setAlignment(Qt::AlignCenter);totalLabels[p]=total;
-            grid->addWidget(total,22,1+p*4,1,3);
         }
         stageLay->addWidget(left,5);
         rightPanel=new QWidget(stage); auto* right=new QVBoxLayout(rightPanel);right->setContentsMargins(4,8,4,4);right->setSpacing(6);
