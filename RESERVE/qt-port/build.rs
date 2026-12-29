@@ -5,6 +5,7 @@ fn main() {
     let include = qt_dir.join("include");
     let lib = qt_dir.join("lib");
     println!("cargo:rustc-link-search=native={}", lib.display());
+    println!("cargo:rustc-link-lib=dylib=winmm");
     for name in ["Qt6Widgets", "Qt6Gui", "Qt6Core"] {
         println!("cargo:rustc-link-lib=dylib={name}");
     }
