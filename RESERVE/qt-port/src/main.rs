@@ -253,4 +253,48 @@ mod tests {
         let output = calculate(&values, &present);
         assert_eq!(output[COLS * 5 + PLAYERS], 0);
     }
+    #[test]
+    fn round_and_game_totals_keep_each_player_round_independent() {
+        let mut values = [0; ROWS * COLS];
+        let mut present = [0; ROWS * COLS];
+
+        // Player 1: round 1 has two entries; round 2 has one.
+        values[0 * COLS + 0] = 1;
+        present[0 * COLS + 0] = 1;
+        values[7 * COLS + 0] = 6;
+        present[7 * COLS + 0] = 1;
+        values[0 * COLS + 1] = 2;
+        present[0 * COLS + 1] = 1;
+
+        // Player 2: a value in round 1 must not leak into player 1's totals.
+        values[0 * COLS + 3] = -1;
+        present[0 * COLS + 3] = 1;
+
+        let output = calculate(&values, &present);
+        assert_eq!(output[0 * 5 + 3], 7);
+        assert_eq!(output[1 * 5 + 3], 2);
+        assert_eq!(output[3 * 5 + 3], -1);
+        assert_eq!(output[COLS * 5], 9);
+        assert_eq!(output[COLS * 5 + 1], -1);
+    }
+
+    #[test]
+    fn finished_state_requires_every_cell_of_each_active_player() {
+        let mut values = [0; ROWS * COLS];
+        let mut present = [0; ROWS * COLS];
+        for row in 0..ROWS {
+            for round in 0..3 {
+                let col = round;
+                values[row * COLS + col] = VALID[row][0];
+                present[row * COLS + col] = 1;
+            }
+        }
+        let complete = calculate(&values, &present);
+        assert_eq!(complete[COLS * 5 + PLAYERS], 1);
+
+        present[15 * COLS + 2] = 0;
+        let incomplete = calculate(&values, &present);
+        assert_eq!(incomplete[COLS * 5 + PLAYERS], 0);
+    }
+
 }
