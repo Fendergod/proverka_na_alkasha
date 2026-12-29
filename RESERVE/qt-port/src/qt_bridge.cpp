@@ -320,9 +320,9 @@ private:
                 if(QWidget* widget=item->widget())widget->deleteLater();
                 delete item;
             }
-            const QJsonArray slots=getSlots();
+            const QJsonArray slotItems=getSlots();
             for(int i=0;i<10;i++){
-                const QJsonObject item=slots[i].toObject();
+                const QJsonObject item=slotItems[i].toObject();
                 const bool filled=!item.isEmpty();
                 auto* frame=new QFrame(&dialog);
                 frame->setStyleSheet(QString("QFrame{background:%1;border:1px solid #455A64;border-radius:6px;}").arg(filled?"#263238":"#16181A"));
