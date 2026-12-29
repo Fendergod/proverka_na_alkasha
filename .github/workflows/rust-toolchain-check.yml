@@ -85,6 +85,13 @@ jobs:
           Copy-Item RESERVE\qt-port\target\release\poker-offline-qt.exe dist\poker-offline-qt.exe
           Copy-Item RESERVE\reference\assets\* dist\assets -Recurse -Force
           & "$env:QT_DIR\bin\windeployqt.exe" --release --compiler-runtime --no-translations dist\poker-offline-qt.exe
+          Compress-Archive -Path dist\* -DestinationPath poker-payload.zip -CompressionLevel Optimal
+      - name: Build standalone single-file EXE
+        shell: pwsh
+        run: |
+          $env:POKER_PAYLOAD_ZIP = (Resolve-Path poker-payload.zip).Path
+          cargo build --release --manifest-path RESERVE/launcher/Cargo.toml
+          Copy-Item RESERVE\launcher\target\release\poker-offline-standalone.exe dist\poker-offline-standalone.exe
       - name: Smoke-test rendered Qt game window
         shell: pwsh
         run: |
@@ -131,6 +138,15 @@ jobs:
             if ($splashProc.ExitCode -ne 0) { throw "Splash overlay smoke process failed." }
             if (!(Test-Path qt-smoke-splash.png) -or (Get-Item qt-smoke-splash.png).Length -lt 20000) { throw "Splash overlay screenshot is missing or too small." }
             Write-Host "Qt splash screenshot captured."
+
+            $env:POKER_QT_SMOKE_PORTRAIT = "0"
+            $env:POKER_QT_SMOKE_RULES = "0"
+            $env:POKER_QT_SMOKE_SPLASH = "0"
+            $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-standalone.png")
+            $standaloneProc = Start-Process -FilePath ".\poker-offline-standalone.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-standalone-stdout.txt" -RedirectStandardError "qt-standalone-stderr.txt"
+            if ($standaloneProc.ExitCode -ne 0) { throw "Standalone single-EXE smoke process failed." }
+            if (!(Test-Path qt-smoke-standalone.png) -or (Get-Item qt-smoke-standalone.png).Length -lt 20000) { throw "Standalone EXE did not render the game window." }
+            Write-Host "Standalone single-EXE launch and render passed."
           } finally { Pop-Location }
       - name: Upload Qt smoke screenshot
         uses: actions/upload-artifact@v4
@@ -141,9 +157,10 @@ jobs:
             dist/qt-smoke-portrait.png
             dist/qt-smoke-rules.png
             dist/qt-smoke-splash.png
+            dist/qt-smoke-standalone.png
             dist/qt-smoke-result.txt
-      - name: Upload Qt desktop build
+      - name: Upload standalone Windows EXE
         uses: actions/upload-artifact@v4
         with:
-          name: poker-offline-rust-qt-desktop
-          path: dist/**
+          name: poker-offline-standalone-exe
+          path: dist/poker-offline-standalone.exe
