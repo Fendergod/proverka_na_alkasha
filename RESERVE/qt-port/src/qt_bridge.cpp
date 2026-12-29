@@ -360,6 +360,7 @@ private:
         }));
         portraitRoundButton=addIcon(QStringLiteral("icons_port_round1.png"),[this]{
             portraitRoundIndex=(portraitRoundIndex+1)%3;
+            if(selectedCol>=0)selectedCol=(selectedCol/3)*3+portraitRoundIndex;
             refreshPortraitRound();
             refreshSelection();
             recalculate();
