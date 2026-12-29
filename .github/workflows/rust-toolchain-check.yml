@@ -85,18 +85,16 @@ jobs:
           Copy-Item RESERVE\qt-port\target\release\poker-offline-qt.exe dist\poker-offline-qt.exe
           Copy-Item RESERVE\reference\assets\* dist\assets -Recurse -Force
           & "$env:QT_DIR\bin\windeployqt.exe" --release --compiler-runtime --no-translations dist\poker-offline-qt.exe
-          New-Item -ItemType Directory -Force -Path dist\platforms | Out-Null
-          Copy-Item "$env:QT_DIR\plugins\platforms\qoffscreen.dll" dist\platforms\qoffscreen.dll -Force
       - name: Smoke-test rendered Qt game window
         shell: pwsh
         run: |
-          $env:QT_QPA_PLATFORM = "offscreen"
-          $env:QT_QPA_PLATFORM_PLUGIN_PATH = (Resolve-Path dist\platforms).Path
           $env:POKER_QT_SMOKE_TEST = "1"
           $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path dist).Path "qt-smoke.png")
           Push-Location dist
           try {
             .\poker-offline-qt.exe
+            if (!(Test-Path qt-smoke-result.txt)) { throw "Qt smoke test did not write its result file." }
+            Get-Content qt-smoke-result.txt
             if (!(Test-Path qt-smoke.png)) { throw "Qt smoke test did not create a window screenshot." }
             $shot = Get-Item qt-smoke.png
             if ($shot.Length -lt 20000) { throw "Qt smoke screenshot is unexpectedly small ($($shot.Length) bytes)." }
@@ -106,7 +104,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: poker-offline-qt-smoke
-          path: dist/qt-smoke.png
+          path: |
+            dist/qt-smoke.png
+            dist/qt-smoke-result.txt
       - name: Upload Qt desktop build
         uses: actions/upload-artifact@v4
         with:
