@@ -276,6 +276,7 @@ class PokerWindow final : public QMainWindow {
     std::array<QLabel*,4> portraitRoundHeaders{};
     int portraitRoundIndex=0;
     bool portraitKeyboardLocked=false;
+    QPushButton* portraitKeyboardButton=nullptr;
     QPushButton* portraitRoundButton=nullptr;
     bool viewOnly=false;
     bool hasViewBackup=false;
@@ -422,12 +423,13 @@ private:
             if(viewOnly||!portraitKeyboard)return;
             if(portraitKeyboardLocked){
                 portraitKeyboardLocked=false;
-                if(auto* button=qobject_cast<QPushButton*>(sender()))button->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;}");
+                if(portraitKeyboardButton)portraitKeyboardButton->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;}");
             }
             const bool show=portraitKeyboard->isHidden();
             portraitKeyboard->setVisible(show);
             if(show)fitPortraitKeyboard();
         }));
+        portraitKeyboardButton=keyboardButton;
         keyboardButton->doubleClicked=[this,keyboardButton]{
             if(viewOnly)return;
             portraitKeyboardLocked=!portraitKeyboardLocked;
