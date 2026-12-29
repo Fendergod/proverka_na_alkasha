@@ -390,7 +390,11 @@ public:
         stage->setGeometry(root->rect());
         loadSettings();restoreAutosave();applyTheme();setOrientation(portrait);if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_PORTRAIT")==1)setOrientation(true);refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
-        if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")!=1)
+        if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_RULES")==1)
+            QTimer::singleShot(0,this,[this]{showRules();});
+        else if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_SPLASH")==1)
+            QTimer::singleShot(0,this,[this]{showSplash();});
+        else if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")!=1)
             QTimer::singleShot(0,this,[this]{showSplash();});
     }
 private:
