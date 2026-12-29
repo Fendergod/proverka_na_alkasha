@@ -208,6 +208,13 @@ class PokerWindow final : public QMainWindow {
     int pendingLeaderScore=0;
     QString sessionId;
     QWidget* rightPanel=nullptr;
+    QWidget* stageFrame=nullptr;
+    QWidget* landscapePanel=nullptr;
+    QWidget* portraitView=nullptr;
+    std::array<std::array<CellLabel*,4>,R> portraitInputs{};
+    std::array<QLabel*,4> portraitSchool{},portraitBonus{},portraitPenalty{},portraitRound{},portraitTotal{};
+    std::array<QLineEdit*,4> portraitNames{};
+    int portraitRoundIndex=0;
     bool viewOnly=false;
     bool hasViewBackup=false;
     GridSnapshot backupCells{};
@@ -251,9 +258,9 @@ public:
         setMinimumSize(1100,700);
         auto* root=new QWidget(this); root->setObjectName("Root"); setCentralWidget(root);
         auto* outer=new QHBoxLayout(root); outer->setContentsMargins(1,1,1,1); outer->setSpacing(4);
-        auto* stage=new QWidget(root); stage->setObjectName("StageFrame");
+        auto* stage=new QWidget(root); stage->setObjectName("StageFrame"); stageFrame=stage;
         auto* stageLay=new QHBoxLayout(stage); stageLay->setContentsMargins(0,0,0,0); stageLay->setSpacing(4);
-        auto* left=new QWidget(stage); auto* grid=new QGridLayout(left); grid->setContentsMargins(0,0,0,0); grid->setSpacing(0);
+        auto* left=new QWidget(stage); left->setObjectName("LandscapePanel"); landscapePanel=left; auto* grid=new QGridLayout(left); grid->setContentsMargins(0,0,0,0); grid->setSpacing(0);
         grid->setColumnStretch(0,22);
         int col=1;
         for(int p=0;p<4;p++){ for(int k=0;k<3;k++) grid->setColumnStretch(col++,6); if(p<3){auto* sep=new QWidget(left);sep->setObjectName("SepCol");sep->setFixedWidth(5);grid->addWidget(sep,0,col++,23,1);} }
