@@ -87,6 +87,7 @@ impl eframe::App for PokerApp {
             });
         });
 
+        let mut edited = false;
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
                 for p in 0..PLAYER_COUNT {
@@ -113,11 +114,12 @@ impl eframe::App for PokerApp {
                         for r in 0..ROW_COUNT {
                             ui.label(row_label(r));
                             for c in 0..COLUMN_COUNT {
-                                ui.add(
+                                let response = ui.add(
                                     egui::TextEdit::singleline(&mut self.grid.cells[r][c])
                                         .desired_width(42.0)
                                         .horizontal_align(egui::Align::Center),
                                 );
+                                edited |= response.changed();
                             }
                             ui.end_row();
                         }
@@ -162,6 +164,8 @@ impl eframe::App for PokerApp {
             });
         });
 
+        if edited { self.save(); }
+
         ctx.input(|i| {
             if i.key_pressed(egui::Key::S) && i.modifiers.ctrl {
                 // Save is also available through the toolbar.
@@ -170,13 +174,8 @@ impl eframe::App for PokerApp {
     }
 }
 
-fn row_label(row: usize) -> &'static str {
-    match row {
-        0 => "ТУЗЫ", 1 => "ДВОЙКИ", 2 => "ТРОЙКИ", 3 => "ЧЕТВЁРКИ",
-        4 => "ПЯТЁРКИ", 5 => "ШЕСТЁРКИ", 6 => "СЕМЁРКИ", 7 => "ВОСЬМЁРКИ",
-        8 => "ДЕВЯТКИ", 9 => "ДЕСЯТКИ", 10 => "ВАЛЕТЫ", 11 => "ДАмы",
-        12 => "КОРОЛИ", 13 => "ТУЗЫ (НИЗ)", 14 => "КОМБИНАЦИЯ", _ => "ПОСЛЕДНЯЯ СТРОКА",
-    }
+fn row_label(row: usize) -> String {
+    format!("СТРОКА {}", row + 1)
 }
 
 fn main() -> eframe::Result<()> {
