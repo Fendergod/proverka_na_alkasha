@@ -1196,7 +1196,7 @@ private:
                 topNames<<name;
             }
         }
-        QString playerName=players[playerIndex]->text().trimmed();
+        QString playerName=topNames.isEmpty()?players[playerIndex]->text().trimmed():topNames.join("-");
         if(playerName.isEmpty())playerName=QStringLiteral("ИГРОК-%1").arg(playerIndex+1);
         QJsonArray items=getLeaders();
         int existingIndex=-1,oldRank=-1;
