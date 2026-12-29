@@ -20,6 +20,7 @@
 #include <QDialog>
 #include <QScrollArea>
 #include <QDateTime>
+#include <QTimer>
 #include <QFile>
 #include <QDir>
 #include <QFileInfo>
@@ -35,6 +36,7 @@ extern "C" bool poker_is_valid(int row, int value);
 extern "C" bool poker_row_allows_negative(int row);
 extern "C" bool poker_is_max_value(int row, int value);
 extern "C" bool poker_is_valid_prefix(int row, const char* text);
+extern "C" bool poker_has_longer_valid_prefix(int row, const char* text);
 extern "C" void poker_recalculate(const int* values, const unsigned char* present, int* output);
 
 static constexpr int R=16, C=12;
@@ -89,12 +91,17 @@ class PokerWindow final : public QMainWindow {
     std::array<QLabel*,4> totalLabels{};
     int selectedRow=0, selectedCol=0;
     bool dark=false;
+    bool autoStep=false;
+    bool keySound=false;
     bool replaceOnType=false;
+    QTimer autoStepTimer;
     QString sessionId;
     QWidget* rightPanel=nullptr;
 public:
     PokerWindow() {
         setFocusPolicy(Qt::StrongFocus);
+        autoStepTimer.setSingleShot(true);
+        QObject::connect(&autoStepTimer,&QTimer::timeout,this,[this]{selectedRow=-1;selectedCol=-1;refreshSelection();});
         setWindowTitle(QStringLiteral("Покер Офлайн"));
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/dice.ico")));
         setMinimumSize(1100,700);
@@ -157,9 +164,11 @@ public:
         for(int r=0;r<2;r++)for(int c=0;c<3;c++){if(!dirs[r][c][0])continue;auto* b=new QPushButton(QString::fromUtf8(dirs[r][c]),rightPanel);nav->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,r,c]{if(r==0&&c==0)move(-1,0);else if(r==0&&c==1)move(0,-1);else if(r==0&&c==2)move(1,0);else move(0,1);});}
         right->addLayout(nav);
         auto* theme=new QPushButton(QStringLiteral("ТЕМА"),rightPanel);right->addWidget(theme);QObject::connect(theme,&QPushButton::clicked,this,[this]{dark=!dark;applyTheme();saveSettings();});
+        auto* step=new QPushButton(QStringLiteral("АВТОПЕРЕХОД"),rightPanel);step->setCheckable(true);right->addWidget(step);QObject::connect(step,&QPushButton::toggled,this,[this](bool on){autoStep=on;saveSettings();});
+        auto* sound=new QPushButton(QStringLiteral("ЗВУК КЛАВИШ"),rightPanel);sound->setCheckable(true);right->addWidget(sound);QObject::connect(sound,&QPushButton::toggled,this,[this](bool on){keySound=on;saveSettings();});
         auto* save=new QPushButton(QStringLiteral("СЛОТЫ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{openSlots(true);});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
-        loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
+        loadSettings();step->setChecked(autoStep);sound->setChecked(keySound);restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
     }
 private:
@@ -171,7 +180,7 @@ private:
     void loadSettings() {
         QFile file(settingsPath());if(!file.exists()||!file.open(QIODevice::ReadOnly))return;
         const auto doc=QJsonDocument::fromJson(file.readAll());
-        if(doc.isObject())dark=doc.object().value("theme").toString("light")=="dark";
+        if(doc.isObject()){const auto o=doc.object();dark=o.value("theme").toString("light")=="dark";autoStep=o.value("auto_step").toBool(false);keySound=o.value("key_sound").toBool(false);}
     }
     void saveSettings() {
         QJsonObject settings;
@@ -179,6 +188,8 @@ private:
         if(file.exists()&&file.open(QIODevice::ReadOnly)){const auto doc=QJsonDocument::fromJson(file.readAll());if(doc.isObject())settings=doc.object();}
         settings.insert("muted",settings.value("muted").toBool(false));
         settings.insert("theme",dark?QString("dark"):QString("light"));
+        settings.insert("auto_step",autoStep);
+        settings.insert("key_sound",keySound);
         settings.insert("orientation",settings.value("orientation").toString("landscape"));
         settings.insert("auto_step",settings.value("auto_step").toBool(false));
         settings.insert("key_sound",settings.value("key_sound").toBool(false));
@@ -298,8 +309,10 @@ private:
     void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
     void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(!v.isEmpty()){bool ok=false;int value=v.toInt(&ok);if(ok&&poker_is_max_value(r,value))style="CellMax";else if(v.startsWith('-'))style="CellNeg";else style="CellPos";}w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
     void selectCell(int row,int column){
+        autoStepTimer.stop();
         replaceOnType=true;
         if(row==selectedRow&&column==selectedCol){refreshSelection();return;}
+        if(selectedRow>=0&&selectedRow<R&&selectedCol>=0&&selectedCol<C){
         const QString current=cells[selectedRow][selectedCol].trimmed();
         if(!current.isEmpty()){
             bool ok=false;const int value=current.toInt(&ok);
@@ -307,9 +320,11 @@ private:
                 cells[selectedRow][selectedCol].clear();recalculate();saveAutosave();
             }
         }
+        }
         selectedRow=row;selectedCol=column;setFocus(Qt::OtherFocusReason);refreshSelection();
     }
     void enterKey(const QString& key){
+        autoStepTimer.stop();
         if(selectedRow<0||selectedCol<0){selectedRow=0;selectedCol=0;}
         const QString current=cells[selectedRow][selectedCol];
         QString old=current;
@@ -333,8 +348,16 @@ private:
         saveState();
         cells[selectedRow][selectedCol]=next;
         refreshSelection();recalculate();saveAutosave();
+        if(autoStep&&!next.isEmpty()&&next!="-"){
+            const QByteArray bytes=next.toUtf8();
+            const bool hasLonger=poker_has_longer_valid_prefix(selectedRow,bytes.constData());
+            bool ok=false;const int value=next.toInt(&ok);
+            const bool exact=ok&&poker_is_valid(selectedRow,value);
+            if(!hasLonger)autoStepTimer.start(140);
+            else if(exact)autoStepTimer.start(2000);
+        }
     }
-    void move(int dr,int dc){const int row=(selectedRow+dr+R)%R;const int column=(selectedCol+dc+C)%C;selectCell(row,column);}
+    void move(int dr,int dc){const int baseRow=selectedRow<0?0:selectedRow;const int baseCol=selectedCol<0?0:selectedCol;const int row=(baseRow+dr+R)%R;const int column=(baseCol+dc+C)%C;selectCell(row,column);}
     void saveState(){undoStack.push_back(cells);redoStack.clear();}
     void resetGame(){saveState();sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");for(auto& row:cells)for(auto& v:row)v.clear();selectedRow=-1;selectedCol=-1;replaceOnType=false;refreshSelection();recalculate();saveAutosave();}
     void recalculate(){
