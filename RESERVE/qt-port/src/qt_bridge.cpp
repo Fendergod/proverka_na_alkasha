@@ -32,6 +32,9 @@
 #include <functional>
 #include <vector>
 #include <algorithm>
+#include <cmath>
+#include <windows.h>
+#include <mmsystem.h>
 
 extern "C" bool poker_is_valid(int row, int value);
 extern "C" bool poker_row_allows_negative(int row);
@@ -166,7 +169,7 @@ public:
         right->addLayout(nav);
         auto* theme=new QPushButton(QStringLiteral("ТЕМА"),rightPanel);right->addWidget(theme);QObject::connect(theme,&QPushButton::clicked,this,[this]{dark=!dark;applyTheme();saveSettings();});
         auto* step=new QPushButton(QStringLiteral("АВТОПЕРЕХОД"),rightPanel);step->setCheckable(true);right->addWidget(step);QObject::connect(step,&QPushButton::toggled,this,[this](bool on){autoStep=on;saveSettings();});
-        auto* sound=new QPushButton(QStringLiteral("ЗВУК КЛАВИШ"),rightPanel);sound->setCheckable(true);right->addWidget(sound);QObject::connect(sound,&QPushButton::toggled,this,[this](bool on){keySound=on;saveSettings();});
+        auto* sound=new QPushButton(QStringLiteral("ЗВУК КЛАВИШ"),rightPanel);sound->setCheckable(true);right->addWidget(sound);QObject::connect(sound,&QPushButton::toggled,this,[this](bool on){keySound=on;saveSettings();if(on)playKeySound(true);});
         auto* save=new QPushButton(QStringLiteral("СЛОТЫ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{openSlots(true);});
         right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
         loadSettings();step->setChecked(autoStep);sound->setChecked(keySound);restoreAutosave();applyTheme();refreshSelection();recalculate();
@@ -323,6 +326,42 @@ private:
         }
         selectedRow=row;selectedCol=column;setFocus(Qt::OtherFocusReason);refreshSelection();
     }
+    void playKeySound(bool maxHit=false) {
+        if(!keySound) return;
+        const QString appData=qEnvironmentVariable("APPDATA",QDir::homePath());
+        const QString soundDir=QDir(appData).filePath("PokerOfflineRust");
+        QDir().mkpath(soundDir);
+        if(maxHit) {
+            const QString mp3=QCoreApplication::applicationDirPath()+QStringLiteral("/assets/wow.mp3");
+            if(QFile::exists(mp3)) {
+                const std::wstring path=QDir::toNativeSeparators(mp3).toStdWString();
+                mciSendStringW(L"stop pokerwow",nullptr,0,nullptr);
+                mciSendStringW(L"close pokerwow",nullptr,0,nullptr);
+                const std::wstring open=L"open \""+path+L"\" type mpegvideo alias pokerwow";
+                if(mciSendStringW(open.c_str(),nullptr,0,nullptr)==0) {
+                    mciSendStringW(L"setaudio pokerwow volume to 950",nullptr,0,nullptr);
+                    mciSendStringW(L"play pokerwow from 0",nullptr,0,nullptr);
+                    return;
+                }
+            }
+        }
+        const QString wav=QDir(soundDir).filePath("key_click.wav");
+        if(!QFile::exists(wav)) {
+            constexpr quint32 rate=22050;
+            const quint32 count=static_cast<quint32>(rate*0.025);
+            QByteArray data;
+            auto put16=[&](quint16 v){data.append(char(v&0xff));data.append(char((v>>8)&0xff));};
+            auto put32=[&](quint32 v){data.append(char(v&0xff));data.append(char((v>>8)&0xff));data.append(char((v>>16)&0xff));data.append(char((v>>24)&0xff));};
+            data.append("RIFF",4);put32(36+count*2);data.append("WAVEfmt ",8);put32(16);put16(1);put16(1);put32(rate);put32(rate*2);put16(2);put16(16);data.append("data",4);put32(count*2);
+            for(quint32 i=0;i<count;i++){
+                const double sample=14000.0*(1.0-double(i)/count)*std::sin(2.0*3.141592653589793*780.0*i/rate);
+                const qint16 value=static_cast<qint16>(sample);put16(static_cast<quint16>(value));
+            }
+            QFile out(wav);if(out.open(QIODevice::WriteOnly))out.write(data);
+        }
+        const std::wstring path=QDir::toNativeSeparators(wav).toStdWString();
+        PlaySoundW(path.c_str(),nullptr,SND_FILENAME|SND_ASYNC|SND_NODEFAULT);
+    }
     void enterKey(const QString& key){
         autoStepTimer.stop();
         if(selectedRow<0||selectedCol<0){selectedRow=0;selectedCol=0;}
@@ -348,6 +387,7 @@ private:
         saveState();
         cells[selectedRow][selectedCol]=next;
         refreshSelection();recalculate();saveAutosave();
+        playKeySound(poker_is_max_value(selectedRow,next.toInt()));
         if(autoStep&&!next.isEmpty()&&next!="-"){
             const QByteArray bytes=next.toUtf8();
             const bool hasLonger=poker_has_longer_valid_prefix(selectedRow,bytes.constData());
