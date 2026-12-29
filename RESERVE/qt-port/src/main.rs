@@ -206,7 +206,7 @@ mod tests {
 
     #[test]
     fn unfinished_dash_is_not_counted_as_a_valid_zero() {
-        let mut values = [0; ROWS * COLS];
+        let values = [0; ROWS * COLS];
         let mut present = [1; ROWS * COLS];
         // One active player's cell contains a dash: present=2 means nonempty but nonnumeric.
         present[7 * COLS + 2] = 2;
