@@ -76,7 +76,10 @@ protected:
 };
 
 class PokerWindow final : public QMainWindow {
+    using GridSnapshot=std::array<std::array<QString,C>,R>;
     std::array<std::array<QString,C>,R> cells{};
+    std::vector<GridSnapshot> undoStack;
+    std::vector<GridSnapshot> redoStack;
     std::array<QLineEdit*,4> players{};
     std::array<std::array<CellLabel*,C>,R> inputs{};
     std::array<std::array<QLabel*,C>,4> calculated{};
@@ -223,6 +226,7 @@ private:
         if(item.isEmpty())return;
         const QJsonArray gridJson=item.value("grid").toArray();if(gridJson.size()!=R)return;
         for(int r=0;r<R;r++){const QJsonArray row=gridJson[r].toArray();if(row.size()!=C)return;}
+        saveState();sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");
         for(int r=0;r<R;r++){const QJsonArray row=gridJson[r].toArray();for(int c=0;c<C;c++)cells[r][c]=row[c].toString();}
         const QJsonArray names=item.value("players").toArray();
         for(int p=0;p<4;p++)players[p]->setText(p<names.size()?names[p].toString():QStringLiteral("ИГРОК-%1").arg(p+1));
@@ -285,6 +289,7 @@ private:
         selectedRow=row;selectedCol=column;setFocus(Qt::OtherFocusReason);refreshSelection();
     }
     void enterKey(const QString& key){
+        if(selectedRow<0||selectedCol<0){selectedRow=0;selectedCol=0;}
         const QString current=cells[selectedRow][selectedCol];
         QString old=current;
         if(key!="⌫"&&replaceOnType)old.clear();
@@ -306,10 +311,12 @@ private:
             if(!poker_is_valid_prefix(selectedRow,utf8.constData()))return;
             cells[selectedRow][selectedCol]=next;
         }
+        if(next!=current)saveState();
         refreshSelection();recalculate();saveAutosave();
     }
     void move(int dr,int dc){const int row=(selectedRow+dr+R)%R;const int column=(selectedCol+dc+C)%C;selectCell(row,column);}
-    void resetGame(){for(auto& row:cells)for(auto& v:row)v.clear();for(int p=0;p<4;p++)players[p]->setText(QStringLiteral("ИГРОК-%1").arg(p+1));refreshSelection();recalculate();saveAutosave();}
+    void saveState(){undoStack.push_back(cells);redoStack.clear();}
+    void resetGame(){saveState();sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");for(auto& row:cells)for(auto& v:row)v.clear();selectedRow=-1;selectedCol=-1;replaceOnType=false;refreshSelection();recalculate();saveAutosave();}
     void recalculate(){
         int values[R*C]={}; unsigned char present[R*C]={}; int out[C*5+5]={};
         for(int r=0;r<R;r++)for(int c=0;c<C;c++){int i=r*C+c;bool ok=false;values[i]=cells[r][c].toInt(&ok);present[i]=cells[r][c].isEmpty()?0:1;}
