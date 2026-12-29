@@ -469,10 +469,10 @@ private:
         bottomLabelLayout->setSpacing(0);
         portraitRoundTitle=new QLabel(QStringLiteral("ИТОГИ РАУНДА №%1").arg(portraitRoundIndex+1),bottomLabels);
         portraitRoundTitle->setAlignment(Qt::AlignCenter);
-        portraitRoundTitle->setStyleSheet("background:transparent;color:#FFEA00;font:bold 10pt Impact;padding:0px;");
+        portraitRoundTitle->setStyleSheet("background:transparent;color:#FFEA00;font:bold 15pt Impact;padding:0px;");
         portraitGameTitle=new QLabel(QStringLiteral("ИТОГИ ИГРЫ"),bottomLabels);
         portraitGameTitle->setAlignment(Qt::AlignCenter);
-        portraitGameTitle->setStyleSheet("background:transparent;color:#FFEA00;font:bold 10pt Impact;padding:0px;");
+        portraitGameTitle->setStyleSheet("background:transparent;color:#FFEA00;font:bold 15pt Impact;padding:0px;");
         bottomLabelLayout->addWidget(portraitRoundTitle);
         bottomLabelLayout->addWidget(portraitGameTitle);
         controlGrid->addWidget(bottomLabels,21,0,2,1);
