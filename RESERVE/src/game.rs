@@ -185,12 +185,12 @@ mod tests {
     #[test]
     fn school_bonus_and_round_total() {
         let mut game = GameGrid::default();
-        for (row, value) in [10, 10, 10, 10, 0, 0].into_iter().enumerate() {
+        for (row, value) in [2, 4, 6, 8, 10, 6].into_iter().enumerate() {
             game.set(row, 0, value.to_string());
         }
         game.set(6, 0, "24");
         let result = game.recalculate();
-        assert_eq!(result.columns[0].school, 40);
+        assert_eq!(result.columns[0].school, 36);
         assert_eq!(result.columns[0].bonus, 300);
         assert_eq!(result.columns[0].round_total, 340);
     }
