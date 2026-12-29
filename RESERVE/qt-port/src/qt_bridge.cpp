@@ -346,7 +346,7 @@ private:
                     remove->setFixedSize(34,32);
                     remove->setCursor(Qt::PointingHandCursor);
                     remove->setStyleSheet("background:#B71C1C;color:#FFF;font:bold 13pt 'Bookman Old Style';border:none;border-radius:4px;");
-                    QObject::connect(remove,&QPushButton::clicked,&dialog,[this,&dialog,i,rebuild]{
+                    QObject::connect(remove,&QPushButton::clicked,&dialog,[this,&dialog,i,&rebuild]{
                         QJsonArray current=getSlots();
                         current[i]=QJsonValue(QJsonValue::Null);
                         setSlots(current);
