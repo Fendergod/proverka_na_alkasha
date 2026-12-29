@@ -364,7 +364,8 @@ private:
         for(int p=0;p<4;p++)players[p]->setText(p<names.size()?names[p].toString():QStringLiteral("ИГРОК-%1").arg(p+1));
         refreshSelection();recalculate();saveAutosave();
     }
-    void openSlots(bool saving) {
+    bool openSlots(bool saving) {
+        bool loaded=false;
         QDialog dialog(this);
         dialog.setWindowTitle(saving?QStringLiteral("Сохранение"):QStringLiteral("Загрузка"));
         dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
@@ -406,6 +407,7 @@ private:
                     if(saving){saveToSlot(i);rebuild();return;}
                     if(!filled)return;
                     loadFromSlot(i);
+                    loaded=true;
                     dialog.accept();
                 });
                 line->addWidget(name,1);
@@ -437,6 +439,7 @@ private:
         QObject::connect(back,&QPushButton::clicked,&dialog,&QDialog::reject);
         layout->addWidget(back,0,Qt::AlignCenter);
         dialog.exec();
+        return loaded;
     }
     void showRules() {
         QDialog dialog(this);dialog.setWindowTitle(QStringLiteral("Правила"));dialog.setModal(true);
@@ -476,42 +479,47 @@ private:
         splashOverlay->raise();
     }
     void openExitMenu() {
-        QDialog dialog(this);
-        dialog.setWindowTitle(QStringLiteral("Выход"));
-        dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
-        dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #00C853;border-radius:10px;} QLabel{border:none;}");
-        auto* layout=new QVBoxLayout(&dialog);
-        layout->setContentsMargins(32,24,32,24);
-        layout->setSpacing(18);
-        auto* heading=new QLabel(QStringLiteral("УВЕРЕН, ЧТО НАИГРАЛСЯ ?"));
-        heading->setAlignment(Qt::AlignCenter);
-        heading->setStyleSheet("color:#FFEA00;font:bold 20pt 'Bookman Old Style';border:none;");
-        layout->addWidget(heading);
-        auto* grid=new QGridLayout();
-        grid->setSpacing(14);
-        auto addAction=[&](const QString& label,const QString& color,int row,int column,std::function<void()> callback){
-            auto* button=new QPushButton(label);
-            button->setMinimumSize(210,56);
-            button->setCursor(Qt::PointingHandCursor);
-            button->setStyleSheet(QString("background:%1;color:#FFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:6px;padding:10px 20px;").arg(color));
-            QObject::connect(button,&QPushButton::clicked,&dialog,[&dialog,callback]{dialog.accept();callback();});
-            grid->addWidget(button,row,column);
-        };
-        addAction(QStringLiteral("СОХРАНИТЬ"),QStringLiteral("#1565C0"),0,0,[this]{openSlots(true);});
-        addAction(QStringLiteral("ЗАГРУЗИТЬ"),QStringLiteral("#6A1B9A"),0,1,[this]{openSlots(false);});
-        auto* mainMenu=new QPushButton(QStringLiteral("ГЛАВНОЕ МЕНЮ"));
-        mainMenu->setMinimumHeight(56);
-        mainMenu->setCursor(Qt::PointingHandCursor);
-        mainMenu->setStyleSheet("background:#F5C842;color:#000000;font:bold 16pt 'Bookman Old Style';border:none;border-radius:6px;padding:10px 20px;");
-        QObject::connect(mainMenu,&QPushButton::clicked,&dialog,[this,&dialog]{
-            dialog.accept();
-            showSplash();
-        });
-        grid->addWidget(mainMenu,1,0,1,2);
-        addAction(QStringLiteral("ВЫЙТИ"),QStringLiteral("#D50000"),2,0,[this]{QApplication::quit();});
-        addAction(QStringLiteral("ОСТАТЬСЯ"),QStringLiteral("#008040"),2,1,[&dialog]{dialog.reject();});
-        layout->addLayout(grid);
-        dialog.exec();
+        for(;;) {
+            int action=0;
+            QDialog dialog(this);
+            dialog.setWindowTitle(QStringLiteral("Выход"));
+            dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
+            dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #00C853;border-radius:10px;} QLabel{border:none;}");
+            auto* layout=new QVBoxLayout(&dialog);
+            layout->setContentsMargins(32,24,32,24);
+            layout->setSpacing(18);
+            auto* heading=new QLabel(QStringLiteral("УВЕРЕН, ЧТО НАИГРАЛСЯ ?"));
+            heading->setAlignment(Qt::AlignCenter);
+            heading->setStyleSheet("color:#FFEA00;font:bold 20pt 'Bookman Old Style';border:none;");
+            layout->addWidget(heading);
+            auto* grid=new QGridLayout();
+            grid->setSpacing(14);
+            auto addAction=[&](const QString& label,const QString& color,int row,int column,int selected){
+                auto* button=new QPushButton(label);
+                button->setMinimumSize(210,56);
+                button->setCursor(Qt::PointingHandCursor);
+                button->setStyleSheet(QString("background:%1;color:#FFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:6px;padding:10px 20px;").arg(color));
+                QObject::connect(button,&QPushButton::clicked,&dialog,[&dialog,&action,selected]{action=selected;dialog.accept();});
+                grid->addWidget(button,row,column);
+            };
+            addAction(QStringLiteral("СОХРАНИТЬ"),QStringLiteral("#1565C0"),0,0,1);
+            addAction(QStringLiteral("ЗАГРУЗИТЬ"),QStringLiteral("#6A1B9A"),0,1,2);
+            auto* mainMenu=new QPushButton(QStringLiteral("ГЛАВНОЕ МЕНЮ"));
+            mainMenu->setMinimumHeight(56);
+            mainMenu->setCursor(Qt::PointingHandCursor);
+            mainMenu->setStyleSheet("background:#F5C842;color:#000000;font:bold 16pt 'Bookman Old Style';border:none;border-radius:6px;padding:10px 20px;");
+            QObject::connect(mainMenu,&QPushButton::clicked,&dialog,[&dialog,&action]{action=3;dialog.accept();});
+            grid->addWidget(mainMenu,1,0,1,2);
+            addAction(QStringLiteral("ВЫЙТИ"),QStringLiteral("#D50000"),2,0,4);
+            addAction(QStringLiteral("ОСТАТЬСЯ"),QStringLiteral("#008040"),2,1,5);
+            layout->addLayout(grid);
+            dialog.exec();
+            if(action==1){openSlots(true);continue;}
+            if(action==2){if(openSlots(false))return;continue;}
+            if(action==3){showSplash();return;}
+            if(action==4){QApplication::quit();return;}
+            return;
+        }
     }
     QString leadersPath() const {
         QString base=qEnvironmentVariable("APPDATA");
