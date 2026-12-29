@@ -423,7 +423,7 @@ private:
             recalculate();
         });
         topRow->addWidget(portraitRoundButton);
-        topRow->addWidget(addIcon(QStringLiteral("icons_rules_port.png"),[this]{showRules();}));
+        topRow->addWidget(addIcon(QStringLiteral("icons_btn_dice2.png"),[this]{showRules();}));
         controlGrid->addWidget(top,0,0);
         auto* bottom=new QWidget(controls);
         auto* bottomRow=new QHBoxLayout(bottom);
@@ -719,7 +719,7 @@ private:
         auto* layout=new QVBoxLayout(&dialog);auto* scroll=new QScrollArea(&dialog);scroll->setWidgetResizable(true);
         auto* image=new QLabel();image->setAlignment(Qt::AlignCenter);
         QPixmap pixmap;
-        if(portrait)pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_rules_port.png"));
+        if(portrait)pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules_port.png"));
         else{
             pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules.png"));
             if(pixmap.isNull())pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_rules.png"));
