@@ -90,6 +90,17 @@ protected:
     void mousePressEvent(QMouseEvent* e) override { if(e->button()==Qt::LeftButton && clicked) clicked(); QLabel::mousePressEvent(e); }
 };
 
+class DoubleClickButton final : public QPushButton {
+public:
+    std::function<void()> doubleClicked;
+    explicit DoubleClickButton(QWidget* parent=nullptr):QPushButton(parent){}
+protected:
+    void mouseDoubleClickEvent(QMouseEvent* event) override {
+        if(event->button()==Qt::LeftButton&&doubleClicked){doubleClicked();event->accept();return;}
+        QPushButton::mouseDoubleClickEvent(event);
+    }
+};
+
 class StretchImage final : public QWidget {
     QPixmap image;
 public:
@@ -264,6 +275,7 @@ class PokerWindow final : public QMainWindow {
     std::array<QLineEdit*,4> portraitNames{};
     std::array<QLabel*,4> portraitRoundHeaders{};
     int portraitRoundIndex=0;
+    bool portraitKeyboardLocked=false;
     QPushButton* portraitRoundButton=nullptr;
     bool viewOnly=false;
     bool hasViewBackup=false;
@@ -393,7 +405,7 @@ private:
         controlGrid->addWidget(bg,0,0,23,1);
         for(int r=0;r<23;r++)controlGrid->setRowStretch(r,r==0?13:r==1?9:10);
         auto addIcon=[this,controls](const QString& file,std::function<void()> action){
-            auto* b=new QPushButton(controls);
+            auto* b=new DoubleClickButton(controls);
             b->setFlat(true);
             b->setCursor(Qt::PointingHandCursor);
             b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+file));
@@ -406,12 +418,25 @@ private:
         auto* topRow=new QHBoxLayout(top);
         topRow->setContentsMargins(2,2,2,2);
         topRow->setSpacing(1);
-        topRow->addWidget(addIcon(QStringLiteral("icons_port_kbd.png"),[this]{
+        auto* keyboardButton=static_cast<DoubleClickButton*>(addIcon(QStringLiteral("icons_port_kbd.png"),[this]{
             if(viewOnly||!portraitKeyboard)return;
+            if(portraitKeyboardLocked){
+                portraitKeyboardLocked=false;
+                if(auto* button=qobject_cast<QPushButton*>(sender()))button->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;}");
+            }
             const bool show=portraitKeyboard->isHidden();
             portraitKeyboard->setVisible(show);
             if(show)fitPortraitKeyboard();
         }));
+        keyboardButton->doubleClicked=[this,keyboardButton]{
+            if(viewOnly)return;
+            portraitKeyboardLocked=!portraitKeyboardLocked;
+            if(portraitKeyboardLocked&&portraitKeyboard)portraitKeyboard->hide();
+            keyboardButton->setStyleSheet(portraitKeyboardLocked
+                ?"QPushButton{background:transparent;border:2px solid #D50000;border-radius:14px;padding:0;}"
+                :"QPushButton{background:transparent;border:0;padding:0;}");
+        };
+        topRow->addWidget(keyboardButton);
         portraitRoundButton=addIcon(QStringLiteral("icons_port_round1.png"),[this]{
             portraitRoundIndex=(portraitRoundIndex+1)%3;
             if(selectedCol>=0)selectedCol=(selectedCol/3)*3+portraitRoundIndex;
