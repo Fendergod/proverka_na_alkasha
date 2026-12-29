@@ -104,7 +104,16 @@ jobs:
             if (!(Test-Path qt-smoke.png)) { throw "Qt smoke test did not create a window screenshot." }
             $shot = Get-Item qt-smoke.png
             if ($shot.Length -lt 20000) { throw "Qt smoke screenshot is unexpectedly small ($($shot.Length) bytes)." }
-            Write-Host "Qt window screenshot captured: $($shot.Length) bytes"
+            Write-Host "Qt landscape screenshot captured: $($shot.Length) bytes"
+            $env:POKER_QT_SMOKE_PORTRAIT = "1"
+            $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-portrait.png")
+            $portraitProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-portrait-stdout.txt" -RedirectStandardError "qt-portrait-stderr.txt"
+            Write-Host "Portrait process exit code: $($portraitProc.ExitCode)"
+            if ($portraitProc.ExitCode -ne 0) { throw "Portrait Qt smoke process failed." }
+            if (!(Test-Path qt-smoke-portrait.png)) { throw "Portrait Qt smoke screenshot was not created." }
+            $portraitShot = Get-Item qt-smoke-portrait.png
+            if ($portraitShot.Length -lt 20000) { throw "Portrait smoke screenshot is unexpectedly small ($($portraitShot.Length) bytes)." }
+            Write-Host "Qt portrait screenshot captured: $($portraitShot.Length) bytes"
           } finally { Pop-Location }
       - name: Upload Qt smoke screenshot
         uses: actions/upload-artifact@v4
@@ -112,6 +121,7 @@ jobs:
           name: poker-offline-qt-smoke
           path: |
             dist/qt-smoke.png
+            dist/qt-smoke-portrait.png
             dist/qt-smoke-result.txt
       - name: Upload Qt desktop build
         uses: actions/upload-artifact@v4
