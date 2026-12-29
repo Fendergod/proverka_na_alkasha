@@ -145,7 +145,7 @@ protected:
         p.drawText(QRectF(0,h*0.772,w,h*0.045),Qt::AlignCenter,QStringLiteral("НАЖМИТЕ ДЛЯ ВХОДА В ИГРУ"));
     }
     void mousePressEvent(QMouseEvent* event) override {
-        if(event->button()==Qt::LeftButton && onEnter)onEnter();
+        if(event->button()==Qt::LeftButton && onEnter){pulse.stop();onEnter();}
     }
 };
 
@@ -466,7 +466,6 @@ private:
         if(centralWidget())centralWidget()->hide();
         splashOverlay=new SplashOverlay(this,pix,[this]{
             if(!splashOverlay)return;
-            splashOverlay->pulse.stop();
             splashOverlay->hide();
             splashOverlay->deleteLater();
             splashOverlay=nullptr;
