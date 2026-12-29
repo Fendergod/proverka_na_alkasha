@@ -26,6 +26,17 @@ pub extern "C" fn poker_is_valid(row: c_int, value: c_int) -> bool {
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn poker_is_max_value(row: c_int, value: c_int) -> bool {
+    let maximum = match row {
+        6 => 24, 7 => 44, 8 => 36, 9 => 48, 10 => 56,
+        11 => 30, 12 => 40, 13 => 200, 14 | 15 => 60,
+        0 => 2, 1 => 4, 2 => 6, 3 => 8, 4 => 10, 5 => 12,
+        _ => return false,
+    };
+    value == maximum
+}
+
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn poker_is_valid_prefix(row: c_int, text: *const c_char) -> bool {
     if row < 0 || row as usize >= ROWS || text.is_null() { return false; }
     let Ok(prefix) = (unsafe { CStr::from_ptr(text) }).to_str() else { return false; };
