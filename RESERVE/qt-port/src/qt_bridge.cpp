@@ -508,13 +508,55 @@ private:
         saveLeaders(limited);
         int newRank=-1;
         for(int i=0;i<limited.size();i++)if(limited[i].toObject().value("key").toString()==sessionId){newRank=i+1;break;}
-        if(newRank>0&&(oldRank<0||newRank<oldRank)){
-            QMessageBox congratulation(this);
-            congratulation.setWindowTitle(QStringLiteral("НОВЫЙ РЕКОРД"));
-            congratulation.setText(QStringLiteral("Место в таблице лидеров: %1").arg(newRank));
-            congratulation.setInformativeText(QStringLiteral("%1\n%2 очков").arg(topNames.join(QStringLiteral(", "))).arg(score));
-            congratulation.exec();
+        if(newRank>0&&(oldRank<0||newRank<oldRank))
+            showLeaderCongrats(newRank);
+    }
+    void showLeaderCongrats(int place) {
+        QDialog dialog(this);
+        dialog.setWindowTitle(QStringLiteral("ПОЗДРАВЛЯЮ!"));
+        dialog.setMinimumWidth(540);
+        dialog.setStyleSheet("QDialog{background:#FFEA00;}");
+        auto* layout=new QVBoxLayout(&dialog);
+        layout->setContentsMargins(32,20,32,24);
+        layout->setSpacing(14);
+
+        auto* header=new QLabel(QStringLiteral("ПОЗДРАВЛЯЮ!"));
+        header->setAlignment(Qt::AlignCenter);
+        header->setStyleSheet("color:#FFEA00;font:bold 22pt 'Bookman Old Style';border:none;");
+        layout->addWidget(header);
+
+        auto* separator=new QFrame();
+        separator->setFixedHeight(2);
+        separator->setStyleSheet("background:#FFEA00;border:none;");
+        layout->addWidget(separator);
+
+        auto* message=new QLabel(QStringLiteral("ВАША ПАРТИЯ ПОПАЛА\nВ СПИСОК ЛИДЕРОВ\nНА %1 МЕСТО").arg(place));
+        message->setAlignment(Qt::AlignCenter);
+        message->setStyleSheet("color:#FFFFFF;font:bold 18pt 'Bookman Old Style';border:none;margin-top:4px;margin-bottom:6px;");
+        layout->addWidget(message);
+
+        auto* ok=new QPushButton(QStringLiteral("ОК"));
+        ok->setMinimumSize(170,52);
+        ok->setCursor(Qt::PointingHandCursor);
+        ok->setStyleSheet("background:#008040;color:#FFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:8px;padding:10px 36px;");
+        QObject::connect(ok,&QPushButton::clicked,&dialog,&QDialog::accept);
+        auto* buttons=new QHBoxLayout();
+        buttons->addStretch(1);buttons->addWidget(ok);buttons->addStretch(1);
+        layout->addLayout(buttons);
+
+        const QString audio=QDir(QCoreApplication::applicationDirPath()).filePath("assets/fanfare.mp3");
+        if(QFile::exists(audio)) {
+            const std::wstring path=audio.toStdWString();
+            mciSendStringW(L"stop fanfare_track",nullptr,0,nullptr);
+            mciSendStringW(L"close fanfare_track",nullptr,0,nullptr);
+            const std::wstring open=L"open \""+path+L"\" type mpegvideo alias fanfare_track";
+            if(mciSendStringW(open.c_str(),nullptr,0,nullptr)==0) {
+                mciSendStringW(L"setaudio fanfare_track volume to 950",nullptr,0,nullptr);
+                mciSendStringW(L"play fanfare_track",nullptr,0,nullptr);
+            }
         }
+        dialog.exec();
+        mciSendStringW(L"close fanfare_track",nullptr,0,nullptr);
     }
     QString autosavePath() const {
         QString base=qEnvironmentVariable("APPDATA");
