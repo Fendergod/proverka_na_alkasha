@@ -211,6 +211,7 @@ class PokerWindow final : public QMainWindow {
     QWidget* stageFrame=nullptr;
     QWidget* landscapePanel=nullptr;
     QWidget* portraitView=nullptr;
+    QWidget* portraitKeyboard=nullptr;
     std::array<std::array<CellLabel*,4>,R> portraitInputs{};
     std::array<QLabel*,4> portraitSchool{},portraitBonus{},portraitPenalty{},portraitRound{},portraitTotal{};
     std::array<QLineEdit*,4> portraitNames{};
@@ -356,7 +357,14 @@ private:
         topRow->setContentsMargins(2,2,2,2);
         topRow->setSpacing(1);
         topRow->addWidget(addIcon(QStringLiteral("icons_port_kbd.png"),[this]{
-            QMessageBox::information(this,QStringLiteral("Клавиатура"),QStringLiteral("Ввод: цифры 0–9 и Backspace. Навигация: стрелки."));
+            if(!portraitKeyboard)return;
+            portraitKeyboard->setVisible(!portraitKeyboard->isVisible());
+            if(portraitKeyboard->isVisible()){
+                const int w=qMin(330,qMax(240,portraitView->width()*2/3));
+                const int h=qMin(430,qMax(320,portraitView->height()*2/3));
+                portraitKeyboard->setGeometry((portraitView->width()-w)/2,(portraitView->height()-h)/2,w,h);
+                portraitKeyboard->raise();
+            }
         }));
         portraitRoundButton=addIcon(QStringLiteral("icons_port_round1.png"),[this]{
             portraitRoundIndex=(portraitRoundIndex+1)%3;
@@ -423,6 +431,28 @@ private:
             }
         }
         outer->addWidget(table,52);
+        portraitKeyboard=new QWidget(portraitView);
+        portraitKeyboard->setObjectName("PortraitKeyboard");
+        portraitKeyboard->setStyleSheet("QWidget#PortraitKeyboard{background:#202124;border:3px solid #F5D77F;border-radius:10px;} QPushButton{background:#263238;color:#FFEA00;font:bold 20pt Impact;border:1px solid #78909C;border-radius:6px;padding:5px;}");
+        auto* keys=new QGridLayout(portraitKeyboard);
+        keys->setContentsMargins(10,10,10,10);
+        keys->setSpacing(6);
+        const char* values[4][3]={{"7","8","9"},{"4","5","6"},{"1","2","3"},{"−","0","⌫"}};
+        for(int r=0;r<4;r++)for(int col=0;col<3;col++){
+            auto* button=new QPushButton(QString::fromUtf8(values[r][col]),portraitKeyboard);
+            keys->addWidget(button,r,col);
+            QObject::connect(button,&QPushButton::clicked,this,[this,key=QString::fromUtf8(values[r][col])]{enterKey(key);});
+        }
+        auto* up=new QPushButton(QStringLiteral("↑"),portraitKeyboard);
+        auto* left=new QPushButton(QStringLiteral("←"),portraitKeyboard);
+        auto* down=new QPushButton(QStringLiteral("↓"),portraitKeyboard);
+        auto* right=new QPushButton(QStringLiteral("→"),portraitKeyboard);
+        keys->addWidget(up,4,1);keys->addWidget(left,5,0);keys->addWidget(down,5,1);keys->addWidget(right,5,2);
+        QObject::connect(up,&QPushButton::clicked,this,[this]{move(-1,0);});
+        QObject::connect(left,&QPushButton::clicked,this,[this]{move(0,-1);});
+        QObject::connect(down,&QPushButton::clicked,this,[this]{move(1,0);});
+        QObject::connect(right,&QPushButton::clicked,this,[this]{move(0,1);});
+        portraitKeyboard->hide();
         portraitView->hide();
     }
     void refreshPortraitRound(){
@@ -632,8 +662,12 @@ private:
         QDialog dialog(this);dialog.setWindowTitle(QStringLiteral("Правила"));dialog.setModal(true);
         auto* layout=new QVBoxLayout(&dialog);auto* scroll=new QScrollArea(&dialog);scroll->setWidgetResizable(true);
         auto* image=new QLabel();image->setAlignment(Qt::AlignCenter);
-        QPixmap pixmap(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules.png"));
-        if(pixmap.isNull())pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_rules.png"));
+        QPixmap pixmap;
+        if(portrait)pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_rules_port.png"));
+        else{
+            pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/rules.png"));
+            if(pixmap.isNull())pixmap.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_rules.png"));
+        }
         image->setPixmap(pixmap);image->setScaledContents(false);scroll->setWidget(image);layout->addWidget(scroll);
         auto* closeButton=new QPushButton(QStringLiteral("ЗАКРЫТЬ"),&dialog);layout->addWidget(closeButton);
         QObject::connect(closeButton,&QPushButton::clicked,&dialog,&QDialog::accept);
