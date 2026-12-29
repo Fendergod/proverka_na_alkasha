@@ -1,4 +1,4 @@
-use std::ffi::c_int;
+use std::ffi::{c_char, c_int, CStr};
 
 const ROWS: usize = 16;
 const COLS: usize = 12;
@@ -23,6 +23,13 @@ unsafe extern "C" { fn poker_qt_run() -> c_int; }
 #[unsafe(no_mangle)]
 pub extern "C" fn poker_is_valid(row: c_int, value: c_int) -> bool {
     row >= 0 && (row as usize) < ROWS && VALID[row as usize].contains(&value)
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn poker_is_valid_prefix(row: c_int, text: *const c_char) -> bool {
+    if row < 0 || row as usize >= ROWS || text.is_null() { return false; }
+    let Ok(prefix) = (unsafe { CStr::from_ptr(text) }).to_str() else { return false; };
+    VALID[row as usize].iter().any(|value| value.to_string().starts_with(prefix))
 }
 
 // Output layout: 12 columns × (school, bonus, penalty, round total, active),
