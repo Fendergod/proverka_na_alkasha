@@ -146,10 +146,10 @@ private:
     void resetGame(){for(auto& row:cells)for(auto& v:row)v.clear();for(int p=0;p<4;p++)players[p]->setText(QStringLiteral("ИГРОК-%1").arg(p+1));refreshSelection();recalculate();}
     void recalculate(){
         int values[R*C]={}; unsigned char present[R*C]={}; int out[C*5+5]={};
-        for(int r=0;r<R;r++)for(int c=0;c<C;c++){int i=r*C+c;bool ok=false;values[i]=cells[r][c].toInt(&ok);present[i]=(!cells[r][c].isEmpty()&&ok)?1:0;}
+        for(int r=0;r<R;r++)for(int c=0;c<C;c++){int i=r*C+c;bool ok=false;values[i]=cells[r][c].toInt(&ok);present[i]=cells[r][c].isEmpty()?0:1;}
         poker_recalculate(values,present,out);
         for(int c=0;c<C;c++){int b=c*5;schoolLabels[c]->setText(present[c]||present[C+c]||present[2*C+c]||present[3*C+c]||present[4*C+c]||present[5*C+c]?QString::number(out[b]):QString());bonusLabels[c]->setText(out[b+1]?QString::number(out[b+1]):QString());penaltyLabels[c]->setText(out[b+2]?QString::number(out[b+2]):QString());roundLabels[c]->setText(out[b+4]?QString::number(out[b+3]):QString());}
-        for(int p=0;p<4;p++)totalLabels[p]->setText(QString::number(out[C*5+p]));
+        for(int p=0;p<4;p++){bool playerActive=false;for(int c=p*3;c<p*3+3;c++)for(int r=0;r<R;r++)playerActive=playerActive||present[r*C+c];totalLabels[p]->setText(playerActive?QString::number(out[C*5+p]):QString());}
     }
 protected:
     void keyPressEvent(QKeyEvent* e) override {
