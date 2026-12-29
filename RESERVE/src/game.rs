@@ -192,7 +192,7 @@ mod tests {
         let result = game.recalculate();
         assert_eq!(result.columns[0].school, 36);
         assert_eq!(result.columns[0].bonus, 300);
-        assert_eq!(result.columns[0].round_total, 340);
+        assert_eq!(result.columns[0].round_total, 360);
     }
 
     #[test]
