@@ -33,6 +33,9 @@
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <mmsystem.h>
 
