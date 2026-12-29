@@ -365,10 +365,11 @@ private:
                 auto* name=new QPushButton(filled?item.value("name").toString():QStringLiteral("-ПУСТО-"));
                 name->setCursor(Qt::PointingHandCursor);
                 name->setStyleSheet(QString("background:transparent;color:%1;font:bold 14pt 'Bookman Old Style';border:none;text-align:center;").arg(filled?"#FFEA00":"#90A4AE"));
-                QObject::connect(name,&QPushButton::clicked,&dialog,[this,&dialog,i,filled,saving]{
-                    if(saving){dialog.accept();saveToSlot(i);return;}
+                QObject::connect(name,&QPushButton::clicked,&dialog,[this,&dialog,i,filled,saving,&rebuild]{
+                    if(saving){saveToSlot(i);rebuild();return;}
                     if(!filled)return;
-                    dialog.accept();loadFromSlot(i);
+                    loadFromSlot(i);
+                    dialog.accept();
                 });
                 line->addWidget(name,1);
                 if(filled){
