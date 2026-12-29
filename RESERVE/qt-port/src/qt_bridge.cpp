@@ -24,6 +24,7 @@
 #include <algorithm>
 
 extern "C" bool poker_is_valid(int row, int value);
+extern "C" bool poker_is_valid_prefix(int row, const char* text);
 extern "C" void poker_recalculate(const int* values, const unsigned char* present, int* output);
 
 static constexpr int R=16, C=12;
@@ -150,12 +151,24 @@ private:
     void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
     void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(v.startsWith('-'))style="CellNeg";else if(!v.isEmpty())style="CellPos";w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
     void enterKey(const QString& key){
-        QString old=cells[selectedRow][selectedCol], next=old;
-        if(key=="⌫"){if(next.isEmpty())return;next.chop(1);}
-        else if(key=="−"){if(!poker_is_valid(selectedRow,-1))return;if(next.startsWith('-'))next.remove(0,1);else next.prepend('-');}
-        else next+=key;
-        if(next.isEmpty()||next=="-"){cells[selectedRow][selectedCol]=next;}
-        else {bool ok=false;int v=next.toInt(&ok);if(!ok||!poker_is_valid(selectedRow,v))return;cells[selectedRow][selectedCol]=next;}
+        const QString old=cells[selectedRow][selectedCol];
+        QString next=old;
+        if(key=="⌫"){
+            if(next.isEmpty())return;
+            next.chop(1);
+            cells[selectedRow][selectedCol]=next;
+        } else if(key=="−"){
+            if(!poker_is_valid(selectedRow,-1))return;
+            next=(old=="-")?QString():QString("-");
+            cells[selectedRow][selectedCol]=next;
+        } else {
+            if(old=="0"||old=="-0") next=key;
+            else if(old=="-"&&key=="0") next="0";
+            else next+=key;
+            const QByteArray utf8=next.toUtf8();
+            if(!poker_is_valid_prefix(selectedRow,utf8.constData()))return;
+            cells[selectedRow][selectedCol]=next;
+        }
         refreshSelection();recalculate();
     }
     void move(int dr,int dc){selectedRow=std::clamp(selectedRow+dr,0,R-1);selectedCol=std::clamp(selectedCol+dc,0,C-1);refreshSelection();}
