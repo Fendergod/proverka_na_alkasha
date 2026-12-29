@@ -113,6 +113,42 @@ protected:
     }
 };
 
+class SplashOverlay final : public QWidget {
+    QPixmap image;
+    std::function<void()> onEnter;
+    QTimer pulse;
+    double phase=0.0;
+public:
+    SplashOverlay(QWidget* parent,const QPixmap& pix,std::function<void()> enter)
+        :QWidget(parent),image(pix),onEnter(std::move(enter)) {
+        setGeometry(parent->rect());
+        setAttribute(Qt::WA_DeleteOnClose,false);
+        pulse.setInterval(40);
+        QObject::connect(&pulse,&QTimer::timeout,this,[this]{phase+=0.11;update();});
+        pulse.start();
+        raise();
+    }
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing,true);
+        p.fillRect(rect(),Qt::black);
+        if(!image.isNull())p.drawPixmap(rect(),image);
+        const int h=height(),w=width();
+        const int alpha=int(70+110*(0.5+0.5*std::sin(phase)));
+        QFont font("Bookman Old Style",qMax(12,int(h*0.021)),QFont::Bold);
+        font.setLetterSpacing(QFont::PercentageSpacing,114);
+        p.setFont(font);
+        p.setPen(QColor(0,0,0,qMin(255,alpha+40)));
+        p.drawText(QRectF(0,h*0.772,w,h*0.045).translated(2,2),Qt::AlignCenter,QStringLiteral("НАЖМИТЕ ДЛЯ ВХОДА В ИГРУ"));
+        p.setPen(QColor(245,215,127,alpha));
+        p.drawText(QRectF(0,h*0.772,w,h*0.045),Qt::AlignCenter,QStringLiteral("НАЖМИТЕ ДЛЯ ВХОДА В ИГРУ"));
+    }
+    void mousePressEvent(QMouseEvent* event) override {
+        if(event->button()==Qt::LeftButton && onEnter)onEnter();
+    }
+};
+
 class PokerWindow final : public QMainWindow {
     using GridSnapshot=std::array<std::array<QString,C>,R>;
     std::array<std::array<QString,C>,R> cells{};
@@ -144,6 +180,7 @@ class PokerWindow final : public QMainWindow {
     QString backupSessionId;
     QPushButton* leaderCloseButton=nullptr;
     bool returnToSettingsAfterLeader=false;
+    SplashOverlay* splashOverlay=nullptr;
 public:
     PokerWindow() {
         setFocusPolicy(Qt::StrongFocus);
@@ -420,6 +457,25 @@ private:
         const int index=choices.indexOf(choice);if(index<0||saveSlots[index].isNull())return;
         if(QMessageBox::question(this,QStringLiteral("Удаление"),QStringLiteral("Удалить выбранное сохранение?"))==QMessageBox::Yes){QJsonArray updated=saveSlots;updated[index]=QJsonValue(QJsonValue::Null);setSlots(updated);}
     }
+    void showSplash() {
+        QStringList candidates={QStringLiteral("splash.png"),QStringLiteral("splash.jpg"),QStringLiteral("splash.jpeg")};
+        QPixmap pix;
+        for(const QString& name:candidates){pix.load(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+name);if(!pix.isNull())break;}
+        if(pix.isNull())return;
+        if(splashOverlay){splashOverlay->deleteLater();splashOverlay=nullptr;}
+        if(centralWidget())centralWidget()->hide();
+        splashOverlay=new SplashOverlay(this,pix,[this]{
+            if(!splashOverlay)return;
+            splashOverlay->pulse.stop();
+            splashOverlay->hide();
+            splashOverlay->deleteLater();
+            splashOverlay=nullptr;
+            if(centralWidget())centralWidget()->show();
+            setFocus(Qt::OtherFocusReason);
+        });
+        splashOverlay->show();
+        splashOverlay->raise();
+    }
     void openExitMenu() {
         QDialog dialog(this);
         dialog.setWindowTitle(QStringLiteral("Выход"));
@@ -450,7 +506,7 @@ private:
         mainMenu->setStyleSheet("background:#F5C842;color:#000000;font:bold 16pt 'Bookman Old Style';border:none;border-radius:6px;padding:10px 20px;");
         QObject::connect(mainMenu,&QPushButton::clicked,&dialog,[this,&dialog]{
             dialog.accept();
-            resetGame();
+            showSplash();
         });
         grid->addWidget(mainMenu,1,0,1,2);
         addAction(QStringLiteral("ВЫЙТИ"),QStringLiteral("#D50000"),2,0,[this]{QApplication::quit();});
