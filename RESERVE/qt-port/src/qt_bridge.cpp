@@ -267,6 +267,7 @@ class PokerWindow final : public QMainWindow {
     QPushButton* portraitRoundButton=nullptr;
     bool viewOnly=false;
     bool hasViewBackup=false;
+    bool backupPortrait=false;
     GridSnapshot backupCells{};
     QStringList backupPlayers;
     int backupSelectedRow=0, backupSelectedCol=0;
@@ -1011,8 +1012,11 @@ private:
             for(int p=0;p<4;p++)backupPlayers<<players[p]->text();
             backupSelectedRow=selectedRow;backupSelectedCol=selectedCol;
             backupSessionId=sessionId;
+            backupPortrait=portrait;
             hasViewBackup=true;
         }
+        const bool recordPortrait=record.value("orientation").toString("landscape")=="portrait";
+        setOrientation(recordPortrait);
         viewOnly=true;
         for(int r=0;r<R;r++){
             const QJsonArray row=grid[r].toArray();
@@ -1023,6 +1027,7 @@ private:
             players[p]->setText(p<names.size()?names[p].toString():QStringLiteral("ИГРОК-%1").arg(p+1));
             players[p]->setReadOnly(true);
             players[p]->blockSignals(false);
+            if(portraitNames[p])portraitNames[p]->setReadOnly(true);
         }
         selectedRow=-1;selectedCol=-1;
         refreshSelection();recalculate();
@@ -1047,7 +1052,9 @@ private:
             players[p]->setReadOnly(false);
             if(p<backupPlayers.size())players[p]->setText(backupPlayers[p]);
             players[p]->blockSignals(false);
+            if(portraitNames[p])portraitNames[p]->setReadOnly(false);
         }
+        setOrientation(backupPortrait);
         selectedRow=backupSelectedRow;selectedCol=backupSelectedCol;
         sessionId=backupSessionId;
         hasViewBackup=false;
