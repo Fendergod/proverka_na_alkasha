@@ -375,11 +375,9 @@ private:
                 remove->setCursor(Qt::PointingHandCursor);
                 remove->setStyleSheet("background:#B71C1C;color:#FFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:4px;");
                 QObject::connect(remove,&QPushButton::clicked,&dialog,[this,&dialog,i]{
-                    if(QMessageBox::question(&dialog,QStringLiteral("Удаление рекорда"),QStringLiteral("Удалить эту запись?"))==QMessageBox::Yes){
-                        deleteLeader(i);
-                        dialog.accept();
-                        openLeaders();
-                    }
+                    deleteLeader(i);
+                    dialog.accept();
+                    openLeaders();
                 });
                 line->addWidget(remove);
             }else{
