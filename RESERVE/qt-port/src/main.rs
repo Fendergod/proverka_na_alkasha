@@ -96,7 +96,7 @@ pub unsafe extern "C" fn poker_recalculate(
     let active_players: Vec<usize> = (0..PLAYERS).filter(|p| (0..3).any(|r| active[*p * 3 + r])).collect();
     let finished = active_players.iter().all(|p| (0..3).all(|c| (0..ROWS).all(|r| {
         let i = r * COLS + *p * 3 + c;
-        present[i] != 0 && VALID[r].contains(&values[i])
+        present[i] == 1 && VALID[r].contains(&values[i])
     })));
     out[COLS * 5 + PLAYERS] = if finished { 1 } else { 0 };
 }
@@ -141,6 +141,16 @@ mod tests {
         let output = calculate(&values, &present);
         assert_eq!(output[0], -41);
         assert_eq!(output[2], -250);
+    }
+
+    #[test]
+    fn unfinished_dash_is_not_counted_as_a_valid_zero() {
+        let mut values = [0; ROWS * COLS];
+        let mut present = [1; ROWS * COLS];
+        // One active player's cell contains a dash: present=2 means nonempty but nonnumeric.
+        present[7 * COLS + 2] = 2;
+        let output = calculate(&values, &present);
+        assert_eq!(output[COLS * 5 + PLAYERS], 0);
     }
 
     #[test]
