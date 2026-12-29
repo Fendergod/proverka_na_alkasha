@@ -121,8 +121,8 @@ protected:
         p.setRenderHint(QPainter::Antialiasing,true);
         const bool dark=darkMode&&darkMode();
         const bool on=active&&active();
-        const QColor bg=dark?QColor("#3E4147"):QColor("#FFFFFF");
-        const QColor fg=dark?QColor("#FFFFFF"):QColor("#263238");
+        const QColor bg=QColor("#3E4147");
+        const QColor fg=QColor("#FFFFFF");
         p.fillRect(rect(),bg);
         p.setPen(QPen(isDown()?QColor("#FFEA00"):(dark?QColor("#1C1E22"):QColor("#37474F")),isDown()?2:1));
         p.setBrush(Qt::NoBrush);
@@ -436,7 +436,7 @@ public:
                 }
             }
         }
-        stageLay->addWidget(left,5);
+        stageLay->addWidget(left,74);
         rightStack=new QStackedWidget(stage);
         rightStack->setMinimumSize(0,0);
         rightStack->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
@@ -451,7 +451,7 @@ public:
         for(int r=0;r<4;r++)for(int c=0;c<3;c++){
             auto* b=new QPushButton(QString::fromUtf8(keys[r][c]),padWidget);
             b->setMinimumSize(0,0);b->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
-            b->setStyleSheet("QPushButton{background:#000000;color:#FFFFFF;font:bold 22pt Impact;border:1px solid #FFFFFF;border-radius:0px;} QPushButton:pressed{background:#263238;border:2px solid #FFEA00;}");
+            b->setStyleSheet("QPushButton{background:#3E4147;color:#FFFFFF;font:bold 22pt Impact;border:1px solid #1C1E22;border-radius:0px;} QPushButton:pressed{background:#263238;border:2px solid #FFEA00;}");
             pad->addWidget(b,r,c);
             QObject::connect(b,&QPushButton::clicked,this,[this,key=QString::fromUtf8(keys[r][c])]{enterKey(key);});
         }
@@ -489,7 +489,7 @@ public:
         rulesLayout->addWidget(rulesImage);
         rightStack->addWidget(rulesWidget);
         rightStack->setCurrentIndex(0);
-        stageLay->addWidget(rightStack,1);
+        stageLay->addWidget(rightStack,26);
         buildPortraitView();
         stage->setGeometry(root->rect());
         loadSettings();restoreAutosave();applyTheme();setOrientation(portrait);if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_PORTRAIT")==1)setOrientation(true);
