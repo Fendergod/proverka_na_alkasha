@@ -298,20 +298,19 @@ private:
         if(key=="⌫"){
             if(next.isEmpty())return;
             next.chop(1);
-            cells[selectedRow][selectedCol]=next;
         } else if(key=="−"){
             if(!poker_row_allows_negative(selectedRow))return;
             next=(old=="-")?QString():QString("-");
-            cells[selectedRow][selectedCol]=next;
         } else {
             if(old=="0"||old=="-0") next=key;
             else if(old=="-"&&key=="0") next="0";
             else next+=key;
             const QByteArray utf8=next.toUtf8();
             if(!poker_is_valid_prefix(selectedRow,utf8.constData()))return;
-            cells[selectedRow][selectedCol]=next;
         }
-        if(next!=current)saveState();
+        if(next==current)return;
+        saveState();
+        cells[selectedRow][selectedCol]=next;
         refreshSelection();recalculate();saveAutosave();
     }
     void move(int dr,int dc){const int row=(selectedRow+dr+R)%R;const int column=(selectedCol+dc+C)%C;selectCell(row,column);}
