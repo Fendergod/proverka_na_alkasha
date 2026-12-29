@@ -1366,7 +1366,7 @@ private:
     void enterKey(const QString& key){
         if(viewOnly)return;
         autoStepTimer.stop();
-        if(selectedRow<0||selectedCol<0){selectedRow=0;selectedCol=0;}
+        if(selectedRow<0||selectedCol<0){selectedRow=0;selectedCol=portrait?portraitRoundIndex:0;}
         const QString current=cells[selectedRow][selectedCol];
         QString old=current;
         if(key!="⌫"&&replaceOnType)old.clear();
