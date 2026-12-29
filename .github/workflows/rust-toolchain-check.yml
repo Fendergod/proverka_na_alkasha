@@ -114,6 +114,23 @@ jobs:
             $portraitShot = Get-Item qt-smoke-portrait.png
             if ($portraitShot.Length -lt 20000) { throw "Portrait smoke screenshot is unexpectedly small ($($portraitShot.Length) bytes)." }
             Write-Host "Qt portrait screenshot captured: $($portraitShot.Length) bytes"
+
+            $env:POKER_QT_SMOKE_RULES = "1"
+            $env:POKER_QT_SMOKE_SPLASH = "0"
+            $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-rules.png")
+            $rulesProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-rules-stdout.txt" -RedirectStandardError "qt-rules-stderr.txt"
+            if ($rulesProc.ExitCode -ne 0) { throw "Portrait rules overlay smoke process failed." }
+            if (!(Test-Path qt-smoke-rules.png) -or (Get-Item qt-smoke-rules.png).Length -lt 20000) { throw "Portrait rules overlay screenshot is missing or too small." }
+            Write-Host "Qt portrait rules overlay screenshot captured."
+
+            $env:POKER_QT_SMOKE_PORTRAIT = "0"
+            $env:POKER_QT_SMOKE_RULES = "0"
+            $env:POKER_QT_SMOKE_SPLASH = "1"
+            $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-splash.png")
+            $splashProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-splash-stdout.txt" -RedirectStandardError "qt-splash-stderr.txt"
+            if ($splashProc.ExitCode -ne 0) { throw "Splash overlay smoke process failed." }
+            if (!(Test-Path qt-smoke-splash.png) -or (Get-Item qt-smoke-splash.png).Length -lt 20000) { throw "Splash overlay screenshot is missing or too small." }
+            Write-Host "Qt splash screenshot captured."
           } finally { Pop-Location }
       - name: Upload Qt smoke screenshot
         uses: actions/upload-artifact@v4
@@ -122,6 +139,8 @@ jobs:
           path: |
             dist/qt-smoke.png
             dist/qt-smoke-portrait.png
+            dist/qt-smoke-rules.png
+            dist/qt-smoke-splash.png
             dist/qt-smoke-result.txt
       - name: Upload Qt desktop build
         uses: actions/upload-artifact@v4
