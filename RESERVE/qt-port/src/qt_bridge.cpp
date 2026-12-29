@@ -217,11 +217,28 @@ class PokerWindow final : public QMainWindow {
     QPushButton* leaderCloseButton=nullptr;
     bool returnToSettingsAfterLeader=false;
     SplashOverlay* splashOverlay=nullptr;
+    QTimer musicFadeTimer;
+    int musicVolume=0;
+    bool musicOpened=false;
 public:
+    ~PokerWindow() override {
+        musicFadeTimer.stop();
+        if(musicOpened) {
+            mciSendStringW(L"stop bgm_track",nullptr,0,nullptr);
+            mciSendStringW(L"close bgm_track",nullptr,0,nullptr);
+        }
+    }
     PokerWindow() {
         setFocusPolicy(Qt::StrongFocus);
         autoStepTimer.setSingleShot(true);
         QObject::connect(&autoStepTimer,&QTimer::timeout,this,[this]{selectedRow=-1;selectedCol=-1;refreshSelection();});
+        musicFadeTimer.setInterval(100);
+        QObject::connect(&musicFadeTimer,&QTimer::timeout,this,[this]{
+            musicVolume=qMin(850,musicVolume+50);
+            const std::wstring command=L"setaudio bgm_track volume to "+std::to_wstring(musicVolume);
+            mciSendStringW(command.c_str(),nullptr,0,nullptr);
+            if(musicVolume>=850)musicFadeTimer.stop();
+        });
         finishTimer.setSingleShot(true);
         finishTimer.setInterval(5000);
         QObject::connect(&finishTimer,&QTimer::timeout,this,[this]{
@@ -499,6 +516,21 @@ private:
         const int index=choices.indexOf(choice);if(index<0||saveSlots[index].isNull())return;
         if(QMessageBox::question(this,QStringLiteral("Удаление"),QStringLiteral("Удалить выбранное сохранение?"))==QMessageBox::Yes){QJsonArray updated=saveSlots;updated[index]=QJsonValue(QJsonValue::Null);setSlots(updated);}
     }
+    void startBackgroundMusic() {
+        if(muted||musicOpened)return;
+        const QString path=QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("assets/intro.mp3"));
+        if(!QFile::exists(path))return;
+        const std::wstring native=QDir::toNativeSeparators(path).toStdWString();
+        mciSendStringW(L"stop bgm_track",nullptr,0,nullptr);
+        mciSendStringW(L"close bgm_track",nullptr,0,nullptr);
+        const std::wstring open=L"open \""+native+L"\" type mpegvideo alias bgm_track";
+        if(mciSendStringW(open.c_str(),nullptr,0,nullptr)!=0)return;
+        musicOpened=true;
+        musicVolume=250;
+        mciSendStringW(L"setaudio bgm_track volume to 250",nullptr,0,nullptr);
+        mciSendStringW(L"play bgm_track repeat",nullptr,0,nullptr);
+        musicFadeTimer.start();
+    }
     void showSplash() {
         QStringList candidates={QStringLiteral("splash.png"),QStringLiteral("splash.jpg"),QStringLiteral("splash.jpeg")};
         QPixmap pix;
@@ -516,6 +548,7 @@ private:
         });
         splashOverlay->show();
         splashOverlay->raise();
+        startBackgroundMusic();
     }
     void openExitMenu() {
         for(;;) {
