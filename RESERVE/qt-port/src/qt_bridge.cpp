@@ -28,6 +28,7 @@
 #include <algorithm>
 
 extern "C" bool poker_is_valid(int row, int value);
+extern "C" bool poker_row_allows_negative(int row);
 extern "C" bool poker_is_max_value(int row, int value);
 extern "C" bool poker_is_valid_prefix(int row, const char* text);
 extern "C" void poker_recalculate(const int* values, const unsigned char* present, int* output);
@@ -227,7 +228,7 @@ private:
             next.chop(1);
             cells[selectedRow][selectedCol]=next;
         } else if(key=="−"){
-            if(!poker_is_valid(selectedRow,-1))return;
+            if(!poker_row_allows_negative(selectedRow))return;
             next=(old=="-")?QString():QString("-");
             cells[selectedRow][selectedCol]=next;
         } else {
