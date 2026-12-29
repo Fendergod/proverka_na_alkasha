@@ -26,6 +26,11 @@ pub extern "C" fn poker_is_valid(row: c_int, value: c_int) -> bool {
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn poker_row_allows_negative(row: c_int) -> bool {
+    row >= 0 && (row as usize) < ROWS && VALID[row as usize].iter().any(|value| *value < 0)
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn poker_is_max_value(row: c_int, value: c_int) -> bool {
     let maximum = match row {
         6 => 24, 7 => 44, 8 => 36, 9 => 48, 10 => 56,
