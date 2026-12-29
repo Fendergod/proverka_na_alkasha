@@ -21,6 +21,7 @@
 #include <QScrollArea>
 #include <QDateTime>
 #include <QTimer>
+#include <QRegularExpression>
 #include <QFile>
 #include <QDir>
 #include <QFileInfo>
@@ -221,7 +222,8 @@ private:
         for(int p=0;p<4;p++){
             QString name=players[p]->text().trimmed();
             names.append(name);
-            if(!name.isEmpty()&&name.compare(QStringLiteral("ИГРОК-%1").arg(p+1),Qt::CaseInsensitive)!=0)realNames.append(name);
+            static const QRegularExpression defaultPlayerName(QStringLiteral("^игрок-[1-4]$"),QRegularExpression::CaseInsensitiveOption);
+            if(!name.isEmpty()&&!defaultPlayerName.match(name).hasMatch())realNames.append(name);
         }
         QString defaultName=realNames.isEmpty()?QStringLiteral("Партия"):realNames.join("-");
         if(!saveSlots[index].isNull())defaultName=saveSlots[index].toObject().value("name").toString();
