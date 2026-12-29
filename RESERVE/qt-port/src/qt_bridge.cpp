@@ -320,7 +320,7 @@ public:
         right->addStretch(1);stageLay->addWidget(rightPanel,1);
         buildPortraitView();
         stage->setGeometry(root->rect());
-        loadSettings();restoreAutosave();applyTheme();refreshSelection();recalculate();
+        loadSettings();restoreAutosave();applyTheme();setOrientation(portrait);refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
         if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_TEST")!=1)
             QTimer::singleShot(0,this,[this]{showSplash();});
@@ -1051,7 +1051,20 @@ private:
         for(int p=0;p<4&&p<names.size();p++)if(!names[p].toString().isEmpty())players[p]->setText(names[p].toString());
     }
     void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
-    void refreshSelection(){for(int r=0;r<R;r++)for(int c=0;c<C;c++){auto* w=inputs[r][c];if(!w)continue;QString style="CellNormal";QString v=cells[r][c];if(r==selectedRow&&c==selectedCol)style="CellSelected";else if(v=="0")style="CellZero";else if(!v.isEmpty()){bool ok=false;int value=v.toInt(&ok);if(ok&&poker_is_max_value(r,value))style="CellMax";else if(v.startsWith('-'))style="CellNeg";else style="CellPos";}w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);}}
+    void refreshSelection(){
+        auto update=[this](CellLabel* w,int r,int col){
+            if(!w)return;
+            const QString v=cells[r][col];
+            QString style="CellNormal";
+            if(r==selectedRow&&col==selectedCol)style="CellSelected";
+            else if(v=="0")style="CellZero";
+            else if(!v.isEmpty()){bool ok=false;int value=v.toInt(&ok);if(ok&&poker_is_max_value(r,value))style="CellMax";else if(v.startsWith('-'))style="CellNeg";else style="CellPos";}
+            w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);
+        };
+        for(int r=0;r<R;r++)for(int col=0;col<C;col++)update(inputs[r][col],r,col);
+        for(int r=0;r<R;r++)for(int p=0;p<4;p++)update(portraitInputs[r][p],r,p*3+portraitRoundIndex);
+        for(int p=0;p<4;p++)if(portraitNames[p]&&players[p])portraitNames[p]->setText(players[p]->text());
+    }
     void selectCell(int row,int column){
         if(viewOnly)return;
         autoStepTimer.stop();
@@ -1147,8 +1160,25 @@ private:
         int values[R*C]={}; unsigned char present[R*C]={}; int out[C*5+5]={};
         for(int r=0;r<R;r++)for(int c=0;c<C;c++){int i=r*C+c;bool ok=false;values[i]=cells[r][c].toInt(&ok);present[i]=cells[r][c].isEmpty()?0:(ok?1:2);}
         poker_recalculate(values,present,out);
-        for(int c=0;c<C;c++){int b=c*5;schoolLabels[c]->setText(present[c]||present[C+c]||present[2*C+c]||present[3*C+c]||present[4*C+c]||present[5*C+c]?QString::number(out[b]):QString());bonusLabels[c]->setText(out[b+1]?QString::number(out[b+1]):QString());penaltyLabels[c]->setText(out[b+2]?QString::number(out[b+2]):QString());roundLabels[c]->setText(out[b+4]?QString::number(out[b+3]):QString());}
-        for(int p=0;p<4;p++){bool playerActive=false;for(int c=p*3;c<p*3+3;c++)for(int r=0;r<R;r++)playerActive=playerActive||present[r*C+c];totalLabels[p]->setText(playerActive?QString::number(out[C*5+p]):QString());}
+        for(int c=0;c<C;c++){
+            int b=c*5;
+            const QString school=present[c]||present[C+c]||present[2*C+c]||present[3*C+c]||present[4*C+c]||present[5*C+c]?QString::number(out[b]):QString();
+            const QString bonus=out[b+1]?QString::number(out[b+1]):QString();
+            const QString penalty=out[b+2]?QString::number(out[b+2]):QString();
+            const QString round=out[b+4]?QString::number(out[b+3]):QString();
+            if(schoolLabels[c])schoolLabels[c]->setText(school);
+            if(bonusLabels[c])bonusLabels[c]->setText(bonus);
+            if(penaltyLabels[c])penaltyLabels[c]->setText(penalty);
+            if(roundLabels[c])roundLabels[c]->setText(round);
+            if(c%3==portraitRoundIndex){
+                const int p=c/3;
+                if(portraitSchool[p])portraitSchool[p]->setText(school);
+                if(portraitBonus[p])portraitBonus[p]->setText(bonus);
+                if(portraitPenalty[p])portraitPenalty[p]->setText(penalty);
+                if(portraitRound[p])portraitRound[p]->setText(round);
+            }
+        }
+        for(int p=0;p<4;p++){bool playerActive=false;for(int c=p*3;c<p*3+3;c++)for(int r=0;r<R;r++)playerActive=playerActive||present[r*C+c];const QString total=playerActive?QString::number(out[C*5+p]):QString();if(totalLabels[p])totalLabels[p]->setText(total);if(portraitTotal[p])portraitTotal[p]->setText(total);}
         if(out[C*5+4]==1){
             int bestPlayer=-1,bestScore=200;
             for(int p=0;p<4;p++){
@@ -1166,13 +1196,13 @@ protected:
         QMainWindow::resizeEvent(e);
         if(centralWidget()) {
             const QRect area=centralWidget()->rect();
-            constexpr double targetRatio=16.0/9.0;
+            const double targetRatio=portrait?(9.0/16.0):(16.0/9.0);
             int boxW=area.width(),boxH=area.height();
             if(double(boxW)/qMax(1,boxH)>targetRatio) boxW=int(boxH*targetRatio);
             else boxH=int(boxW/targetRatio);
             const int x=(area.width()-boxW)/2;
             const int y=(area.height()-boxH)/2;
-            if(auto* stage=centralWidget()->findChild<QWidget*>("StageFrame")) stage->setGeometry(x,y,boxW,boxH);
+            if(stageFrame){stageFrame->setGeometry(x,y,boxW,boxH);if(portraitView)portraitView->setGeometry(stageFrame->rect());}
         }
         if(leaderCloseButton&&leaderCloseButton->isVisible()&&centralWidget())
             leaderCloseButton->move(qMax(10,centralWidget()->width()-68),14);
