@@ -444,8 +444,18 @@ private:
         };
         topRow->addWidget(keyboardButton);
         portraitRoundButton=addIcon(controls,QStringLiteral("icons_port_round1.png"),[this]{
+            if(viewOnly)return;
+            if(selectedRow>=0&&selectedRow<R&&selectedCol>=0&&selectedCol<C){
+                const QString current=cells[selectedRow][selectedCol].trimmed();
+                if(!current.isEmpty()){
+                    bool ok=false;
+                    const int value=current.toInt(&ok);
+                    if(!ok||!poker_is_valid(selectedRow,value))cells[selectedRow][selectedCol].clear();
+                }
+            }
             portraitRoundIndex=(portraitRoundIndex+1)%3;
-            if(selectedCol>=0)selectedCol=(selectedCol/3)*3+portraitRoundIndex;
+            selectedRow=-1;
+            selectedCol=-1;
             refreshPortraitRound();
             refreshSelection();
             recalculate();
