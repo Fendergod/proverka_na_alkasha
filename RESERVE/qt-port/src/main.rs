@@ -149,6 +149,39 @@ mod tests {
     }
 
     #[test]
+    fn bonus_thresholds_are_strict_and_match_the_original_table() {
+        let cases = [
+            (10, 0), (11, 50), (15, 50), (16, 100), (20, 100),
+            (21, 150), (25, 150), (26, 200), (30, 200), (31, 250),
+            (35, 250), (36, 300), (40, 300), (41, 500),
+        ];
+        for (school, expected_bonus) in cases {
+            let mut values = [0; ROWS * COLS];
+            let mut present = [0; ROWS * COLS];
+            values[0] = school;
+            present[0] = 1;
+            let output = calculate(&values, &present);
+            assert_eq!(output[1], expected_bonus, "school total {school}");
+        }
+    }
+
+    #[test]
+    fn penalty_thresholds_are_inclusive_and_match_the_original_table() {
+        let cases = [
+            (-10, 0), (-11, -50), (-20, -50), (-21, -100),
+            (-30, -100), (-31, -150), (-40, -150), (-41, -200),
+        ];
+        for (school, expected_penalty) in cases {
+            let mut values = [0; ROWS * COLS];
+            let mut present = [0; ROWS * COLS];
+            values[0] = school;
+            present[0] = 1;
+            let output = calculate(&values, &present);
+            assert_eq!(output[2], expected_penalty, "school total {school}");
+        }
+    }
+
+    #[test]
     fn negative_school_penalty_includes_cross_player_penalty() {
         let mut values = [0; ROWS * COLS];
         let mut present = [0; ROWS * COLS];
