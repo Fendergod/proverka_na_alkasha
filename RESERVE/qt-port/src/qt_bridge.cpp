@@ -115,6 +115,7 @@ class PokerWindow final : public QMainWindow {
     int backupSelectedRow=0, backupSelectedCol=0;
     QString backupSessionId;
     QPushButton* leaderCloseButton=nullptr;
+    bool returnToSettingsAfterLeader=false;
 public:
     PokerWindow() {
         setFocusPolicy(Qt::StrongFocus);
@@ -188,14 +189,10 @@ public:
         auto* nav=new QGridLayout();const char* dirs[2][3]={{"↑","←","↓"},{"","→",""}};
         for(int r=0;r<2;r++)for(int c=0;c<3;c++){if(!dirs[r][c][0])continue;auto* b=new QPushButton(QString::fromUtf8(dirs[r][c]),rightPanel);nav->addWidget(b,r,c);QObject::connect(b,&QPushButton::clicked,this,[this,r,c]{if(r==0&&c==0)move(-1,0);else if(r==0&&c==1)move(0,-1);else if(r==0&&c==2)move(1,0);else move(0,1);});}
         right->addLayout(nav);
-        auto* theme=new QPushButton(QStringLiteral("ТЕМА"),rightPanel);right->addWidget(theme);QObject::connect(theme,&QPushButton::clicked,this,[this]{dark=!dark;applyTheme();saveSettings();});
-        auto* step=new QPushButton(QStringLiteral("АВТОПЕРЕХОД"),rightPanel);step->setCheckable(true);right->addWidget(step);QObject::connect(step,&QPushButton::toggled,this,[this](bool on){autoStep=on;saveSettings();});
-        auto* sound=new QPushButton(QStringLiteral("ЗВУК КЛАВИШ"),rightPanel);sound->setCheckable(true);right->addWidget(sound);QObject::connect(sound,&QPushButton::toggled,this,[this](bool on){keySound=on;saveSettings();if(on)playKeySound(true);});
-        auto* save=new QPushButton(QStringLiteral("СЛОТЫ"),rightPanel);right->addWidget(save);QObject::connect(save,&QPushButton::clicked,this,[this]{openSlots(true);});
-        auto* leaders=new QPushButton(QStringLiteral("ТАБЛИЦА ЛИДЕРОВ"),rightPanel);
-        leaders->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 12pt 'Bookman Old Style';border:none;border-radius:8px;padding:10px 12px;");
-        right->addWidget(leaders);QObject::connect(leaders,&QPushButton::clicked,this,[this]{openLeaders();});
-        right->addStretch(1);stageLay->addWidget(rightPanel,1);outer->addWidget(stage);
+        auto* settings=new QPushButton(QStringLiteral("НАСТРОЙКИ"),rightPanel);
+        settings->setStyleSheet("background:#E65100;color:#FFFFFF;font:bold 13pt 'Bookman Old Style';border:none;border-radius:8px;padding:12px;");
+        right->addWidget(settings);QObject::connect(settings,&QPushButton::clicked,this,[this]{openSettings();});
+        right->addStretch(1);stageLay->addWidget(rightPanel,1);
         loadSettings();step->setChecked(autoStep);sound->setChecked(keySound);restoreAutosave();applyTheme();refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
     }
@@ -328,6 +325,49 @@ private:
         if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))
             file.write(QJsonDocument(items).toJson(QJsonDocument::Indented));
     }
+    void openSettings() {
+        QDialog dialog(this);
+        dialog.setWindowTitle(QStringLiteral("Настройки"));
+        dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
+        dialog.setMinimumWidth(520);
+        dialog.setStyleSheet("QDialog{background:#212121;border:3px solid #FFEA00;border-radius:10px;} QLabel{color:#FFEA00;font:bold 18pt 'Bookman Old Style';border:none;} QPushButton{background:#263238;color:#FFFFFF;border:1px solid #FFEA00;border-radius:7px;padding:10px 16px;font:bold 12pt 'Bookman Old Style';}");
+        auto* layout=new QVBoxLayout(&dialog);
+        layout->setContentsMargins(24,20,24,24);
+        layout->setSpacing(10);
+        auto* heading=new QLabel(QStringLiteral("НАСТРОЙКИ"),&dialog);
+        heading->setAlignment(Qt::AlignCenter);
+        layout->addWidget(heading);
+        auto* theme=new QPushButton(dark?QStringLiteral("ТЁМНАЯ ТЕМА: ВКЛ"):QStringLiteral("ТЁМНАЯ ТЕМА: ВЫКЛ"),&dialog);
+        theme->setCheckable(true);theme->setChecked(dark);
+        layout->addWidget(theme);
+        QObject::connect(theme,&QPushButton::toggled,&dialog,[this,theme](bool on){
+            dark=on;theme->setText(on?QStringLiteral("ТЁМНАЯ ТЕМА: ВКЛ"):QStringLiteral("ТЁМНАЯ ТЕМА: ВЫКЛ"));
+            applyTheme();saveSettings();
+        });
+        auto* step=new QPushButton(autoStep?QStringLiteral("АВТОПЕРЕХОД: ВКЛ"):QStringLiteral("АВТОПЕРЕХОД: ВЫКЛ"),&dialog);
+        step->setCheckable(true);step->setChecked(autoStep);layout->addWidget(step);
+        QObject::connect(step,&QPushButton::toggled,&dialog,[this,step](bool on){
+            autoStep=on;step->setText(on?QStringLiteral("АВТОПЕРЕХОД: ВКЛ"):QStringLiteral("АВТОПЕРЕХОД: ВЫКЛ"));saveSettings();
+        });
+        auto* sound=new QPushButton(keySound?QStringLiteral("ЗВУК КЛАВИШ: ВКЛ"):QStringLiteral("ЗВУК КЛАВИШ: ВЫКЛ"),&dialog);
+        sound->setCheckable(true);sound->setChecked(keySound);layout->addWidget(sound);
+        QObject::connect(sound,&QPushButton::toggled,&dialog,[this,sound](bool on){
+            keySound=on;sound->setText(on?QStringLiteral("ЗВУК КЛАВИШ: ВКЛ"):QStringLiteral("ЗВУК КЛАВИШ: ВЫКЛ"));saveSettings();if(on)playKeySound(true);
+        });
+        auto* saves=new QPushButton(QStringLiteral("СОХРАНИТЬ ПАРТИЮ"),&dialog);layout->addWidget(saves);
+        QObject::connect(saves,&QPushButton::clicked,&dialog,[this]{openSlots(true);});
+        auto* load=new QPushButton(QStringLiteral("ЗАГРУЗИТЬ ПАРТИЮ"),&dialog);layout->addWidget(load);
+        QObject::connect(load,&QPushButton::clicked,&dialog,[this]{openSlots(false);});
+        auto* leaders=new QPushButton(QStringLiteral("ТАБЛИЦА ЛИДЕРОВ"),&dialog);layout->addWidget(leaders);
+        QObject::connect(leaders,&QPushButton::clicked,&dialog,[this,&dialog]{
+            returnToSettingsAfterLeader=true;
+            dialog.accept();
+            openLeaders();
+        });
+        auto* close=new QPushButton(QStringLiteral("ЗАКРЫТЬ"),&dialog);layout->addWidget(close);
+        QObject::connect(close,&QPushButton::clicked,&dialog,&QDialog::accept);
+        dialog.exec();
+    }
     void openLeaders() {
         QDialog dialog(this);
         dialog.setWindowTitle(QStringLiteral("Таблица лидеров"));
@@ -452,6 +492,7 @@ private:
         if(leaderCloseButton)leaderCloseButton->hide();
         refreshSelection();recalculate();
         finishTimer.stop();pendingLeaderPlayer=-1;pendingLeaderScore=0;
+        if(returnToSettingsAfterLeader){returnToSettingsAfterLeader=false;QTimer::singleShot(0,this,[this]{openSettings();});}
     }
     void deleteLeader(int index) {
         QJsonArray items=getLeaders();
