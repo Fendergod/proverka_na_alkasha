@@ -1003,7 +1003,15 @@ private:
         },[this]{
             toggleMute();
         },[this]{
-            openSettings();
+            const bool loaded=openSettings();
+            if((loaded||viewOnly)&&splashOverlay){
+                stopBackgroundMusic();
+                splashOverlay->hide();
+                splashOverlay->deleteLater();
+                splashOverlay=nullptr;
+                if(centralWidget())centralWidget()->show();
+                setFocus(Qt::OtherFocusReason);
+            }
         });
         splashOverlay->setMuted(muted);
         splashOverlay->show();
@@ -1075,8 +1083,9 @@ private:
         if(file.open(QIODevice::WriteOnly|QIODevice::Truncate))
             file.write(QJsonDocument(items).toJson(QJsonDocument::Indented));
     }
-    void openSettings() {
-        if(viewOnly)return;
+    bool openSettings() {
+        if(viewOnly)return false;
+        bool loadedGame=false;
         QDialog dialog(this);
         dialog.setWindowTitle(QStringLiteral("Настройки"));
         dialog.setWindowFlags(Qt::Dialog|Qt::FramelessWindowHint);
@@ -1102,7 +1111,7 @@ private:
         load->setMinimumHeight(52);load->setCursor(Qt::PointingHandCursor);
         load->setStyleSheet("background:#6A1B9A;color:#FFFFFF;font:bold 16pt 'Bookman Old Style';border:none;border-radius:8px;padding:10px 24px;");
         layout->addWidget(load);
-        QObject::connect(load,&QPushButton::clicked,&dialog,[this,&dialog]{dialog.accept();QTimer::singleShot(0,this,[this]{openSlots(false);});});
+        QObject::connect(load,&QPushButton::clicked,&dialog,[this,&dialog,&loadedGame]{dialog.accept();loadedGame=openSlots(false);});
 
         auto updatePair=[](QLabel* left,QLabel* right,bool state){
             const QString active=QStringLiteral("color:#FFEA00;font:bold 13pt 'Bookman Old Style';border:none;");
@@ -1140,6 +1149,7 @@ private:
             if(!hasViewBackup)returnToSettingsAfterLeader=false;
         });
         dialog.exec();
+        return loadedGame;
     }
     void openLeaders() {
         QDialog dialog(this);
