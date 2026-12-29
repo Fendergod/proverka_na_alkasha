@@ -192,8 +192,6 @@ private:
         settings.insert("auto_step",autoStep);
         settings.insert("key_sound",keySound);
         settings.insert("orientation",settings.value("orientation").toString("landscape"));
-        settings.insert("auto_step",settings.value("auto_step").toBool(false));
-        settings.insert("key_sound",settings.value("key_sound").toBool(false));
         const QString path=settingsPath();QDir().mkpath(QFileInfo(path).absolutePath());
         QFile out(path);if(out.open(QIODevice::WriteOnly|QIODevice::Truncate))out.write(QJsonDocument(settings).toJson(QJsonDocument::Indented));
     }
