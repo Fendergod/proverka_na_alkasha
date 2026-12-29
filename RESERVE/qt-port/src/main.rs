@@ -1,3 +1,5 @@
+#![windows_subsystem = "windows"]
+
 use std::ffi::{c_char, c_int, CStr};
 
 const ROWS: usize = 16;
