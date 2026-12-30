@@ -216,14 +216,16 @@ protected:
                    <<QPointF(c.x()+unit*.08,c.y()+unit*.27)
                    <<QPointF(c.x()-unit*.10,c.y()+unit*.10)
                    <<QPointF(c.x()-unit*.25,c.y()+unit*.10);
-            p.setPen(Qt::NoPen);p.setBrush(fg);p.drawPolygon(speaker);
-            p.setPen(QPen(fg,2.0,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(fg,4.0,Qt::SolidLine,Qt::RoundCap,Qt::MiterJoin));
+            p.setBrush(Qt::NoBrush);p.drawPolygon(speaker);
+            p.setPen(QPen(fg,2.8,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);
             if(on){
-                p.drawArc(QRectF(c.x()-unit*.02,c.y()-unit*.22,unit*.38,unit*.44),-55*16,110*16);
-                p.drawArc(QRectF(c.x()-unit*.04,c.y()-unit*.34,unit*.60,unit*.68),-55*16,110*16);
+                p.drawArc(QRectF(c.x()+unit*.03,c.y()-unit*.22,unit*.34,unit*.44),-55*16,110*16);
+                p.drawArc(QRectF(c.x()+unit*.00,c.y()-unit*.34,unit*.52,unit*.68),-55*16,110*16);
             }else{
-                p.setPen(QPen(QColor("#D50000"),3.0,Qt::SolidLine,Qt::RoundCap));
-                p.drawLine(QPointF(c.x()-unit*.28,c.y()-unit*.30),QPointF(c.x()+unit*.32,c.y()+unit*.30));
+                p.setPen(QPen(QColor("#FF5252"),3.0,Qt::SolidLine,Qt::RoundCap));
+                p.drawLine(QPointF(c.x()+unit*.17,c.y()-unit*.13),QPointF(c.x()+unit*.36,c.y()+unit*.13));
+                p.drawLine(QPointF(c.x()+unit*.17,c.y()+unit*.13),QPointF(c.x()+unit*.36,c.y()-unit*.13));
             }
         }else{
             if(on){
