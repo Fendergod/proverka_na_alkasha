@@ -42,6 +42,19 @@ try {
     Start-Sleep -Milliseconds 500
     Save-DesktopShot (Join-Path $out "original-splash.png")
 
+    # Capture the actual settings dialog from the splash-screen gear control.
+    [PokerReferenceNative]::SetCursorPos(972, 716) | Out-Null
+    [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 80
+    [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Seconds 1
+    Save-DesktopShot (Join-Path $out "original-settings.png")
+    [PokerReferenceNative]::SetCursorPos(980, 35) | Out-Null
+    [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 80
+    [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 500
+
     $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     [PokerReferenceNative]::SetCursorPos([int]($bounds.Width / 2), [int]($bounds.Height / 2)) | Out-Null
     [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
@@ -50,7 +63,15 @@ try {
     Start-Sleep -Seconds 3
     Save-DesktopShot (Join-Path $out "original-game.png")
 
-    foreach ($name in @("original-splash.png", "original-game.png")) {
+    # Capture the original exit/menu dialog opened by the power icon.
+    [PokerReferenceNative]::SetCursorPos(145, 128) | Out-Null
+    [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 80
+    [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Seconds 1
+    Save-DesktopShot (Join-Path $out "original-exit-menu.png")
+
+    foreach ($name in @("original-splash.png", "original-game.png", "original-settings.png", "original-exit-menu.png")) {
         $shot = Get-Item (Join-Path $out $name)
         if ($shot.Length -lt 20000) { throw "Reference screenshot is unexpectedly small: $name" }
         Write-Host "$name captured: $($shot.Length) bytes"
