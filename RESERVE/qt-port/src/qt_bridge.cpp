@@ -655,7 +655,7 @@ private:
             b->setFlat(true);
             b->setCursor(Qt::PointingHandCursor);
             b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+file));
-            b->setIconSize(QSize(48,48));
+            b->setIconSize(QSize(72,72));
             b->setStyleSheet("QPushButton{background:transparent;border:0;padding:0;}");
             QObject::connect(b,&QPushButton::clicked,this,[action]{if(action)action();});
             return b;
