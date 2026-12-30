@@ -901,8 +901,14 @@ private:
         const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
         const QString labelFg=dark?QStringLiteral("#FFEA00"):QStringLiteral("#000000");
         const QString labelBorder=dark?QStringLiteral("#FFFFFF"):QStringLiteral("#37474F");
-        if(portraitRoundTitle)portraitRoundTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;font:bold %3pt \"Bookman Old Style\";border:1px solid %4;padding:0px;").arg(labelBg,labelFg).arg(roundPoint).arg(labelBorder));
-        if(portraitGameTitle)portraitGameTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;font:bold %3pt \"Bookman Old Style\";border:1px solid %4;padding:0px;").arg(labelBg,labelFg).arg(gamePoint).arg(labelBorder));
+        if(portraitRoundTitle){
+            portraitRoundTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;border:1px solid %3;padding:0px;").arg(labelBg,labelFg,labelBorder));
+            portraitRoundTitle->setFont(QFont(QStringLiteral("Bookman Old Style"),roundPoint,QFont::Bold));
+        }
+        if(portraitGameTitle){
+            portraitGameTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;border:1px solid %3;padding:0px;").arg(labelBg,labelFg,labelBorder));
+            portraitGameTitle->setFont(QFont(QStringLiteral("Bookman Old Style"),gamePoint,QFont::Bold));
+        }
     }
     void updateStageGeometry(){
         if(!centralWidget()||!stageFrame)return;
