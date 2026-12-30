@@ -285,6 +285,7 @@ class ImagePadButton final : public QWidget {
     std::function<void()> onDoubleClick;
     bool highlighted=false;
     bool borderEnabled=true;
+    bool keepAspect=true;
     static QPixmap trimmed(const QPixmap& source){
         if(source.isNull())return source;
         const QImage img=source.toImage().convertToFormat(QImage::Format_ARGB32);
@@ -299,8 +300,8 @@ class ImagePadButton final : public QWidget {
         return source;
     }
 public:
-    ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr,bool trim=true)
-        :QWidget(parent),image(path),onClick(std::move(callback)){
+    ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr,bool trim=true,bool keepAspectRatio=true)
+        :QWidget(parent),image(path),onClick(std::move(callback)),keepAspect(keepAspectRatio){
         if(trim)image=trimmed(image);
         setMinimumSize(0,0);
         setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
@@ -315,8 +316,12 @@ protected:
         QPainter painter(this);
         painter.setRenderHint(QPainter::SmoothPixmapTransform,true);
         if(!image.isNull()){
-            const QPixmap scaled=image.scaled(size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
-            painter.drawPixmap((width()-scaled.width())/2,(height()-scaled.height())/2,scaled);
+            if(keepAspect){
+                const QPixmap scaled=image.scaled(size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
+                painter.drawPixmap((width()-scaled.width())/2,(height()-scaled.height())/2,scaled);
+            }else{
+                painter.drawPixmap(rect(),image);
+            }
         }
         if(borderEnabled){
             painter.setPen(QPen(QColor("#1C1E22"),1));
@@ -746,8 +751,10 @@ private:
         auto* bg=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/left_full2.png"),controls);
         controlGrid->addWidget(bg,0,0,23,1);
         for(int r=0;r<23;r++)controlGrid->setRowStretch(r,r==0?13:r==1?9:10);
-        auto addIcon=[this](QWidget* parent,const QString& file,std::function<void()> action){
-            return new ImagePadButton(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+file,action,parent);
+        auto addIcon=[this](QWidget* parent,const QString& file,std::function<void()> action,bool keepAspect=true){
+            auto* button=new ImagePadButton(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+file,action,parent,true,keepAspect);
+            button->setBorder(false);
+            return button;
         };
         auto* top=new QWidget(controls);
         auto* topRow=new QHBoxLayout(top);
@@ -819,8 +826,8 @@ private:
         auto* topRightLayout=new QHBoxLayout(topRight);
         topRightLayout->setContentsMargins(0,5,0,4);
         topRightLayout->setSpacing(2);
-        auto* portraitReset=addIcon(topRight,QStringLiteral("icons_port_reset1.png"),[this]{if(!viewOnly)resetGame();});
-        auto* portraitExit=addIcon(topRight,QStringLiteral("icons_port_exit1.png"),[this]{if(!viewOnly)openExitMenu();});
+        auto* portraitReset=addIcon(topRight,QStringLiteral("icons_port_reset1.png"),[this]{if(!viewOnly)resetGame();},false);
+        auto* portraitExit=addIcon(topRight,QStringLiteral("icons_port_exit1.png"),[this]{if(!viewOnly)openExitMenu();},false);
         topRightLayout->addWidget(portraitReset,1);
         topRightLayout->addWidget(portraitExit,1);
         grid->addWidget(topRight,0,0,1,4);
