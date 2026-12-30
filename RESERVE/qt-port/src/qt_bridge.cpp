@@ -455,6 +455,7 @@ class PokerWindow final : public QMainWindow {
     QWidget* landscapePanel=nullptr;
     QWidget* portraitView=nullptr;
     QGridLayout* portraitGrid=nullptr;
+    QGridLayout* portraitControlGrid=nullptr;
     QWidget* portraitKeyboard=nullptr;
     QWidget* portraitRulesOverlay=nullptr;
     StretchImage* portraitRulesImage=nullptr;
@@ -643,6 +644,7 @@ private:
         controls->setMinimumWidth(0);
         controls->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
         auto* controlGrid=new QGridLayout(controls);
+        portraitControlGrid=controlGrid;
         controlGrid->setContentsMargins(0,0,0,0);
         controlGrid->setSpacing(0);
         auto* bg=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_left_full2.png"),controls);
@@ -879,6 +881,10 @@ private:
         const int headerHeight=int(boxH*0.104);
         portraitGrid->setRowMinimumHeight(0,int(headerHeight*0.64));
         portraitGrid->setRowMinimumHeight(1,int(headerHeight*0.36));
+        if(portraitControlGrid){
+            portraitControlGrid->setRowMinimumHeight(0,int(headerHeight*0.64));
+            portraitControlGrid->setRowMinimumHeight(1,int(headerHeight*0.36));
+        }
         const int sampleWidth=qMax(22,int(boxW*0.52/4.0));
         const int sampleHeight=qMax(15,int(boxH*0.89/21.0));
         const int cellPoint=qMax(10,qMin(22,int(qMin(sampleWidth*0.44,sampleHeight*0.68))));
