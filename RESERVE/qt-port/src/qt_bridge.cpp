@@ -223,37 +223,43 @@ protected:
         const qreal unit=qMin(width(),height());
         const QPointF c=QPointF(width()/2.0,height()/2.0);
         if(kind=="sound"){
+            const qreal scale=unit*.92;
+            const qreal sx=c.x()-scale*.09;
             QPolygonF speaker;
-            speaker<<QPointF(c.x()-unit*.25,c.y()-unit*.10)
-                   <<QPointF(c.x()-unit*.10,c.y()-unit*.10)
-                   <<QPointF(c.x()+unit*.08,c.y()-unit*.27)
-                   <<QPointF(c.x()+unit*.08,c.y()+unit*.27)
-                   <<QPointF(c.x()-unit*.10,c.y()+unit*.10)
-                   <<QPointF(c.x()-unit*.25,c.y()+unit*.10);
-            p.setPen(QPen(fg,4.0,Qt::SolidLine,Qt::RoundCap,Qt::MiterJoin));
-            p.setBrush(Qt::NoBrush);p.drawPolygon(speaker);
-            p.setPen(QPen(fg,2.8,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);
+            speaker<<QPointF(sx-scale*.32,c.y()-scale*.16)
+                   <<QPointF(sx-scale*.14,c.y()-scale*.16)
+                   <<QPointF(sx+scale*.08,c.y()-scale*.36)
+                   <<QPointF(sx+scale*.08,c.y()+scale*.36)
+                   <<QPointF(sx-scale*.14,c.y()+scale*.16)
+                   <<QPointF(sx-scale*.32,c.y()+scale*.16);
+            p.setPen(QPen(fg,4.5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+            p.setBrush(Qt::NoBrush);
+            p.drawPolygon(speaker);
             if(on){
-                p.drawArc(QRectF(c.x()+unit*.03,c.y()-unit*.22,unit*.34,unit*.44),-55*16,110*16);
-                p.drawArc(QRectF(c.x()+unit*.00,c.y()-unit*.34,unit*.52,unit*.68),-55*16,110*16);
+                p.drawArc(QRectF(c.x()-scale*.05,c.y()-scale*.22,scale*.34,scale*.44),-800,1600);
+                p.drawArc(QRectF(c.x()-scale*.02,c.y()-scale*.36,scale*.50,scale*.72),-800,1600);
             }else{
-                p.setPen(QPen(QColor("#FF5252"),3.0,Qt::SolidLine,Qt::RoundCap));
-                p.drawLine(QPointF(c.x()+unit*.17,c.y()-unit*.13),QPointF(c.x()+unit*.36,c.y()+unit*.13));
-                p.drawLine(QPointF(c.x()+unit*.17,c.y()+unit*.13),QPointF(c.x()+unit*.36,c.y()-unit*.13));
+                p.setPen(QPen(QColor("#FF5252"),4.5,Qt::SolidLine,Qt::RoundCap));
+                const qreal xr=scale*.13;
+                const qreal xc=sx+scale*.34;
+                p.drawLine(QPointF(xc-xr,c.y()-xr),QPointF(xc+xr,c.y()+xr));
+                p.drawLine(QPointF(xc-xr,c.y()+xr),QPointF(xc+xr,c.y()-xr));
             }
         }else{
-            if(on){
-                p.setPen(Qt::NoPen);p.setBrush(fg);p.drawEllipse(c,unit*.24,unit*.24);
-                p.setBrush(bg);p.drawEllipse(QPointF(c.x()+unit*.12,c.y()-unit*.12),unit*.22,unit*.22);
-            }else{
-                p.setPen(QPen(fg,2.0));p.setBrush(QColor("#FFCA28"));p.drawEllipse(c,unit*.15,unit*.15);
-                p.setPen(QPen(fg,2.0,Qt::SolidLine,Qt::RoundCap));
-                for(int i=0;i<8;i++){
-                    const qreal a=i*3.141592653589793/4.0;
-                    p.drawLine(QPointF(c.x()+std::cos(a)*unit*.24,c.y()+std::sin(a)*unit*.24),
-                               QPointF(c.x()+std::cos(a)*unit*.34,c.y()+std::sin(a)*unit*.34));
-                }
+            const QColor color=dark?QColor("#FFFFFF"):QColor("#FFEA00");
+            p.setPen(QPen(color,4.5,Qt::SolidLine,Qt::RoundCap));
+            p.setBrush(dark?QBrush(Qt::NoBrush):QBrush(color));
+            const qreal scale=unit*.78;
+            const qreal inner=scale*.16;
+            const qreal outer=scale*.36;
+            const qreal tooth=scale*.48;
+            for(int i=0;i<8;i++){
+                const qreal a=i*3.141592653589793/4.0;
+                p.drawLine(QPointF(c.x()+std::cos(a)*outer,c.y()+std::sin(a)*outer),
+                           QPointF(c.x()+std::cos(a)*tooth,c.y()+std::sin(a)*tooth));
             }
+            p.drawEllipse(c,outer,outer);
+            p.drawEllipse(c,inner,inner);
         }
     }
 };
