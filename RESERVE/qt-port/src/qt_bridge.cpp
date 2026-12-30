@@ -1622,7 +1622,7 @@ private:
     void resetGame(){saveState();sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");for(auto& row:cells)for(auto& v:row)v.clear();selectedRow=-1;selectedCol=-1;replaceOnType=false;refreshSelection();recalculate();saveAutosave();}
     void setLeaderGlow(QWidget* widget,bool active){
         if(!widget)return;
-        if(auto* name=qobject_cast<AutoFitLineEdit*>(widget)){
+        if(auto* name=dynamic_cast<AutoFitLineEdit*>(widget)){
             name->setDarkMode(dark);
             name->setLeader(active);
             return;
