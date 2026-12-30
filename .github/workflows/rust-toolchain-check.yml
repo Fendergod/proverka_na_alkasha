@@ -99,7 +99,6 @@ jobs:
       - name: Smoke-test rendered Qt game window
         shell: pwsh
         run: |
-          $env:POKER_QT_FONT_DIAGNOSTICS = "1"
           $env:POKER_QT_SMOKE_TEST = "1"
           $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path dist).Path "qt-smoke.png")
           Push-Location dist
@@ -206,7 +205,6 @@ jobs:
             dist/qt-smoke-splash.png
             dist/qt-smoke-standalone.png
             dist/qt-smoke-result.txt
-            dist/font-diagnostics.txt
             original-reference/*.png
       - name: Upload standalone Windows EXE
         uses: actions/upload-artifact@v4
