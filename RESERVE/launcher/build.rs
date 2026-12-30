@@ -1,5 +1,5 @@
 use sha2::{Digest, Sha256};
-use std::{env, fs, path::PathBuf};
+use std::{env, fs, path::PathBuf, process::Command};
 
 fn main() {
     let source = env::var("POKER_PAYLOAD_ZIP")
@@ -15,4 +15,22 @@ fn main() {
     println!("cargo:rustc-env=POKER_PAYLOAD_SHA256={hash}");
     println!("cargo:rerun-if-env-changed=POKER_PAYLOAD_ZIP");
     println!("cargo:rerun-if-changed={source}");
+    let icon = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap())
+        .join("../reference/assets/dice.ico");
+    let rc_file = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR is missing"))
+        .join("poker_app_icon.rc");
+    let res_file = rc_file.with_extension("res");
+    let icon_path = icon.display().to_string().replace('\\', "/");
+    fs::write(&rc_file, format!("IDI_ICON1 ICON \"{}\"\n", icon_path))
+        .expect("failed to write Windows icon resource script");
+    let status = Command::new("rc.exe")
+        .arg("/nologo")
+        .arg(format!("/fo{}", res_file.display()))
+        .arg(&rc_file)
+        .status()
+        .expect("Windows resource compiler rc.exe is required");
+    assert!(status.success(), "failed to compile the original application icon");
+    println!("cargo:rustc-link-arg={}", res_file.display());
+    println!("cargo:rerun-if-changed={}", icon.display());
+
 }
