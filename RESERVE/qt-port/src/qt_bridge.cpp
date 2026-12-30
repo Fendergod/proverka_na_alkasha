@@ -938,7 +938,7 @@ private:
             fitPortraitFonts();
             return;
         }
-        if(landscapeGrid)landscapeGrid->setColumnMinimumWidth(0,qRound(boxH*0.303));
+        if(landscapeGrid)landscapeGrid->setColumnMinimumWidth(0,qRound(boxH*0.3021));
         // Landscape uses the original fixed QSS font sizes and row stretches.
     }
     void fitPortraitFonts(){
