@@ -65,26 +65,45 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --disable-pip-version-check aqtinstall
-          aqt install-qt windows desktop 6.12.1 win64_msvc2022_64 --outputdir C:\Qt
+          aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 --outputdir C:\Qt
       - name: Build Rust application with Qt Widgets interface
         shell: pwsh
         env:
-          QT_DIR: C:\Qt\6.12.1\msvc2022_64
+          QT_DIR: C:\Qt\6.8.3\msvc2022_64
         run: cargo build --release --manifest-path RESERVE/qt-port/Cargo.toml
       - name: Run Rust Qt port logic tests
         shell: pwsh
         env:
-          QT_DIR: C:\Qt\6.12.1\msvc2022_64
+          QT_DIR: C:\Qt\6.8.3\msvc2022_64
         run: cargo test --manifest-path RESERVE/qt-port/Cargo.toml
       - name: Package Qt runtime and original assets
         shell: pwsh
         env:
-          QT_DIR: C:\Qt\6.12.1\msvc2022_64
+          QT_DIR: C:\Qt\6.8.3\msvc2022_64
         run: |
           New-Item -ItemType Directory -Force -Path dist\assets | Out-Null
           Copy-Item RESERVE\qt-port\target\release\poker-offline-qt.exe dist\poker-offline-qt.exe
           Copy-Item RESERVE\reference\assets\* dist\assets -Recurse -Force
           & "$env:QT_DIR\bin\windeployqt.exe" --release --compiler-runtime --no-translations dist\poker-offline-qt.exe
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/extremecoders-re/pyinstxtractor/master/pyinstxtractor.py" -OutFile pyinstxtractor.py
+          $env:PYTHONIOENCODING = "utf-8"
+          $env:PYTHONUTF8 = "1"
+          python pyinstxtractor.py "RESERVE/Покер Офлайн-original.exe"
+          $extracted = Join-Path (Get-Location) "Покер Офлайн-original.exe_extracted"
+          $qtRoot = Get-ChildItem -Path $extracted -Directory -Recurse -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -eq "Qt6" -and (Test-Path (Join-Path $_.FullName "bin\Qt6Core.dll"))
+          } | Select-Object -First 1
+          if (!$qtRoot) { throw "Original Qt 6.12.1 runtime was not found inside the reference executable." }
+          Write-Host "Using original Qt runtime: $((Get-Item (Join-Path $qtRoot.FullName 'bin\Qt6Core.dll')).VersionInfo.FileVersion)"
+          Get-ChildItem (Join-Path $qtRoot.FullName "bin") -Filter "*.dll" -File | Copy-Item -Destination dist -Force
+          foreach ($folder in @("plugins", "translations", "resources")) {
+            $source = Join-Path $qtRoot.FullName $folder
+            if (Test-Path $source) {
+              $destination = Join-Path (Resolve-Path dist).Path $folder
+              if (Test-Path $destination) { Remove-Item $destination -Recurse -Force }
+              Copy-Item $source $destination -Recurse -Force
+            }
+          }
           Compress-Archive -Path dist\* -DestinationPath poker-payload.zip -CompressionLevel Optimal
       - name: Build standalone single-file EXE
         shell: pwsh
