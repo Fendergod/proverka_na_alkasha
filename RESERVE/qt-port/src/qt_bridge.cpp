@@ -729,9 +729,8 @@ private:
         for(int r=0;r<23;r++)grid->setRowStretch(r,r==0?13:r==1?9:10);
         auto* topRight=new QWidget(table);
         auto* topRightLayout=new QHBoxLayout(topRight);
-        topRightLayout->setContentsMargins(0,0,0,0);
+        topRightLayout->setContentsMargins(0,5,0,4);
         topRightLayout->setSpacing(2);
-        topRightLayout->addStretch(1);
         auto* portraitReset=addIcon(topRight,QStringLiteral("icons_port_reset1.png"),[this]{if(!viewOnly)resetGame();});
         portraitReset->setIconSize(QSize(96,26));
         portraitReset->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
