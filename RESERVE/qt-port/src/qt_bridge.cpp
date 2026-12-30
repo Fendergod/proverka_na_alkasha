@@ -454,6 +454,7 @@ class PokerWindow final : public QMainWindow {
     QWidget* stageFrame=nullptr;
     QWidget* landscapePanel=nullptr;
     QWidget* portraitView=nullptr;
+    QGridLayout* portraitGrid=nullptr;
     QWidget* portraitKeyboard=nullptr;
     QWidget* portraitRulesOverlay=nullptr;
     StretchImage* portraitRulesImage=nullptr;
@@ -719,6 +720,7 @@ private:
         table->setMinimumWidth(0);
         table->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
         auto* grid=new QGridLayout(table);
+        portraitGrid=grid;
         grid->setContentsMargins(0,0,0,0);
         grid->setSpacing(1);
         for(int p=0;p<4;p++)grid->setColumnStretch(p,13);
@@ -756,7 +758,7 @@ private:
                 for(int p=0;p<4;p++){
                     auto* cell=new CellLabel(table);
                     cell->setObjectName("CellNormal");
-                    cell->setStyleSheet("font: 11pt Impact; padding: 0px;");
+                    cell->setStyleSheet("padding:0px;");
                     portraitInputs[dataRow][p]=cell;
                     cell->clicked=[this,dataRow,p]{selectCell(dataRow,p*3+portraitRoundIndex);};
                     cell->doubleClicked=[this,dataRow,p]{cycleStreetCell(dataRow,p*3+portraitRoundIndex);};
@@ -768,7 +770,7 @@ private:
                     cell->setAlignment(Qt::AlignCenter);
                     const char* style=rr==6?"CalcSchool":rr==17?"CalcBonusCell":rr==18?"CalcPenalty":"CalcBlack";
                     cell->setObjectName(style);
-                    cell->setStyleSheet("font: 9pt Impact; padding: 0px;");
+                    cell->setStyleSheet("padding:0px;");
                     if(rr==6)portraitSchool[p]=cell;
                     else if(rr==17)portraitBonus[p]=cell;
                     else if(rr==18)portraitPenalty[p]=cell;
@@ -844,6 +846,33 @@ private:
         portraitKeyboard->setGeometry((portraitView->width()-w)/2,(portraitView->height()-h)/2,w,h);
         portraitKeyboard->raise();
     }
+    void fitPortraitFonts(){
+        if(!portrait||!stageFrame||!portraitGrid)return;
+        const int boxW=stageFrame->width(),boxH=stageFrame->height();
+        if(boxW<=0||boxH<=0)return;
+        const int headerHeight=int(boxH*0.104);
+        portraitGrid->setRowMinimumHeight(0,int(headerHeight*0.64));
+        portraitGrid->setRowMinimumHeight(1,int(headerHeight*0.36));
+        const int sampleWidth=qMax(22,int(boxW*0.52/4.0));
+        const int sampleHeight=qMax(15,int(boxH*0.89/21.0));
+        const int cellPoint=qMax(10,qMin(22,int(qMin(sampleWidth*0.44,sampleHeight*0.68))));
+        const int bonusPoint=qMax(9,qMin(20,int(cellPoint*0.9)));
+        const int roundPoint=qMax(13,qMin(21,int(sampleHeight*0.72)));
+        const int gamePoint=qMax(16,qMin(26,int(sampleHeight*0.9)));
+        const QFont cellFont(QStringLiteral("Impact"),cellPoint);
+        const QFont bonusFont(QStringLiteral("Impact"),bonusPoint);
+        for(auto& row:portraitInputs)for(auto* cell:row)if(cell)cell->setFont(cellFont);
+        for(auto* cell:portraitSchool)if(cell)cell->setFont(cellFont);
+        for(auto* cell:portraitRound)if(cell)cell->setFont(cellFont);
+        for(auto* cell:portraitTotal)if(cell)cell->setFont(cellFont);
+        for(auto* cell:portraitBonus)if(cell)cell->setFont(bonusFont);
+        for(auto* cell:portraitPenalty)if(cell)cell->setFont(bonusFont);
+        const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
+        const QString labelFg=dark?QStringLiteral("#FFEA00"):QStringLiteral("#000000");
+        const QString labelBorder=dark?QStringLiteral("#FFFFFF"):QStringLiteral("#37474F");
+        if(portraitRoundTitle)portraitRoundTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;font:bold %3pt \"Bookman Old Style\";border:1px solid %4;padding:0px;").arg(labelBg,labelFg).arg(roundPoint).arg(labelBorder));
+        if(portraitGameTitle)portraitGameTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;font:bold %3pt \"Bookman Old Style\";border:1px solid %4;padding:0px;").arg(labelBg,labelFg).arg(gamePoint).arg(labelBorder));
+    }
     void updateStageGeometry(){
         if(!centralWidget()||!stageFrame)return;
         const QRect area=centralWidget()->rect();
@@ -855,6 +884,7 @@ private:
         const int y=(area.height()-boxH)/2;
         stageFrame->setGeometry(x,y,boxW,boxH);
         if(portraitView)portraitView->setGeometry(stageFrame->rect());
+        fitPortraitFonts();
         fitPortraitKeyboard();
         fitPortraitRulesOverlay();
     }
@@ -1551,11 +1581,7 @@ private:
         if(stageFrame)stageFrame->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));
         for(auto* name:players)if(name)name->setDarkMode(dark);
         for(auto* name:portraitNames)if(name)name->setDarkMode(dark);
-        const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
-        const QString labelFg=dark?QStringLiteral("#FFEA00"):QStringLiteral("#000000");
-        const QString labelBorder=dark?QStringLiteral("#FFFFFF"):QStringLiteral("#37474F");
-        if(portraitRoundTitle)portraitRoundTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;font:bold 16pt \"Bookman Old Style\";border:1px solid %3;padding:0px;").arg(labelBg,labelFg,labelBorder));
-        if(portraitGameTitle)portraitGameTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;font:bold 21pt \"Bookman Old Style\";border:1px solid %3;padding:0px;").arg(labelBg,labelFg,labelBorder));
+        fitPortraitFonts();
         refreshSelection();
     }
     void refreshSelection(){
