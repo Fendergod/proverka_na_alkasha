@@ -760,7 +760,13 @@ private:
                     cell->setObjectName("CellNormal");
                     cell->setStyleSheet("padding:0px;");
                     portraitInputs[dataRow][p]=cell;
-                    cell->clicked=[this,dataRow,p]{selectCell(dataRow,p*3+portraitRoundIndex);};
+                    cell->clicked=[this,dataRow,p]{
+                        selectCell(dataRow,p*3+portraitRoundIndex);
+                        if(!portraitKeyboardLocked&&portraitKeyboard&&portraitKeyboard->isHidden()){
+                            portraitKeyboard->show();
+                            fitPortraitKeyboard();
+                        }
+                    };
                     cell->doubleClicked=[this,dataRow,p]{cycleStreetCell(dataRow,p*3+portraitRoundIndex);};
                     grid->addWidget(cell,gr,p);
                 }
