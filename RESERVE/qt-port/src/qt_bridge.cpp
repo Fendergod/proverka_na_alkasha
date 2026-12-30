@@ -637,8 +637,8 @@ private:
         portraitView=new QWidget(stageFrame);
         portraitView->setObjectName("PortraitPanel");
         auto* outer=new QHBoxLayout(portraitView);
-        outer->setContentsMargins(0,0,0,0);
-        outer->setSpacing(1);
+        outer->setContentsMargins(2,2,2,2);
+        outer->setSpacing(0);
         auto* controls=new QWidget(portraitView);
         controls->setMinimumWidth(0);
         controls->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
@@ -660,8 +660,8 @@ private:
         };
         auto* top=new QWidget(controls);
         auto* topRow=new QHBoxLayout(top);
-        topRow->setContentsMargins(2,2,2,2);
-        topRow->setSpacing(1);
+        topRow->setContentsMargins(4,4,4,4);
+        topRow->setSpacing(0);
         auto* keyboardButton=static_cast<DoubleClickButton*>(addIcon(controls,QStringLiteral("icons_port_kbd.png"),[this]{
             if(viewOnly||!portraitKeyboard)return;
             if(portraitKeyboardLocked){
@@ -722,7 +722,7 @@ private:
         auto* grid=new QGridLayout(table);
         portraitGrid=grid;
         grid->setContentsMargins(0,0,0,0);
-        grid->setSpacing(1);
+        grid->setSpacing(0);
         for(int p=0;p<4;p++)grid->setColumnStretch(p,13);
         for(int r=0;r<23;r++)grid->setRowStretch(r,r==0?13:r==1?9:10);
         auto* topRight=new QWidget(table);
