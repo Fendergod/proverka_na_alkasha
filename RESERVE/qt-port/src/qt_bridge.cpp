@@ -223,14 +223,35 @@ protected:
 };
 
 class AutoFitLineEdit final : public QLineEdit {
+    bool portraitMode=false;
+    bool darkMode=false;
+    bool leader=false;
     void adjustFont() {
+        int chosen=7;
         QFont f("Bookman Old Style",16,QFont::Bold);
-        const int available=qMax(8,width()-12);
+        const int availableWidth=qMax(8,width()-12);
+        const int availableHeight=qMax(8,height()-4);
         for(int size=16;size>=7;--size) {
             f.setPointSize(size);
-            if(QFontMetrics(f).horizontalAdvance(text())<=available) break;
+            const QFontMetrics metrics(f);
+            if(metrics.horizontalAdvance(text())<=availableWidth && metrics.ascent()<=availableHeight) {
+                chosen=size;
+                break;
+            }
         }
+        f.setPointSize(chosen);
         setFont(f);
+        QString style;
+        if(portraitMode&&darkMode) {
+            if(leader) style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #FFF9C4,stop:1 #FFE082);color:#000000;border:2px solid #FFB300;border-radius:4px;");
+            else style=QStringLiteral("background-color:#FFFFFF;color:#000000;border:1px solid #000000;");
+        } else if(leader) {
+            style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #3E2F00,stop:1 #000000);color:#FFF59D;border:2px solid #FFD54F;border-radius:6px;");
+        } else {
+            style=QStringLiteral("background-color:#000000;color:#FFEA00;border:%1;").arg(portraitMode?QStringLiteral("1px solid #FFFFFF"):QStringLiteral("none"));
+        }
+        style+=QStringLiteral("padding:0px;font:bold %1pt \"Bookman Old Style\";").arg(chosen);
+        setStyleSheet(style);
     }
 protected:
     void resizeEvent(QResizeEvent* event) override {
@@ -243,6 +264,9 @@ public:
         QObject::connect(this,&QLineEdit::textChanged,this,[this]{adjustFont();});
         adjustFont();
     }
+    void setPortraitMode(bool value){portraitMode=value;adjustFont();}
+    void setDarkMode(bool value){darkMode=value;adjustFont();}
+    void setLeader(bool value){leader=value;adjustFont();}
 };
 
 class ThemeToggleSwitch final : public QWidget {
@@ -668,6 +692,7 @@ private:
             auto* name=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),table);
             name->setMinimumWidth(0);
             name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+            name->setPortraitMode(true);
             portraitNames[p]=name;
             QObject::connect(name,&QLineEdit::textChanged,this,[this,p](const QString& value){
                 if(players[p]&&players[p]->text()!=value)players[p]->setText(value);
@@ -1472,7 +1497,12 @@ private:
         const QJsonArray names=payload.value("players").toArray();
         for(int p=0;p<4&&p<names.size();p++)if(!names[p].toString().isEmpty())players[p]->setText(names[p].toString());
     }
-    void applyTheme(){qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));refreshSelection();}
+    void applyTheme(){
+        qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));
+        for(auto* name:players)if(name)name->setDarkMode(dark);
+        for(auto* name:portraitNames)if(name)name->setDarkMode(dark);
+        refreshSelection();
+    }
     void refreshSelection(){
         auto update=[this](CellLabel* w,int r,int col){
             if(!w)return;
@@ -1592,6 +1622,11 @@ private:
     void resetGame(){saveState();sessionId=QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz");for(auto& row:cells)for(auto& v:row)v.clear();selectedRow=-1;selectedCol=-1;replaceOnType=false;refreshSelection();recalculate();saveAutosave();}
     void setLeaderGlow(QWidget* widget,bool active){
         if(!widget)return;
+        if(auto* name=qobject_cast<AutoFitLineEdit*>(widget)){
+            name->setDarkMode(dark);
+            name->setLeader(active);
+            return;
+        }
         if(active){
             if(!widget->graphicsEffect()){
                 auto* effect=new QGraphicsDropShadowEffect(widget);
