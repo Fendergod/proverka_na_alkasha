@@ -41,7 +41,20 @@ function Save-DesktopShot([string]$path, [int]$expectedProcessId) {
         }
     } while ($added)
 
-    if (!$allowedProcessIds.Contains([int]$foregroundProcessId)) {
+    # Some Windows/Qt launches expose the GUI under a second process instance
+    # whose parent chain is no longer available to CIM. Accept it only when the
+    # foreground process is running the exact original executable on disk.
+    $foregroundProcess = $processTable | Where-Object { [int]$_.ProcessId -eq [int]$foregroundProcessId } | Select-Object -First 1
+    $expectedExecutable = [System.IO.Path]::GetFullPath($exe)
+    $isOriginalExecutable = $false
+    if ($foregroundProcess -and $foregroundProcess.ExecutablePath) {
+        $isOriginalExecutable = [string]::Equals(
+            [System.IO.Path]::GetFullPath([string]$foregroundProcess.ExecutablePath),
+            $expectedExecutable,
+            [System.StringComparison]::OrdinalIgnoreCase
+        )
+    }
+    if (!$allowedProcessIds.Contains([int]$foregroundProcessId) -and !$isOriginalExecutable) {
         throw "Refusing invalid reference screenshot: foreground PID $foregroundProcessId is not the original app or one of its child processes (root PID $expectedProcessId)."
     }
     $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
