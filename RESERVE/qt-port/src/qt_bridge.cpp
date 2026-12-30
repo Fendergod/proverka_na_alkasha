@@ -382,6 +382,7 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing,true);
+        p.setRenderHint(QPainter::SmoothPixmapTransform,true);
         p.fillRect(rect(),Qt::black);
         if(!image.isNull())p.drawPixmap(rect(),image);
         const int h=height(),w=width();
