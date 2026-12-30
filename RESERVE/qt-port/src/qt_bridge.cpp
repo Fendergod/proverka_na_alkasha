@@ -783,9 +783,7 @@ private:
         topRightLayout->setContentsMargins(0,5,0,4);
         topRightLayout->setSpacing(2);
         auto* portraitReset=addIcon(topRight,QStringLiteral("icons_port_reset1.png"),[this]{if(!viewOnly)resetGame();});
-        portraitReset->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
         auto* portraitExit=addIcon(topRight,QStringLiteral("icons_port_exit1.png"),[this]{if(!viewOnly)openExitMenu();});
-        portraitExit->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
         topRightLayout->addWidget(portraitReset,1);
         topRightLayout->addWidget(portraitExit,1);
         grid->addWidget(topRight,0,0,1,4);
