@@ -658,7 +658,7 @@ public:
                 for(int c=0;c<C;c++){
                     auto* cell=new CellLabel(left); cell->setObjectName("CellNormal"); inputs[dataRow][c]=cell;
                     cell->clicked=[this,dataRow,c]{selectCell(dataRow,c);};
-                    cell->doubleClicked=[this,dataRow,c]{cycleStreetCell(dataRow,c);};
+                    cell->doubleClicked=[this,dataRow,c]{selectCell(dataRow,c);enterKey(QStringLiteral("0"));};
                     grid->addWidget(cell,gr,1+c+(c/3)*1);
                 }
             } else if(rr==20) {
@@ -886,7 +886,7 @@ private:
                             fitPortraitKeyboard();
                         }
                     };
-                    cell->doubleClicked=[this,dataRow,p]{cycleStreetCell(dataRow,p*3+portraitRoundIndex);};
+                    cell->doubleClicked=[this,dataRow,p]{selectCell(dataRow,p*3+portraitRoundIndex);enterKey(QStringLiteral("0"));};
                     grid->addWidget(cell,gr,p);
                 }
             }else{
