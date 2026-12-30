@@ -430,30 +430,43 @@ protected:
         };
         const QRectF speaker=speakerRect();
         drawButton(speaker);
-        const qreal cy=speaker.center().y(),cx=speaker.center().x(),unit=speaker.width();
+        const qreal cy=speaker.center().y(),cx=speaker.center().x();
+        const qreal soundScale=speaker.width()*.56;
+        const QColor soundColor=muted?QColor(255,85,85,245):QColor(245,215,127,245);
+        p.setPen(QPen(soundColor,3.0,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+        p.setBrush(soundColor);
         QPolygonF cone;
-        cone<<QPointF(cx-unit*.27,cy-unit*.12)<<QPointF(cx-unit*.12,cy-unit*.12)
-            <<QPointF(cx+unit*.08,cy-unit*.29)<<QPointF(cx+unit*.08,cy+unit*.29)
-            <<QPointF(cx-unit*.12,cy+unit*.12)<<QPointF(cx-unit*.27,cy+unit*.12);
-        p.setPen(Qt::NoPen);p.setBrush(QColor(245,215,127,230));p.drawPolygon(cone);
-        p.setPen(QPen(QColor(245,215,127,230),2.4,Qt::SolidLine,Qt::RoundCap));
+        cone<<QPointF(cx-soundScale*.44,cy-soundScale*.18)
+            <<QPointF(cx-soundScale*.20,cy-soundScale*.18)
+            <<QPointF(cx+soundScale*.06,cy-soundScale*.40)
+            <<QPointF(cx+soundScale*.06,cy+soundScale*.40)
+            <<QPointF(cx-soundScale*.20,cy+soundScale*.18)
+            <<QPointF(cx-soundScale*.44,cy+soundScale*.18);
+        p.drawPolygon(cone);
         p.setBrush(Qt::NoBrush);
-        p.drawArc(QRectF(cx-unit*.10,cy-unit*.23,unit*.42,unit*.46),-55*16,110*16);
         if(muted){
-            p.setPen(QPen(QColor(220,45,45,245),3.0,Qt::SolidLine,Qt::RoundCap));
-            p.drawLine(QPointF(cx-unit*.30,cy-unit*.30),QPointF(cx+unit*.30,cy+unit*.30));
+            p.drawLine(QPointF(cx+soundScale*.18,cy-soundScale*.20),QPointF(cx+soundScale*.46,cy+soundScale*.20));
+            p.drawLine(QPointF(cx+soundScale*.46,cy-soundScale*.20),QPointF(cx+soundScale*.18,cy+soundScale*.20));
+        }else{
+            p.drawArc(QRectF(cx-soundScale*.05,cy-soundScale*.22,soundScale*.34,soundScale*.44),-800,1600);
+            p.drawArc(QRectF(cx-soundScale*.02,cy-soundScale*.36,soundScale*.50,soundScale*.72),-800,1600);
         }
         const QRectF gear=settingsRect();
         drawButton(gear);
         const QPointF center=gear.center();
-        p.setPen(QPen(QColor(245,215,127,230),2.5));
+        const qreal gearScale=gear.width()*.56;
+        const qreal outer=gearScale*.16;
+        const qreal tooth=gearScale*.48;
+        const qreal inner=gearScale*.36;
+        p.setPen(QPen(QColor(245,215,127,245),2.8,Qt::SolidLine,Qt::RoundCap));
+        p.setBrush(Qt::NoBrush);
         for(int i=0;i<8;i++){
             const qreal a=i*3.141592653589793/4.0;
-            p.drawLine(QPointF(center.x()+std::cos(a)*unit*.18,center.y()+std::sin(a)*unit*.18),
-                       QPointF(center.x()+std::cos(a)*unit*.34,center.y()+std::sin(a)*unit*.34));
+            p.drawLine(QPointF(center.x()+std::cos(a)*outer,center.y()+std::sin(a)*outer),
+                       QPointF(center.x()+std::cos(a)*tooth,center.y()+std::sin(a)*tooth));
         }
-        p.setBrush(QColor(245,215,127,230));p.drawEllipse(center,unit*.20,unit*.20);
-        p.setBrush(QColor(15,15,15,255));p.drawEllipse(center,unit*.08,unit*.08);
+        p.drawEllipse(QRectF(center.x()-outer,center.y()-outer,2*outer,2*outer));
+        p.drawEllipse(QRectF(center.x()-inner,center.y()-inner,2*inner,2*inner));
     }
     void mousePressEvent(QMouseEvent* event) override {
         if(event->button()!=Qt::LeftButton)return;
