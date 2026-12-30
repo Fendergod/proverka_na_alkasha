@@ -621,9 +621,9 @@ public:
         });
         setWindowTitle(QStringLiteral("Покер Офлайн"));
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/dice.ico")));
-        auto* root=new QWidget(this); root->setObjectName("Root"); setCentralWidget(root);
+        auto* root=new QWidget(this); root->setObjectName("Root"); root->setAutoFillBackground(true); root->setStyleSheet("QWidget#Root{background-color:#000000;}"); setCentralWidget(root);
         auto* outer=new QHBoxLayout(root); outer->setContentsMargins(1,1,1,1); outer->setSpacing(4);
-        auto* stage=new QWidget(root); stage->setObjectName("StageFrame"); stageFrame=stage;
+        auto* stage=new QWidget(root); stage->setObjectName("StageFrame"); stage->setAutoFillBackground(true); stage->setStyleSheet("QWidget#StageFrame{background-color:#000000;}"); stageFrame=stage;
         auto* stageLay=new QHBoxLayout(stage); stageLay->setContentsMargins(1,1,1,1); stageLay->setSpacing(4);
         auto* left=new QWidget(stage); left->setObjectName("LandscapePanel"); landscapePanel=left; auto* grid=new QGridLayout(left); landscapeGrid=grid; grid->setContentsMargins(0,0,0,0); grid->setSpacing(0);
         grid->setColumnStretch(0,22);
