@@ -892,24 +892,7 @@ private:
             fitPortraitFonts();
             return;
         }
-        const int headerHeight=int(boxH*0.104);
-        if(landscapeGrid){
-            landscapeGrid->setRowMinimumHeight(0,int(headerHeight*0.56));
-            landscapeGrid->setRowMinimumHeight(1,int(headerHeight*0.44));
-        }
-        const int sampleWidth=qMax(22,int(boxW*0.58/12.0));
-        const int sampleHeight=qMax(15,int(boxH*0.89/21.0));
-        const int cellPoint=qMax(10,qMin(22,int(qMin(sampleWidth*0.44,sampleHeight*0.68))));
-        const int bonusPoint=qMax(9,qMin(20,int(cellPoint*0.9)));
-        const QFont cellFont(QStringLiteral("Impact"),cellPoint);
-        const QFont bonusFont(QStringLiteral("Impact"),bonusPoint);
-        for(auto& row:inputs)for(auto* cell:row)if(cell)cell->setFont(cellFont);
-        for(auto& row:calculated)for(auto* cell:row)if(cell)cell->setFont(cellFont);
-        for(auto* cell:schoolLabels)if(cell)cell->setFont(cellFont);
-        for(auto* cell:roundLabels)if(cell)cell->setFont(cellFont);
-        for(auto* cell:totalLabels)if(cell)cell->setFont(cellFont);
-        for(auto* cell:bonusLabels)if(cell)cell->setFont(bonusFont);
-        for(auto* cell:penaltyLabels)if(cell)cell->setFont(bonusFont);
+        // Landscape uses the original fixed QSS font sizes and row stretches.
     }
     void fitPortraitFonts(){
         if(!portrait||!stageFrame||!portraitGrid)return;
@@ -926,20 +909,9 @@ private:
         }
         if(portraitBottomLabels&&portraitBottomLabels->layout())portraitBottomLabels->layout()->activate();
         portraitGrid->activate();
-        const int sampleWidth=qMax(22,int(boxW*0.52/4.0));
         const int sampleHeight=qMax(15,int(boxH*0.89/21.0));
-        const int cellPoint=qMax(10,qMin(22,int(qMin(sampleWidth*0.44,sampleHeight*0.68))));
-        const int bonusPoint=qMax(9,qMin(20,int(cellPoint*0.9)));
         const int roundPoint=qMax(13,qMin(21,int(sampleHeight*0.72)));
         const int gamePoint=qMax(16,qMin(26,int(sampleHeight*0.9)));
-        const QFont cellFont(QStringLiteral("Impact"),cellPoint);
-        const QFont bonusFont(QStringLiteral("Impact"),bonusPoint);
-        for(auto& row:portraitInputs)for(auto* cell:row)if(cell)cell->setFont(cellFont);
-        for(auto* cell:portraitSchool)if(cell)cell->setFont(cellFont);
-        for(auto* cell:portraitRound)if(cell)cell->setFont(cellFont);
-        for(auto* cell:portraitTotal)if(cell)cell->setFont(cellFont);
-        for(auto* cell:portraitBonus)if(cell)cell->setFont(bonusFont);
-        for(auto* cell:portraitPenalty)if(cell)cell->setFont(bonusFont);
         const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
         const QString labelFg=dark?QStringLiteral("#FFEA00"):QStringLiteral("#000000");
         const QString labelBorder=dark?QStringLiteral("#FFFFFF"):QStringLiteral("#37474F");
