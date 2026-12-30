@@ -1498,7 +1498,7 @@ private:
         for(int p=0;p<4&&p<names.size();p++)if(!names[p].toString().isEmpty())players[p]->setText(names[p].toString());
     }
     void applyTheme(){
-        qApp->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));
+        if(stageFrame)stageFrame->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));
         for(auto* name:players)if(name)name->setDarkMode(dark);
         for(auto* name:portraitNames)if(name)name->setDarkMode(dark);
         refreshSelection();
