@@ -36,7 +36,7 @@ pub extern "C" fn poker_row_allows_negative(row: c_int) -> bool {
 pub extern "C" fn poker_is_max_value(row: c_int, value: c_int) -> bool {
     let maximum = match row {
         6 => 24, 7 => 44, 8 => 36, 9 => 48, 10 => 56,
-        11 => 30, 12 => 40, 13 => 200, 14 => 60, 15 => 200,
+        11 => 30, 12 => 40, 13 => 200, 14 | 15 => 60,
         0 => 2, 1 => 4, 2 => 6, 3 => 8, 4 => 10, 5 => 12,
         _ => return false,
     };
@@ -136,8 +136,8 @@ mod tests {
     fn maximum_values_match_all_original_rows() {
         assert!(poker_is_max_value(13, 200));
         assert!(poker_is_max_value(14, 60));
-        assert!(poker_is_max_value(15, 200));
-        assert!(!poker_is_max_value(15, 60));
+        assert!(poker_is_max_value(15, 60));
+        assert!(!poker_is_max_value(15, 200));
     }
 
     #[test]
