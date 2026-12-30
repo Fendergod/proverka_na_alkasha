@@ -281,6 +281,7 @@ protected:
 class ImagePadButton final : public QWidget {
     QPixmap image;
     std::function<void()> onClick;
+    std::function<void()> onDoubleClick;
     bool highlighted=false;
 public:
     ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr)
@@ -291,6 +292,7 @@ public:
     }
     void setImage(const QString& path){image.load(path);update();}
     void setHighlighted(bool value){highlighted=value;update();}
+    void setDoubleClickAction(std::function<void()> callback){onDoubleClick=std::move(callback);}
 protected:
     void paintEvent(QPaintEvent*) override {
         QPainter painter(this);
@@ -307,6 +309,9 @@ protected:
     }
     void mousePressEvent(QMouseEvent* event) override {
         if(event->button()==Qt::LeftButton&&onClick)onClick();
+    }
+    void mouseDoubleClickEvent(QMouseEvent* event) override {
+        if(event->button()==Qt::LeftButton&&onDoubleClick)onDoubleClick();
     }
 };
 
@@ -727,12 +732,21 @@ private:
         topRow->setSpacing(0);
         auto* keyboardButton=addIcon(controls,QStringLiteral("icons_port_kbd.png"),[this]{
             if(viewOnly||!portraitKeyboard)return;
-            portraitKeyboardLocked=false;
+            if(portraitKeyboardLocked){
+                portraitKeyboardLocked=false;
+                if(portraitKeyboardButton)portraitKeyboardButton->setHighlighted(false);
+            }
             const bool show=portraitKeyboard->isHidden();
             portraitKeyboard->setVisible(show);
             if(show)fitPortraitKeyboard();
         });
         portraitKeyboardButton=keyboardButton;
+        keyboardButton->setDoubleClickAction([this,keyboardButton]{
+            if(viewOnly)return;
+            portraitKeyboardLocked=!portraitKeyboardLocked;
+            if(portraitKeyboardLocked&&portraitKeyboard)portraitKeyboard->hide();
+            keyboardButton->setHighlighted(portraitKeyboardLocked);
+        });
         topRow->addWidget(keyboardButton);
         portraitRoundButton=addIcon(controls,QStringLiteral("icons_port_round1.png"),[this]{
             if(viewOnly)return;
