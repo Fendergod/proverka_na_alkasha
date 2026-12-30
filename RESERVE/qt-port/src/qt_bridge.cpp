@@ -866,12 +866,20 @@ private:
     }
     void fitPortraitKeyboard(){
         if(!portraitKeyboard||!portraitView||portraitKeyboard->isHidden()||!portraitBonus[0]||!portraitTotal[0])return;
-        const int topY=portraitBonus[0]->mapTo(portraitView,QPoint(0,0)).y();
-        const int bottomY=portraitTotal[0]->mapTo(portraitView,QPoint(0,0)).y()+portraitTotal[0]->height();
-        if(topY>int(portraitView->height()*0.45)&&bottomY>topY+10){
-            portraitKeyboard->setGeometry(0,topY,portraitView->width(),bottomY-topY);
-            portraitKeyboard->raise();
+        if(portraitView->layout())portraitView->layout()->activate();
+        if(auto* table=portraitBonus[0]->parentWidget())if(table->layout())table->layout()->activate();
+        if(portraitControlGrid)portraitControlGrid->activate();
+        if(portraitGrid)portraitGrid->activate();
+        int topY=portraitBonus[0]->mapTo(portraitView,QPoint(0,0)).y();
+        int bottomY=portraitTotal[0]->mapTo(portraitView,QPoint(0,0)).y()+portraitTotal[0]->height();
+        if(topY<=0||bottomY<=topY+10){
+            topY=int(portraitView->height()*0.83);
+            bottomY=portraitView->height();
         }
+        topY=qBound(0,topY,qMax(0,portraitView->height()-1));
+        bottomY=qBound(topY+1,bottomY,portraitView->height());
+        portraitKeyboard->setGeometry(0,topY,portraitView->width(),bottomY-topY);
+        portraitKeyboard->raise();
     }
     void fitPortraitFonts(){
         if(!portrait||!stageFrame||!portraitGrid)return;
