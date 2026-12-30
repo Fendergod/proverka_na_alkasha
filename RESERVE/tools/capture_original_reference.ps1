@@ -85,9 +85,20 @@ try {
     Start-Sleep -Seconds 3
     Save-DesktopShot (Join-Path $out "original-portrait.png")
 
+    # The portrait keyboard toggle is the first round control at the upper-left.
+    [PokerReferenceNative]::SetCursorPos(292, 40) | Out-Null
+    [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 80
+    [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Seconds 1
+    Save-DesktopShot (Join-Path $out "original-portrait-keypad.png")
+
     $shot = Get-Item (Join-Path $out "original-portrait.png")
     if ($shot.Length -lt 20000) { throw "Original portrait screenshot is unexpectedly small" }
+    $keypadShot = Get-Item (Join-Path $out "original-portrait-keypad.png")
+    if ($keypadShot.Length -lt 20000) { throw "Original portrait keypad screenshot is unexpectedly small" }
     Write-Host "original-portrait.png captured: $($shot.Length) bytes"
+    Write-Host "original-portrait-keypad.png captured: $($keypadShot.Length) bytes"
 } finally {
     if (!$process.HasExited) { Stop-Process -Id $process.Id -Force }
 }
