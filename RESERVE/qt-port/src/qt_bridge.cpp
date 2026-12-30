@@ -59,30 +59,30 @@ static const char* commonCss = R"CSS(
 QMainWindow, QWidget#Root { background-color: #000000; }
 QWidget#StageFrame { background-color: #000000; border: 1px solid #FFFFFF; }
 QLabel#RoundHdr { background-color: #5C4B99; color: #FFFFFF; font: bold 24pt "Bookman Old Style"; border: 1px solid #000000; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellPos { background-color: #008040; color: #000000; font: 22pt "Impact"; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #004D40; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellSelected { background-color: #FFF59D; color: #000000; font: 22pt "Impact"; border: 3px solid #D50000; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; font: 24pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcSchool, QLabel#CalcBlack { background-color: #000000; color: #FFEA00; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellPos { background-color: #008040; color: #000000; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNeg { background-color: #D50000; color: #000000; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; border: 1px solid #004D40; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellSelected { background-color: #FFF59D; color: #000000; border: 3px solid #D50000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcSchool, QLabel#CalcBlack { background-color: #000000; color: #FFEA00; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
 QWidget#SepCol { background-color: #00838F; }
-QLabel#CellNormal, QLabel#CellZero { background-color: #ECEFF1; color: #000000; font: 22pt "Impact"; border: 1px solid #37474F; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNormal, QLabel#CellZero { background-color: #ECEFF1; color: #000000; border: 1px solid #37474F; padding: 0px; qproperty-alignment: AlignCenter; }
 QLineEdit { background: #000000; color: #FFFFFF; border: 1px solid #FFFFFF; font: bold 16pt "Bookman Old Style"; padding: 0px 4px; }
 QPushButton { background: transparent; color: #FFFFFF; border: 1px solid #FFFFFF; font: bold 12pt "Bookman Old Style"; padding: 5px; }
 )CSS";
 static const char* darkCss = R"CSS(
-QLabel#CellNormal { background-color: #000000; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellZero { background-color: transparent; color: #000000; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellPos { background-color: #008040; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcSchool { background-color: #FFFFFF; color: #000000; font: 22pt "Impact"; border: 1px solid #00838F; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcBlack { background-color: #000000; color: #FFEA00; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; font: 24pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNormal { background-color: #000000; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellZero { background-color: transparent; color: #000000; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellPos { background-color: #008040; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNeg { background-color: #D50000; color: #000000; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcSchool { background-color: #FFFFFF; color: #000000; border: 1px solid #00838F; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBlack { background-color: #000000; color: #FFEA00; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
 QWidget#SepCol { background-color: #00838F; }
 )CSS";
 
@@ -453,6 +453,7 @@ class PokerWindow final : public QMainWindow {
     QStackedWidget* rightStack=nullptr;
     QWidget* stageFrame=nullptr;
     QWidget* landscapePanel=nullptr;
+    QGridLayout* landscapeGrid=nullptr;
     QWidget* portraitView=nullptr;
     QGridLayout* portraitGrid=nullptr;
     QGridLayout* portraitControlGrid=nullptr;
@@ -515,7 +516,7 @@ public:
         auto* outer=new QHBoxLayout(root); outer->setContentsMargins(1,1,1,1); outer->setSpacing(4);
         auto* stage=new QWidget(root); stage->setObjectName("StageFrame"); stageFrame=stage;
         auto* stageLay=new QHBoxLayout(stage); stageLay->setContentsMargins(0,0,0,0); stageLay->setSpacing(4);
-        auto* left=new QWidget(stage); left->setObjectName("LandscapePanel"); landscapePanel=left; auto* grid=new QGridLayout(left); grid->setContentsMargins(0,0,0,0); grid->setSpacing(0);
+        auto* left=new QWidget(stage); left->setObjectName("LandscapePanel"); landscapePanel=left; auto* grid=new QGridLayout(left); landscapeGrid=grid; grid->setContentsMargins(0,0,0,0); grid->setSpacing(0);
         grid->setColumnStretch(0,22);
         int col=1;
         for(int p=0;p<4;p++){ for(int k=0;k<3;k++) grid->setColumnStretch(col++,6); if(p<3){auto* sep=new QWidget(left);sep->setObjectName("SepCol");sep->setFixedWidth(5);grid->addWidget(sep,0,col++,23,1);} }
@@ -881,6 +882,32 @@ private:
         portraitKeyboard->setGeometry(0,topY,portraitView->width(),bottomY-topY);
         portraitKeyboard->raise();
     }
+    void fitGameFonts(){
+        if(!stageFrame)return;
+        const int boxW=stageFrame->width(),boxH=stageFrame->height();
+        if(boxW<=0||boxH<=0)return;
+        if(portrait){
+            fitPortraitFonts();
+            return;
+        }
+        const int headerHeight=int(boxH*0.104);
+        if(landscapeGrid){
+            landscapeGrid->setRowMinimumHeight(0,int(headerHeight*0.56));
+            landscapeGrid->setRowMinimumHeight(1,int(headerHeight*0.44));
+        }
+        const int sampleWidth=qMax(22,int(boxW*0.58/12.0));
+        const int sampleHeight=qMax(15,int(boxH*0.89/21.0));
+        const int cellPoint=qMax(10,qMin(22,int(qMin(sampleWidth*0.44,sampleHeight*0.68))));
+        const int bonusPoint=qMax(9,qMin(20,int(cellPoint*0.9)));
+        const QFont cellFont(QStringLiteral("Impact"),cellPoint);
+        const QFont bonusFont(QStringLiteral("Impact"),bonusPoint);
+        for(auto& row:inputs)for(auto* cell:row)if(cell)cell->setFont(cellFont);
+        for(auto* cell:schoolLabels)if(cell)cell->setFont(cellFont);
+        for(auto* cell:roundLabels)if(cell)cell->setFont(cellFont);
+        for(auto* cell:totalLabels)if(cell)cell->setFont(cellFont);
+        for(auto* cell:bonusLabels)if(cell)cell->setFont(bonusFont);
+        for(auto* cell:penaltyLabels)if(cell)cell->setFont(bonusFont);
+    }
     void fitPortraitFonts(){
         if(!portrait||!stageFrame||!portraitGrid)return;
         const int boxW=stageFrame->width(),boxH=stageFrame->height();
@@ -929,7 +956,7 @@ private:
         const int y=(area.height()-boxH)/2;
         stageFrame->setGeometry(x,y,boxW,boxH);
         if(portraitView)portraitView->setGeometry(stageFrame->rect());
-        fitPortraitFonts();
+        fitGameFonts();
         fitPortraitKeyboard();
         fitPortraitRulesOverlay();
     }
@@ -1626,7 +1653,7 @@ private:
         if(stageFrame)stageFrame->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));
         for(auto* name:players)if(name)name->setDarkMode(dark);
         for(auto* name:portraitNames)if(name)name->setDarkMode(dark);
-        fitPortraitFonts();
+        fitGameFonts();
         refreshSelection();
     }
     void refreshSelection(){
