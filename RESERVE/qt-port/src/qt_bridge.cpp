@@ -1885,6 +1885,7 @@ extern "C" int poker_qt_run(){
             const QPixmap shot=target?target->grab():window.grab();
             const bool saved=!shot.isNull() && shot.save(output,"PNG");
             mark(saved ? QByteArray("screenshot-saved-")+QByteArray::number(shot.width())+"x"+QByteArray::number(shot.height()) : QByteArray("grab-or-save-failed"));
+            if(target)target->close();
             app.exit(saved ? 0 : 2);
         });
     }
