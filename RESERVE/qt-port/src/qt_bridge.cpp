@@ -847,6 +847,8 @@ private:
                 for(int p=0;p<4;p++){
                     auto* cell=new CellLabel(table);
                     cell->setObjectName("CellNormal");
+                    cell->setMinimumSize(0,0);
+                    cell->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
                     cell->setStyleSheet("padding:0px;");
                     portraitInputs[dataRow][p]=cell;
                     cell->clicked=[this,dataRow,p]{
@@ -863,6 +865,8 @@ private:
                 for(int p=0;p<4;p++){
                     auto* cell=new QLabel(table);
                     cell->setAlignment(Qt::AlignCenter);
+                    cell->setMinimumSize(0,0);
+                    cell->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
                     const char* style=rr==6?"CalcSchool":rr==17?"CalcBonusCell":rr==18?"CalcPenalty":"CalcBlack";
                     cell->setObjectName(style);
                     cell->setStyleSheet("padding:0px;");
