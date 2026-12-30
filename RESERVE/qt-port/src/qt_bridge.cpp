@@ -1873,8 +1873,8 @@ extern "C" int poker_qt_run(){
     mark("qapplication-created");
     PokerWindow window;
     mark("window-constructed");
-    if(smoke){ window.resize(1600,900); window.show(); window.raise(); window.activateWindow(); }
-    else { window.showFullScreen(); }
+    window.showFullScreen();
+    if(smoke){window.raise();window.activateWindow();}
     mark("window-shown");
     if(smoke){
         QTimer::singleShot(1800,&app,[&app,&window,mark]{
