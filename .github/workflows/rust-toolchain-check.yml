@@ -227,6 +227,13 @@ jobs:
           $env:PYTHONUTF8 = "1"
           python pyinstxtractor.py "RESERVE/Покер Офлайн-original.exe"
           $extracted = Join-Path (Get-Location) "Покер Офлайн-original.exe_extracted"
+          $qtCore = Get-ChildItem -Path $extracted -Filter "Qt6Core.dll" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($qtCore) {
+            $version = (Get-Item $qtCore.FullName).VersionInfo
+            "Qt6Core.dll: $($version.FileVersion) | $($version.ProductVersion) | $($qtCore.FullName.Substring($extracted.Length))" | Set-Content -Encoding utf8 original-qt-version.txt
+          } else {
+            "Qt6Core.dll not found in extracted original executable." | Set-Content -Encoding utf8 original-qt-version.txt
+          }
           $assetDir = Get-ChildItem -Path $extracted -Directory -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match "[\\/]assets$" } | Select-Object -First 1
           if ($assetDir) {
             New-Item -ItemType Directory -Force -Path original-extracted-assets | Out-Null
@@ -249,5 +256,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: poker-original-extracted-assets
-          path: original-extracted-assets.zip
+          path: |
+            original-extracted-assets.zip
+            original-qt-version.txt
           if-no-files-found: ignore
