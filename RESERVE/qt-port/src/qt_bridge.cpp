@@ -58,7 +58,7 @@ static constexpr int R=16, C=12;
 static const char* commonCss = R"CSS(
 QMainWindow, QWidget#Root { background-color: #000000; }
 QWidget#StageFrame { background-color: #000000; border: 1px solid #FFFFFF; }
-QWidget#StageFramePort { background-color: #000000; border: 2px solid #FFFFFF; }
+QWidget#StageFramePort { background-color: #000000; border: 1px solid #FFFFFF; }
 QLabel#RoundHdr { background-color: #5C4B99; color: #FFFFFF; font: bold 24pt "Bookman Old Style"; border: 1px solid #000000; padding: 0px; qproperty-alignment: AlignCenter; }
 QLabel#CellPos { background-color: #008040; color: #000000; font: 22pt "Impact"; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
 QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
@@ -623,7 +623,7 @@ public:
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/dice.ico")));
         auto* root=new QWidget(this); root->setObjectName("Root"); root->setAutoFillBackground(true); root->setStyleSheet("QWidget#Root{background-color:#000000;}"); setCentralWidget(root);
         auto* outer=new QHBoxLayout(root); outer->setContentsMargins(1,1,1,1); outer->setSpacing(4);
-        auto* stage=new QWidget(root); stage->setObjectName("StageFrame"); stage->setAutoFillBackground(true); stage->setStyleSheet("QWidget#StageFrame{background-color:#000000;}"); stageFrame=stage;
+        auto* stage=new QWidget(root); stage->setObjectName("StageFrame"); stage->setAutoFillBackground(true); stage->setStyleSheet("QWidget#StageFrame,QWidget#StageFramePort{background-color:#000000;border:1px solid #FFFFFF;}"); stageFrame=stage;
         auto* stageLay=new QHBoxLayout(stage); stageLay->setContentsMargins(1,1,1,1); stageLay->setSpacing(4);
         auto* left=new QWidget(stage); left->setObjectName("LandscapePanel"); landscapePanel=left; auto* grid=new QGridLayout(left); landscapeGrid=grid; grid->setContentsMargins(0,0,0,0); grid->setSpacing(0);
         grid->setColumnStretch(0,22);
