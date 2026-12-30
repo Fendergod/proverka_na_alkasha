@@ -9,6 +9,8 @@ public static class PokerReferenceNative {
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
 }
 "@
 
@@ -18,7 +20,13 @@ $out = Join-Path (Get-Location).Path "original-reference"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 if (!(Test-Path $exe)) { throw "Original executable not found: $exe" }
 
-function Save-DesktopShot([string]$path) {
+function Save-DesktopShot([string]$path, [int]$expectedProcessId) {
+    $foreground = [PokerReferenceNative]::GetForegroundWindow()
+    [uint32]$foregroundProcessId = 0
+    [PokerReferenceNative]::GetWindowThreadProcessId($foreground, [ref]$foregroundProcessId) | Out-Null
+    if ($foregroundProcessId -ne [uint32]$expectedProcessId) {
+        throw "Refusing invalid reference screenshot: foreground PID $foregroundProcessId, expected original app PID $expectedProcessId."
+    }
     $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $bitmap = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
@@ -40,7 +48,7 @@ try {
         [PokerReferenceNative]::SetForegroundWindow($process.MainWindowHandle) | Out-Null
     }
     Start-Sleep -Milliseconds 500
-    Save-DesktopShot (Join-Path $out "original-splash.png")
+    Save-DesktopShot (Join-Path $out "original-splash.png") $process.Id
 
     # Capture the actual settings dialog from the splash-screen gear control.
     [PokerReferenceNative]::SetCursorPos(972, 716) | Out-Null
@@ -48,7 +56,7 @@ try {
     Start-Sleep -Milliseconds 80
     [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Seconds 1
-    Save-DesktopShot (Join-Path $out "original-settings.png")
+    Save-DesktopShot (Join-Path $out "original-settings.png") $process.Id
     [PokerReferenceNative]::SetCursorPos(780, 127) | Out-Null
     [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 80
@@ -61,7 +69,7 @@ try {
     Start-Sleep -Milliseconds 80
     [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Seconds 3
-    Save-DesktopShot (Join-Path $out "original-game.png")
+    Save-DesktopShot (Join-Path $out "original-game.png") $process.Id
 
     # Capture the original exit/menu dialog opened by the power icon.
     [PokerReferenceNative]::SetCursorPos(145, 128) | Out-Null
@@ -69,7 +77,7 @@ try {
     Start-Sleep -Milliseconds 80
     [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Seconds 1
-    Save-DesktopShot (Join-Path $out "original-exit-menu.png")
+    Save-DesktopShot (Join-Path $out "original-exit-menu.png") $process.Id
 
     foreach ($name in @("original-splash.png", "original-game.png", "original-settings.png", "original-exit-menu.png")) {
         $shot = Get-Item (Join-Path $out $name)
@@ -96,7 +104,7 @@ try {
         [PokerReferenceNative]::SetForegroundWindow($process.MainWindowHandle) | Out-Null
     }
     Start-Sleep -Milliseconds 500
-    Save-DesktopShot (Join-Path $out "original-portrait-splash.png")
+    Save-DesktopShot (Join-Path $out "original-portrait-splash.png") $process.Id
 
     $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     [PokerReferenceNative]::SetCursorPos([int]($bounds.Width / 2), [int]($bounds.Height / 2)) | Out-Null
@@ -104,7 +112,7 @@ try {
     Start-Sleep -Milliseconds 80
     [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Seconds 3
-    Save-DesktopShot (Join-Path $out "original-portrait.png")
+    Save-DesktopShot (Join-Path $out "original-portrait.png") $process.Id
 
     # The portrait keyboard toggle is the first round control at the upper-left.
     [PokerReferenceNative]::SetCursorPos(292, 40) | Out-Null
@@ -112,7 +120,7 @@ try {
     Start-Sleep -Milliseconds 80
     [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Seconds 1
-    Save-DesktopShot (Join-Path $out "original-portrait-keypad.png")
+    Save-DesktopShot (Join-Path $out "original-portrait-keypad.png") $process.Id
 
     $shot = Get-Item (Join-Path $out "original-portrait.png")
     if ($shot.Length -lt 20000) { throw "Original portrait screenshot is unexpectedly small" }
