@@ -49,7 +49,7 @@ try {
     [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Seconds 1
     Save-DesktopShot (Join-Path $out "original-settings.png")
-    [PokerReferenceNative]::SetCursorPos(980, 35) | Out-Null
+    [PokerReferenceNative]::SetCursorPos(810, 150) | Out-Null
     [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 80
     [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
