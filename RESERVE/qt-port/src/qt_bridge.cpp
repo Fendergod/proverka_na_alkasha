@@ -751,6 +751,8 @@ private:
     void buildPortraitView(){
         portraitView=new QWidget(stageFrame);
         portraitView->setObjectName("PortraitPanel");
+        portraitView->setStyleSheet("QWidget#PortraitPanel{background-color:#000000;}");
+        portraitView->setAutoFillBackground(true);
         auto* outer=new QHBoxLayout(portraitView);
         outer->setContentsMargins(2,2,2,2);
         outer->setSpacing(0);
@@ -829,6 +831,9 @@ private:
         outer->addWidget(controls,48);
         auto* table=new QWidget(portraitView);
         portraitTablePanel=table;
+        table->setObjectName("PortraitTablePanel");
+        table->setStyleSheet("QWidget#PortraitTablePanel{background-color:#000000;}");
+        table->setAutoFillBackground(true);
         table->setMinimumWidth(0);
         table->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Expanding);
         auto* grid=new QGridLayout(table);
