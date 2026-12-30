@@ -58,6 +58,7 @@ static constexpr int R=16, C=12;
 static const char* commonCss = R"CSS(
 QMainWindow, QWidget#Root { background-color: #000000; }
 QWidget#StageFrame { background-color: #000000; border: 1px solid #FFFFFF; }
+QWidget#StageFramePort { background-color: #000000; border: 2px solid #FFFFFF; }
 QLabel#RoundHdr { background-color: #5C4B99; color: #FFFFFF; font: bold 24pt "Bookman Old Style"; border: 1px solid #000000; padding: 0px; qproperty-alignment: AlignCenter; }
 QLabel#CellPos { background-color: #008040; color: #000000; font: 22pt "Impact"; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
 QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
@@ -942,6 +943,11 @@ private:
     }
     void setOrientation(bool vertical){
         portrait=vertical;
+        if(stageFrame){
+            stageFrame->setObjectName(vertical?QStringLiteral("StageFramePort"):QStringLiteral("StageFrame"));
+            stageFrame->style()->unpolish(stageFrame);
+            stageFrame->style()->polish(stageFrame);
+        }
         updateStageGeometry();
         if(landscapePanel)landscapePanel->setVisible(!vertical);
         if(rightPanel)rightPanel->setVisible(!vertical);
