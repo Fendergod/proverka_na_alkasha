@@ -701,16 +701,16 @@ private:
         topRow->addWidget(addIcon(controls,QStringLiteral("icons_btn_dice2.png"),[this]{showRules();}));
         controlGrid->addWidget(top,0,0,2,1);
         auto* bottomLabels=new QWidget(controls);
-        bottomLabels->setStyleSheet("background:#000000;");
+        bottomLabels->setStyleSheet("background:transparent;");
         auto* bottomLabelLayout=new QVBoxLayout(bottomLabels);
         bottomLabelLayout->setContentsMargins(0,0,0,0);
         bottomLabelLayout->setSpacing(0);
         portraitRoundTitle=new QLabel(QStringLiteral("ИТОГИ РАУНДА №%1").arg(portraitRoundIndex+1),bottomLabels);
         portraitRoundTitle->setAlignment(Qt::AlignCenter);
-        portraitRoundTitle->setStyleSheet("background:transparent;color:#FFEA00;font:bold 15pt Impact;padding:0px;");
+        portraitRoundTitle->setStyleSheet("background:#FFFFFF;color:#000000;font:bold 16pt \"Bookman Old Style\";border:1px solid #37474F;padding:0px;");
         portraitGameTitle=new QLabel(QStringLiteral("ИТОГИ ИГРЫ"),bottomLabels);
         portraitGameTitle->setAlignment(Qt::AlignCenter);
-        portraitGameTitle->setStyleSheet("background:transparent;color:#FFEA00;font:bold 15pt Impact;padding:0px;");
+        portraitGameTitle->setStyleSheet("background:#FFFFFF;color:#000000;font:bold 21pt \"Bookman Old Style\";border:1px solid #37474F;padding:0px;");
         bottomLabelLayout->addWidget(portraitRoundTitle);
         bottomLabelLayout->addWidget(portraitGameTitle);
         controlGrid->addWidget(bottomLabels,21,0,2,1);
@@ -1551,6 +1551,11 @@ private:
         if(stageFrame)stageFrame->setStyleSheet(QString::fromLatin1(commonCss)+(dark?QString::fromLatin1(darkCss):QString()));
         for(auto* name:players)if(name)name->setDarkMode(dark);
         for(auto* name:portraitNames)if(name)name->setDarkMode(dark);
+        const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
+        const QString labelFg=dark?QStringLiteral("#FFEA00"):QStringLiteral("#000000");
+        const QString labelBorder=dark?QStringLiteral("#FFFFFF"):QStringLiteral("#37474F");
+        if(portraitRoundTitle)portraitRoundTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;font:bold 16pt \"Bookman Old Style\";border:1px solid %3;padding:0px;").arg(labelBg,labelFg,labelBorder));
+        if(portraitGameTitle)portraitGameTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;font:bold 21pt \"Bookman Old Style\";border:1px solid %3;padding:0px;").arg(labelBg,labelFg,labelBorder));
         refreshSelection();
     }
     void refreshSelection(){
