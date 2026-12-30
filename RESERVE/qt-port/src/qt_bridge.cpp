@@ -241,10 +241,10 @@ protected:
         }else{
             const QColor color=dark?QColor("#FFFFFF"):QColor("#FFEA00");
             const qreal scale=unit*.78;
-            const qreal inner=scale*.252;
-            const qreal rayStart=scale*.38;
-            const qreal rayEnd=scale*.48;
-            p.setPen(QPen(color,4.5,Qt::SolidLine,Qt::RoundCap));
+            const qreal inner=scale*.255;
+            const qreal rayStart=scale*.34;
+            const qreal rayEnd=scale*.50;
+            p.setPen(QPen(color,5.5,Qt::SolidLine,Qt::RoundCap));
             for(int i=0;i<8;i++){
                 const qreal a=i*3.141592653589793/4.0;
                 p.drawLine(QPointF(c.x()+std::cos(a)*rayStart,c.y()+std::sin(a)*rayStart),
