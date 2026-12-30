@@ -640,7 +640,7 @@ public:
         grid->addWidget(top,0,0,2,1);
         for(int p=0;p<4;p++){
             players[p]=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),left);
-            players[p]->setMinimumHeight(34);
+            players[p]->setMinimumHeight(33);
             QObject::connect(players[p],&QLineEdit::textChanged,this,[this]{saveAutosave();});
             grid->addWidget(players[p],0,1+p*4,1,3);
             for(int k=0;k<3;k++){auto* h=new QLabel(QString::number(k+1),left);h->setObjectName("RoundHdr");h->setMinimumSize(0,0);h->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);grid->addWidget(h,1,1+p*4+k);}
