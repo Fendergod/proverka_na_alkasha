@@ -743,7 +743,7 @@ private:
         outer->setSpacing(0);
         auto* controls=new QWidget(portraitView);
         controls->setMinimumWidth(0);
-        controls->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+        controls->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Expanding);
         auto* controlGrid=new QGridLayout(controls);
         portraitControlGrid=controlGrid;
         controlGrid->setContentsMargins(0,0,0,0);
@@ -815,7 +815,7 @@ private:
         outer->addWidget(controls,48);
         auto* table=new QWidget(portraitView);
         table->setMinimumWidth(0);
-        table->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+        table->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Expanding);
         auto* grid=new QGridLayout(table);
         portraitGrid=grid;
         grid->setContentsMargins(0,0,0,0);
