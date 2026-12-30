@@ -1,0 +1,60 @@
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Windows.Forms
+
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class PokerReferenceNative {
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
+}
+"@
+
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$exe = Join-Path $root "Покер Офлайн-original.exe"
+$out = Join-Path (Get-Location).Path "original-reference"
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+if (!(Test-Path $exe)) { throw "Original executable not found: $exe" }
+
+function Save-DesktopShot([string]$path) {
+    $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $bitmap = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    try {
+        $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+        $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+    } finally {
+        $graphics.Dispose()
+        $bitmap.Dispose()
+    }
+}
+
+$process = Start-Process -FilePath $exe -WorkingDirectory $root -PassThru
+try {
+    try { $process.WaitForInputIdle(15000) | Out-Null } catch {}
+    Start-Sleep -Seconds 5
+    $process.Refresh()
+    if (!$process.HasExited -and $process.MainWindowHandle -ne [IntPtr]::Zero) {
+        [PokerReferenceNative]::SetForegroundWindow($process.MainWindowHandle) | Out-Null
+    }
+    Start-Sleep -Milliseconds 500
+    Save-DesktopShot (Join-Path $out "original-splash.png")
+
+    $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    [PokerReferenceNative]::SetCursorPos([int]($bounds.Width / 2), [int]($bounds.Height / 2)) | Out-Null
+    [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 80
+    [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Seconds 3
+    Save-DesktopShot (Join-Path $out "original-game.png")
+
+    foreach ($name in @("original-splash.png", "original-game.png")) {
+        $shot = Get-Item (Join-Path $out $name)
+        if ($shot.Length -lt 20000) { throw "Reference screenshot is unexpectedly small: $name" }
+        Write-Host "$name captured: $($shot.Length) bytes"
+    }
+} finally {
+    if (!$process.HasExited) { Stop-Process -Id $process.Id -Force }
+}
