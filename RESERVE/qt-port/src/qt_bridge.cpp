@@ -127,16 +127,13 @@ public:
         setMinimumSize(0,0);
         setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
         setCursor(Qt::PointingHandCursor);
-        setFlat(true);
+        setStyleSheet("background-color:#3E4147;border:1px solid #1C1E22;");
     }
 protected:
-    void paintEvent(QPaintEvent*) override {
+    void paintEvent(QPaintEvent* event) override {
+        QPushButton::paintEvent(event);
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing,true);
-        p.fillRect(rect(),QColor("#3E4147"));
-        p.setPen(QPen(isDown()?QColor("#FFEA00"):QColor("#1C1E22"),isDown()?2:1));
-        p.setBrush(Qt::NoBrush);
-        p.drawRect(rect().adjusted(1,1,-1,-1));
         const qreal u=qMin(width(),height());
         const qreal cx=width()/2.0,cy=height()/2.0;
         if(label==QStringLiteral("−")){
@@ -206,20 +203,16 @@ public:
         setMinimumSize(0,0);
         setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
         setCursor(Qt::PointingHandCursor);
-        setFlat(true);
+        setStyleSheet("background-color:#3E4147;border:1px solid #1C1E22;");
     }
 protected:
-    void paintEvent(QPaintEvent*) override {
+    void paintEvent(QPaintEvent* event) override {
+        QPushButton::paintEvent(event);
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing,true);
         const bool dark=darkMode&&darkMode();
         const bool on=active&&active();
-        const QColor bg=QColor("#3E4147");
         const QColor fg=QColor("#FFFFFF");
-        p.fillRect(rect(),bg);
-        p.setPen(QPen(isDown()?QColor("#FFEA00"):(dark?QColor("#1C1E22"):QColor("#37474F")),isDown()?2:1));
-        p.setBrush(Qt::NoBrush);
-        p.drawRect(rect().adjusted(1,1,-1,-1));
         const qreal unit=qMin(width(),height());
         const QPointF c=QPointF(width()/2.0,height()/2.0);
         if(kind=="sound"){
