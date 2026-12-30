@@ -278,6 +278,30 @@ protected:
     }
 };
 
+class ImagePadButton final : public QWidget {
+    QPixmap image;
+    std::function<void()> onClick;
+public:
+    ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr)
+        :QWidget(parent),image(path),onClick(std::move(callback)){
+        setMinimumSize(0,0);
+        setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+        setCursor(Qt::PointingHandCursor);
+    }
+protected:
+    void paintEvent(QPaintEvent*) override {
+        if(image.isNull())return;
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform,true);
+        const QPixmap scaled=image.scaled(size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
+        painter.drawPixmap((width()-scaled.width())/2,(height()-scaled.height())/2,scaled);
+    }
+    void mousePressEvent(QMouseEvent* event) override {
+        if(event->button()==Qt::LeftButton&&onClick)onClick();
+        QWidget::mousePressEvent(event);
+    }
+};
+
 class AutoFitLineEdit final : public QLineEdit {
     bool portraitMode=false;
     bool darkMode=false;
@@ -538,10 +562,13 @@ public:
         auto* leftBackground=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_left_full2.png"),left); grid->addWidget(leftBackground,0,0,23,1);
         auto* top=new QWidget(left); auto* topLay=new QHBoxLayout(top);topLay->setContentsMargins(4,10,4,4);topLay->setSpacing(6);
         for(const char* icon:{"icons_btn_dice1.png","icons_btn_dice2.png","icons_btn_power.png"}) {
-            auto* b=new QPushButton(top); b->setFlat(true); b->setMinimumSize(0,0); b->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored); b->setStyleSheet(QStringLiteral("background:transparent;border:none;padding:0px;")); b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+QString::fromLatin1(icon))); b->setIconSize(QSize(52,52)); topLay->addWidget(b,1);
-            if(QString::fromLatin1(icon).contains("dice1")) QObject::connect(b,&QPushButton::clicked,this,[this]{ resetGame(); });
-            else if(QString::fromLatin1(icon).contains("dice2")) QObject::connect(b,&QPushButton::clicked,this,[this]{ showRules(); });
-            else QObject::connect(b,&QPushButton::clicked,this,[this]{ openExitMenu(); });
+            const QString name=QString::fromLatin1(icon);
+            std::function<void()> action;
+            if(name.contains("dice1"))action=[this]{resetGame();};
+            else if(name.contains("dice2"))action=[this]{showRules();};
+            else action=[this]{openExitMenu();};
+            auto* b=new ImagePadButton(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+name,action,top);
+            topLay->addWidget(b,1);
         }
         grid->addWidget(top,0,0,2,1);
         for(int p=0;p<4;p++){
