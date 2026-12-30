@@ -847,7 +847,7 @@ private:
     void updateStageGeometry(){
         if(!centralWidget()||!stageFrame)return;
         const QRect area=centralWidget()->rect();
-        const double targetRatio=portrait?(9.0/16.0):(16.0/9.0);
+        const double targetRatio=portrait?0.6875:(16.0/9.0);
         int boxW=area.width(),boxH=area.height();
         if(double(boxW)/qMax(1,boxH)>targetRatio)boxW=int(boxH*targetRatio);
         else boxH=int(boxW/targetRatio);
