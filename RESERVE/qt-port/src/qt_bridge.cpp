@@ -125,22 +125,55 @@ protected:
         p.drawRect(rect().adjusted(1,1,-1,-1));
         const qreal u=qMin(width(),height());
         const qreal cx=width()/2.0,cy=height()/2.0;
-        if(label==QStringLiteral("↑")||label==QStringLiteral("↓")||label==QStringLiteral("←")||label==QStringLiteral("→")){
+        if(label==QStringLiteral("−")){
+            const qreal mw=qMin(width()*.52,66.0);
+            const qreal mh=qMax(16.0,qMin(width(),height())*.18);
+            p.setPen(QPen(QColor("#FFFFFF"),4.5,Qt::SolidLine,Qt::RoundCap,Qt::MiterJoin));
+            p.setBrush(Qt::NoBrush);
+            p.drawRect(QRectF(cx-mw/2,cy-mh/2,mw,mh));
+        }else if(label==QStringLiteral("⌫")){
+            const qreal bw=qMin(width()*.56,68.0);
+            const qreal bh=qMin(height()*.42,46.0);
+            const qreal tip=bw*.32;
             QPolygonF a;
-            if(label==QStringLiteral("↑")){
-                a<<QPointF(cx,cy-u*.36)<<QPointF(cx+u*.28,cy-u*.05)<<QPointF(cx+u*.12,cy-u*.05)
-                 <<QPointF(cx+u*.12,cy+u*.36)<<QPointF(cx-u*.12,cy+u*.36)<<QPointF(cx-u*.12,cy-u*.05)<<QPointF(cx-u*.28,cy-u*.05);
-            }else if(label==QStringLiteral("↓")){
-                a<<QPointF(cx,cy+u*.36)<<QPointF(cx+u*.28,cy+u*.05)<<QPointF(cx+u*.12,cy+u*.05)
-                 <<QPointF(cx+u*.12,cy-u*.36)<<QPointF(cx-u*.12,cy-u*.36)<<QPointF(cx-u*.12,cy+u*.05)<<QPointF(cx-u*.28,cy+u*.05);
-            }else if(label==QStringLiteral("←")){
-                a<<QPointF(cx-u*.36,cy)<<QPointF(cx-u*.05,cy-u*.28)<<QPointF(cx-u*.05,cy-u*.12)
-                 <<QPointF(cx+u*.36,cy-u*.12)<<QPointF(cx+u*.36,cy+u*.12)<<QPointF(cx-u*.05,cy+u*.12)<<QPointF(cx-u*.05,cy+u*.28);
+            a<<QPointF(cx-bw/2,cy)<<QPointF(cx-bw/2+tip,cy-bh/2)
+             <<QPointF(cx+bw/2,cy-bh/2)<<QPointF(cx+bw/2,cy+bh/2)
+             <<QPointF(cx-bw/2+tip,cy+bh/2);
+            p.setPen(QPen(QColor("#FFFFFF"),4.5,Qt::SolidLine,Qt::RoundCap,Qt::MiterJoin));
+            p.setBrush(Qt::NoBrush);p.drawPolygon(a);
+            const qreal crossX=cx+tip*.35;
+            const qreal crossR=bh*.24;
+            p.drawLine(QPointF(crossX-crossR,cy-crossR),QPointF(crossX+crossR,cy+crossR));
+            p.drawLine(QPointF(crossX-crossR,cy+crossR),QPointF(crossX+crossR,cy-crossR));
+        }else if(label==QStringLiteral("↑")||label==QStringLiteral("↓")||label==QStringLiteral("←")||label==QStringLiteral("→")){
+            QPolygonF a;
+            const qreal aw=(label==QStringLiteral("←")||label==QStringLiteral("→"))?width()*.56:width()*.46;
+            const qreal ah=(label==QStringLiteral("←")||label==QStringLiteral("→"))?height()*.46:height()*.56;
+            const qreal head=(label==QStringLiteral("←")||label==QStringLiteral("→"))?aw*.44:ah*.44;
+            const qreal shaft=(label==QStringLiteral("←")||label==QStringLiteral("→"))?ah*.23:aw*.23;
+            if(label==QStringLiteral("←")){
+                a<<QPointF(cx-aw/2,cy)<<QPointF(cx-aw/2+head,cy-ah/2)
+                 <<QPointF(cx-aw/2+head,cy-shaft)<<QPointF(cx+aw/2,cy-shaft)
+                 <<QPointF(cx+aw/2,cy+shaft)<<QPointF(cx-aw/2+head,cy+shaft)
+                 <<QPointF(cx-aw/2+head,cy+ah/2);
+            }else if(label==QStringLiteral("→")){
+                a<<QPointF(cx+aw/2,cy)<<QPointF(cx+aw/2-head,cy-ah/2)
+                 <<QPointF(cx+aw/2-head,cy-shaft)<<QPointF(cx-aw/2,cy-shaft)
+                 <<QPointF(cx-aw/2,cy+shaft)<<QPointF(cx+aw/2-head,cy+shaft)
+                 <<QPointF(cx+aw/2-head,cy+ah/2);
+            }else if(label==QStringLiteral("↑")){
+                a<<QPointF(cx,cy-ah/2)<<QPointF(cx-aw/2,cy-ah/2+head)
+                 <<QPointF(cx-shaft,cy-ah/2+head)<<QPointF(cx-shaft,cy+ah/2)
+                 <<QPointF(cx+shaft,cy+ah/2)<<QPointF(cx+shaft,cy-ah/2+head)
+                 <<QPointF(cx+aw/2,cy-ah/2+head);
             }else{
-                a<<QPointF(cx+u*.36,cy)<<QPointF(cx+u*.05,cy-u*.28)<<QPointF(cx+u*.05,cy-u*.12)
-                 <<QPointF(cx-u*.36,cy-u*.12)<<QPointF(cx-u*.36,cy+u*.12)<<QPointF(cx+u*.05,cy+u*.12)<<QPointF(cx+u*.05,cy+u*.28);
+                a<<QPointF(cx,cy+ah/2)<<QPointF(cx-aw/2,cy+ah/2-head)
+                 <<QPointF(cx-shaft,cy+ah/2-head)<<QPointF(cx-shaft,cy-ah/2)
+                 <<QPointF(cx+shaft,cy-ah/2)<<QPointF(cx+shaft,cy+ah/2-head)
+                 <<QPointF(cx+aw/2,cy+ah/2-head);
             }
-            p.setPen(Qt::NoPen);p.setBrush(QColor("#FFFFFF"));p.drawPolygon(a);
+            p.setPen(QPen(QColor("#FFFFFF"),4.5,Qt::SolidLine,Qt::RoundCap,Qt::MiterJoin));
+            p.setBrush(Qt::NoBrush);p.drawPolygon(a);
         }else{
             QFont font("Impact",qMax(18,int(u*.74)));
             p.setFont(font);p.setPen(QColor("#FFFFFF"));
