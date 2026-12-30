@@ -305,8 +305,12 @@ class AutoFitLineEdit final : public QLineEdit {
 public:
     explicit AutoFitLineEdit(const QString& value,QWidget* parent=nullptr):QLineEdit(value,parent) {
         setAlignment(Qt::AlignCenter);
+        setMinimumSize(0,0);
+        setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+        setFocusPolicy(Qt::ClickFocus);
         QObject::connect(this,&QLineEdit::textChanged,this,[this]{adjustFont();});
         adjustFont();
+        QTimer::singleShot(50,this,[this]{adjustFont();});
     }
 protected:
     void resizeEvent(QResizeEvent* event) override {
