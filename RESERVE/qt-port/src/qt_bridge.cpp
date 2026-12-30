@@ -693,7 +693,7 @@ public:
         QObject::connect(soundButton,&QPushButton::clicked,this,[this,soundButton]{
             if(viewOnly)return;
             keySound=!keySound;saveSettings();
-            if(keySound&&!muted)playKeySound(true);
+            if(keySound)playKeySound(true);
             soundButton->update();
         });
         auto addArrow=[&](const QString& glyph,int row,int column,int dr,int dc){
@@ -935,7 +935,7 @@ private:
         QObject::connect(soundButton,&QPushButton::clicked,this,[this,soundButton]{
             if(viewOnly)return;
             keySound=!keySound;saveSettings();
-            if(keySound&&!muted)playKeySound(true);
+            if(keySound)playKeySound(true);
             soundButton->update();
         });
         portraitKeyboard->hide();
@@ -1458,7 +1458,7 @@ private:
         addSettingRow(QStringLiteral("СВЕТЛАЯ ТЕМА"),QStringLiteral("ТЁМНАЯ ТЕМА"),dark,[this](bool on){dark=on;applyTheme();saveSettings();});
         addSettingRow(QStringLiteral("ГОРИЗОНТАЛЬНАЯ"),QStringLiteral("ВЕРТИКАЛЬНАЯ"),portrait,[this](bool on){setOrientation(on);saveSettings();});
         addSettingRow(QStringLiteral("РУЧНОЙ ПЕРЕХОД"),QStringLiteral("АВТОПЕРЕХОД"),autoStep,[this](bool on){autoStep=on;saveSettings();});
-        addSettingRow(QStringLiteral("ЗВУК КНОПОК: ВЫКЛ"),QStringLiteral("ЗВУК КНОПОК: ВКЛ"),keySound,[this](bool on){keySound=on;saveSettings();if(on&&!muted)playKeySound(true);});
+        addSettingRow(QStringLiteral("ЗВУК КНОПОК: ВЫКЛ"),QStringLiteral("ЗВУК КНОПОК: ВКЛ"),keySound,[this](bool on){keySound=on;saveSettings();if(on)playKeySound(true);});
 
         auto* leaders=new QPushButton(QStringLiteral("ТАБЛИЦА ЛИДЕРОВ"),&dialog);
         leaders->setMinimumHeight(52);leaders->setCursor(Qt::PointingHandCursor);
@@ -1795,7 +1795,7 @@ private:
         playKeySound(next==QStringLiteral("30")||next==QStringLiteral("40"));
     }
     void playKeySound(bool maxHit=false) {
-        if(!keySound||muted) return;
+        if(!keySound) return;
         const QString appData=qEnvironmentVariable("APPDATA",QDir::homePath());
         const QString soundDir=QDir(appData).filePath("PokerOfflineRust");
         QDir().mkpath(soundDir);
