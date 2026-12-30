@@ -89,9 +89,11 @@ QWidget#SepCol { background-color: #00838F; }
 class CellLabel final : public QLabel {
 public:
     std::function<void()> clicked;
+    std::function<void()> doubleClicked;
     explicit CellLabel(QWidget* parent=nullptr):QLabel(parent){setAlignment(Qt::AlignCenter);setFocusPolicy(Qt::StrongFocus);}
 protected:
     void mousePressEvent(QMouseEvent* e) override { if(e->button()==Qt::LeftButton && clicked) clicked(); QLabel::mousePressEvent(e); }
+    void mouseDoubleClickEvent(QMouseEvent* e) override { if(e->button()==Qt::LeftButton && doubleClicked){doubleClicked();e->accept();return;} QLabel::mouseDoubleClickEvent(e); }
 };
 
 class DoubleClickButton final : public QPushButton {
@@ -528,6 +530,7 @@ public:
                 for(int c=0;c<C;c++){
                     auto* cell=new CellLabel(left); cell->setObjectName("CellNormal"); inputs[dataRow][c]=cell;
                     cell->clicked=[this,dataRow,c]{selectCell(dataRow,c);};
+                    cell->doubleClicked=[this,dataRow,c]{cycleStreetCell(dataRow,c);};
                     grid->addWidget(cell,gr,1+c+(c/3)*1);
                 }
             } else if(rr==20) {
@@ -745,6 +748,7 @@ private:
                     cell->setStyleSheet("font: 11pt Impact; padding: 0px;");
                     portraitInputs[dataRow][p]=cell;
                     cell->clicked=[this,dataRow,p]{selectCell(dataRow,p*3+portraitRoundIndex);};
+                    cell->doubleClicked=[this,dataRow,p]{cycleStreetCell(dataRow,p*3+portraitRoundIndex);};
                     grid->addWidget(cell,gr,p);
                 }
             }else{
@@ -1567,6 +1571,21 @@ private:
         }
         }
         selectedRow=row;selectedCol=column;setFocus(Qt::OtherFocusReason);refreshSelection();
+    }
+    void cycleStreetCell(int row,int column){
+        if(viewOnly||(row!=11&&row!=12))return;
+        if(portrait)column=(column/3)*3+portraitRoundIndex;
+        selectCell(row,column);
+        const QStringList sequence=row==11?QStringList{QStringLiteral("15"),QStringLiteral("30")}:
+                                              QStringList{QStringLiteral("20"),QStringLiteral("40")};
+        const QString current=cells[row][column].trimmed();
+        const int index=sequence.indexOf(current);
+        const QString next=sequence[index<0?0:(index+1)%2];
+        saveState();
+        cells[row][column]=next;
+        selectedRow=-1;selectedCol=-1;
+        refreshSelection();recalculate();saveAutosave();
+        playKeySound(next==QStringLiteral("30")||next==QStringLiteral("40"));
     }
     void playKeySound(bool maxHit=false) {
         if(!keySound||muted) return;
