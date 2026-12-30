@@ -417,7 +417,7 @@ class SplashOverlay final : public QWidget {
     std::function<void()> onEnter,onMute,onSettings,onYoutube;
     QTimer pulse;
     double phase=0.0;
-    bool muted=false;
+    bool muted=true;
     QRectF youtubeRect() const {
         return QRectF(width()*0.01,height()*0.03,width()*0.21,height()*0.09);
     }
@@ -1077,7 +1077,7 @@ private:
     void loadSettings() {
         QFile file(settingsPath());if(!file.exists()||!file.open(QIODevice::ReadOnly))return;
         const auto doc=QJsonDocument::fromJson(file.readAll());
-        if(doc.isObject()){const auto o=doc.object();dark=o.value("theme").toString("light")=="dark";portrait=o.value("orientation").toString("landscape")=="portrait";autoStep=o.value("auto_step").toBool(false);keySound=o.value("key_sound").toBool(false);muted=o.value("muted").toBool(false);}
+        if(doc.isObject()){const auto o=doc.object();dark=o.value("theme").toString("light")=="dark";portrait=o.value("orientation").toString("landscape")=="portrait";autoStep=o.value("auto_step").toBool(false);keySound=o.value("key_sound").toBool(false);muted=o.value("muted").toBool(true);}
     }
     void saveSettings() {
         QJsonObject settings;
