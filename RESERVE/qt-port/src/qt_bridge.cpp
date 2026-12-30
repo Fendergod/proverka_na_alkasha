@@ -783,25 +783,44 @@ private:
         outer->addWidget(table,52);
         portraitKeyboard=new QWidget(portraitView);
         portraitKeyboard->setObjectName("PortraitKeyboard");
-        portraitKeyboard->setStyleSheet("QWidget#PortraitKeyboard{background:#202124;border:3px solid #F5D77F;border-radius:10px;} QPushButton{background:#263238;color:#FFEA00;font:bold 20pt Impact;border:1px solid #78909C;border-radius:6px;padding:5px;}");
+        portraitKeyboard->setStyleSheet("QWidget#PortraitKeyboard{background:#1C1E22;border-top:2px solid #FFEA00;}");
         auto* keys=new QGridLayout(portraitKeyboard);
-        keys->setContentsMargins(10,10,10,10);
-        keys->setSpacing(6);
-        const char* values[4][3]={{"7","8","9"},{"4","5","6"},{"1","2","3"},{"−","0","⌫"}};
-        for(int r=0;r<4;r++)for(int col=0;col<3;col++){
-            auto* button=new QPushButton(QString::fromUtf8(values[r][col]),portraitKeyboard);
-            keys->addWidget(button,r,col);
-            QObject::connect(button,&QPushButton::clicked,this,[this,key=QString::fromUtf8(values[r][col])]{enterKey(key);});
+        keys->setContentsMargins(2,2,2,2);
+        keys->setSpacing(2);
+        for(int c=0;c<7;c++)keys->setColumnStretch(c,1);
+        keys->setRowStretch(0,1);
+        keys->setRowStretch(1,1);
+        auto* minus=new VectorKeyButton(QStringLiteral("−"),portraitKeyboard);
+        auto* backspace=new VectorKeyButton(QStringLiteral("⌫"),portraitKeyboard);
+        keys->addWidget(minus,0,0);
+        keys->addWidget(backspace,1,0);
+        QObject::connect(minus,&QPushButton::clicked,this,[this]{enterKey(QStringLiteral("−"));});
+        QObject::connect(backspace,&QPushButton::clicked,this,[this]{enterKey(QStringLiteral("⌫"));});
+        const char* firstRow[5]={"1","2","3","4","5"};
+        const char* secondRow[5]={"6","7","8","9","0"};
+        for(int c=0;c<5;c++){
+            auto* topKey=new VectorKeyButton(QString::fromLatin1(firstRow[c]),portraitKeyboard);
+            auto* bottomKey=new VectorKeyButton(QString::fromLatin1(secondRow[c]),portraitKeyboard);
+            keys->addWidget(topKey,0,c+1);
+            keys->addWidget(bottomKey,1,c+1);
+            QObject::connect(topKey,&QPushButton::clicked,this,[this,key=QString::fromLatin1(firstRow[c])]{enterKey(key);});
+            QObject::connect(bottomKey,&QPushButton::clicked,this,[this,key=QString::fromLatin1(secondRow[c])]{enterKey(key);});
         }
-        auto* up=new QPushButton(QStringLiteral("↑"),portraitKeyboard);
-        auto* left=new QPushButton(QStringLiteral("←"),portraitKeyboard);
-        auto* down=new QPushButton(QStringLiteral("↓"),portraitKeyboard);
-        auto* right=new QPushButton(QStringLiteral("→"),portraitKeyboard);
-        keys->addWidget(up,4,1);keys->addWidget(left,5,0);keys->addWidget(down,5,1);keys->addWidget(right,5,2);
-        QObject::connect(up,&QPushButton::clicked,this,[this]{move(-1,0);});
-        QObject::connect(left,&QPushButton::clicked,this,[this]{move(0,-1);});
-        QObject::connect(down,&QPushButton::clicked,this,[this]{move(1,0);});
-        QObject::connect(right,&QPushButton::clicked,this,[this]{move(0,1);});
+        auto* themeButton=new QuickToggleButton(QStringLiteral("theme"),[this]{return dark;},[this]{return dark;},portraitKeyboard);
+        auto* soundButton=new QuickToggleButton(QStringLiteral("sound"),[this]{return keySound;},[this]{return dark;},portraitKeyboard);
+        keys->addWidget(themeButton,0,6);
+        keys->addWidget(soundButton,1,6);
+        QObject::connect(themeButton,&QPushButton::clicked,this,[this,themeButton,soundButton]{
+            if(viewOnly)return;
+            dark=!dark;applyTheme();saveSettings();
+            themeButton->update();soundButton->update();
+        });
+        QObject::connect(soundButton,&QPushButton::clicked,this,[this,soundButton]{
+            if(viewOnly)return;
+            keySound=!keySound;saveSettings();
+            if(keySound&&!muted)playKeySound(true);
+            soundButton->update();
+        });
         portraitKeyboard->hide();
         portraitRulesOverlay=new QWidget(portraitView);
         portraitRulesOverlay->setStyleSheet("background:#000000;");
@@ -839,12 +858,13 @@ private:
         leaderCloseButton->move(frame.x()+qMax(10,frame.width()-68),frame.y()+14);
     }
     void fitPortraitKeyboard(){
-        if(!portraitKeyboard||!portraitView||portraitKeyboard->isHidden())return;
-        const int w=qMin(portraitView->width()-16,qMin(330,qMax(160,portraitView->width()*2/3)));
-        const int h=qMin(portraitView->height()-16,qMin(430,qMax(220,portraitView->height()*2/3)));
-        if(w<=0||h<=0)return;
-        portraitKeyboard->setGeometry((portraitView->width()-w)/2,(portraitView->height()-h)/2,w,h);
-        portraitKeyboard->raise();
+        if(!portraitKeyboard||!portraitView||portraitKeyboard->isHidden()||!portraitBonus[0]||!portraitTotal[0])return;
+        const int topY=portraitBonus[0]->mapTo(portraitView,QPoint(0,0)).y();
+        const int bottomY=portraitTotal[0]->mapTo(portraitView,QPoint(0,0)).y()+portraitTotal[0]->height();
+        if(topY>int(portraitView->height()*0.45)&&bottomY>topY+10){
+            portraitKeyboard->setGeometry(0,topY,portraitView->width(),bottomY-topY);
+            portraitKeyboard->raise();
+        }
     }
     void fitPortraitFonts(){
         if(!portrait||!stageFrame||!portraitGrid)return;
