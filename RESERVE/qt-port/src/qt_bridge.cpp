@@ -788,8 +788,8 @@ private:
         grid->addWidget(topRight,0,0,1,4);
         for(int p=0;p<4;p++){
             auto* name=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),table);
-            name->setMinimumWidth(0);
-            name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+            name->setMinimumSize(0,0);
+            name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
             name->setPortraitMode(true);
             portraitNames[p]=name;
             QObject::connect(name,&QLineEdit::textChanged,this,[this,p](const QString& value){
