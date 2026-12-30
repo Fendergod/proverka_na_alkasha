@@ -187,3 +187,18 @@ jobs:
         with:
           name: poker-offline-standalone-exe
           path: dist/poker-offline-standalone.exe
+
+  original-reference-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Capture untouched original EXE screens
+        shell: pwsh
+        run: ./RESERVE/tools/capture_original_reference.ps1
+      - name: Upload original reference screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: poker-original-reference-screens
+          path: original-reference/*.png
