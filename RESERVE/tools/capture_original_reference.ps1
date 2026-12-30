@@ -58,3 +58,36 @@ try {
 } finally {
     if (!$process.HasExited) { Stop-Process -Id $process.Id -Force }
 }
+
+
+# Capture the original portrait layout by setting its own per-user orientation preference.
+$settingsDir = Join-Path $env:APPDATA "PokerDesktop"
+New-Item -ItemType Directory -Force -Path $settingsDir | Out-Null
+$settingsPath = Join-Path $settingsDir "poker_settings.json"
+[System.IO.File]::WriteAllText($settingsPath, '{"orientation":"portrait","theme":"light","muted":true}', [System.Text.UTF8Encoding]::new($false))
+
+$process = Start-Process -FilePath $exe -WorkingDirectory $root -PassThru
+try {
+    try { $process.WaitForInputIdle(15000) | Out-Null } catch {}
+    Start-Sleep -Seconds 5
+    $process.Refresh()
+    if (!$process.HasExited -and $process.MainWindowHandle -ne [IntPtr]::Zero) {
+        [PokerReferenceNative]::SetForegroundWindow($process.MainWindowHandle) | Out-Null
+    }
+    Start-Sleep -Milliseconds 500
+    Save-DesktopShot (Join-Path $out "original-portrait-splash.png")
+
+    $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    [PokerReferenceNative]::SetCursorPos([int]($bounds.Width / 2), [int]($bounds.Height / 2)) | Out-Null
+    [PokerReferenceNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 80
+    [PokerReferenceNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Seconds 3
+    Save-DesktopShot (Join-Path $out "original-portrait.png")
+
+    $shot = Get-Item (Join-Path $out "original-portrait.png")
+    if ($shot.Length -lt 20000) { throw "Original portrait screenshot is unexpectedly small" }
+    Write-Host "original-portrait.png captured: $($shot.Length) bytes"
+} finally {
+    if (!$process.HasExited) { Stop-Process -Id $process.Id -Force }
+}
