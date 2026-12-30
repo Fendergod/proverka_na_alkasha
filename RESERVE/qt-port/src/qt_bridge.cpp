@@ -270,7 +270,6 @@ public:
     explicit StretchImage(const QString& path,QWidget* parent=nullptr):QWidget(parent),image(path) {
         setMinimumSize(0,0);
         setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
-        setAttribute(Qt::WA_OpaquePaintEvent);
     }
 protected:
     void paintEvent(QPaintEvent*) override {
