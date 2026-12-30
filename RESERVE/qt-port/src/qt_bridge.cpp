@@ -267,6 +267,7 @@ public:
 protected:
     void paintEvent(QPaintEvent*) override {
         QPainter painter(this);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform,true);
         if(!image.isNull()) painter.drawPixmap(rect(),image);
     }
 };
