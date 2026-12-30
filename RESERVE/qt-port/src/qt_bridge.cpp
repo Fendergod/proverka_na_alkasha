@@ -362,6 +362,14 @@ class AutoFitLineEdit final : public QLineEdit {
         QFont font(QStringLiteral("Bookman Old Style"),chosen,QFont::Bold);
         setFont(font);
         const QString fontRule=QStringLiteral("font:bold %1pt \"Bookman Old Style\";").arg(chosen);
+        if(qEnvironmentVariableIntValue("POKER_QT_FONT_DIAGNOSTICS")==1){
+            const QString line=QStringLiteral("player=%1 size=%2x%3 point=%4 ascent=%5 width=%6\n")
+                .arg(value).arg(width()).arg(height()).arg(chosen)
+                .arg(QFontMetrics(QFont(QStringLiteral("Bookman Old Style"),chosen,QFont::Bold)).ascent())
+                .arg(QFontMetrics(QFont(QStringLiteral("Bookman Old Style"),chosen,QFont::Bold)).horizontalAdvance(value));
+            QFile log(QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("font-diagnostics.txt")));
+            if(log.open(QIODevice::WriteOnly|QIODevice::Append|QIODevice::Text))log.write(line.toUtf8());
+        }
         QString style;
         if(portraitMode&&darkMode) {
             if(leader) style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #FFF9C4,stop:1 #FFE082);color:#000000;border:2px solid #FFB300;border-radius:4px;padding:0px;")+fontRule;
