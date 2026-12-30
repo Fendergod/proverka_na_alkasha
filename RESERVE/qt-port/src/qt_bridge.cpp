@@ -275,30 +275,29 @@ class AutoFitLineEdit final : public QLineEdit {
     bool darkMode=false;
     bool leader=false;
     void adjustFont() {
+        const int availableWidth=qMax(20,int(width()*0.9));
+        const int availableHeight=qMax(14,int(height()*0.92));
+        const QString value=text().trimmed().isEmpty()?QStringLiteral("ИГРОК-1"):text().trimmed();
         int chosen=7;
-        QFont f("Bookman Old Style",16,QFont::Bold);
-        const int availableWidth=qMax(8,width()-12);
-        const int availableHeight=qMax(8,height()-4);
-        for(int size=16;size>=7;--size) {
-            f.setPointSize(size);
-            const QFontMetrics metrics(f);
-            if(metrics.horizontalAdvance(text())<=availableWidth && metrics.ascent()<=availableHeight) {
-                chosen=size;
+        for(int point=qMax(8,int(availableHeight*0.72));point>=7;--point){
+            const QFont candidate(QStringLiteral("Bookman Old Style"),point,QFont::Bold);
+            const QFontMetrics metrics(candidate);
+            if(metrics.horizontalAdvance(value)<=availableWidth&&metrics.ascent()<=availableHeight){
+                chosen=point;
                 break;
             }
         }
-        f.setPointSize(chosen);
-        setFont(f);
+        QFont font(QStringLiteral("Bookman Old Style"),chosen,QFont::Bold);
+        setFont(font);
         QString style;
         if(portraitMode&&darkMode) {
-            if(leader) style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #FFF9C4,stop:1 #FFE082);color:#000000;border:2px solid #FFB300;border-radius:4px;");
-            else style=QStringLiteral("background-color:#FFFFFF;color:#000000;border:1px solid #000000;");
+            if(leader) style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #FFF9C4,stop:1 #FFE082);color:#000000;border:2px solid #FFB300;border-radius:4px;padding:0px;");
+            else style=QStringLiteral("background-color:#FFFFFF;color:#000000;border:1px solid #000000;padding:0px;");
         } else if(leader) {
-            style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #3E2F00,stop:1 #000000);color:#FFF59D;border:2px solid #FFD54F;border-radius:6px;");
+            style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #3E2F00,stop:1 #000000);color:#FFF59D;border:2px solid #FFD54F;border-radius:6px;padding:0px;");
         } else {
-            style=QStringLiteral("background-color:#000000;color:#FFEA00;border:%1;").arg(portraitMode?QStringLiteral("1px solid #FFFFFF"):QStringLiteral("none"));
+            style=QStringLiteral("background-color:#000000;color:#FFEA00;border:%1;padding:0px;").arg(portraitMode?QStringLiteral("1px solid #FFFFFF"):QStringLiteral("none"));
         }
-        style+=QStringLiteral("padding:0px;font:bold %1pt \"Bookman Old Style\";").arg(chosen);
         setStyleSheet(style);
     }
 protected:
