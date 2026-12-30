@@ -283,14 +283,28 @@ class ImagePadButton final : public QWidget {
     std::function<void()> onClick;
     std::function<void()> onDoubleClick;
     bool highlighted=false;
+    static QPixmap trimmed(const QPixmap& source){
+        if(source.isNull())return source;
+        const QImage img=source.toImage().convertToFormat(QImage::Format_ARGB32);
+        int minX=img.width(),minY=img.height(),maxX=-1,maxY=-1;
+        for(int y=0;y<img.height();++y)for(int x=0;x<img.width();++x){
+            const QColor c=img.pixelColor(x,y);
+            if(c.alpha()>20&&(c.red()>15||c.green()>15||c.blue()>15)){
+                minX=qMin(minX,x);minY=qMin(minY,y);maxX=qMax(maxX,x);maxY=qMax(maxY,y);
+            }
+        }
+        if(maxX>minX&&maxY>minY)return source.copy(QRect(minX,minY,maxX-minX+1,maxY-minY+1));
+        return source;
+    }
 public:
-    ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr)
+    ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr,bool trim=true)
         :QWidget(parent),image(path),onClick(std::move(callback)){
+        if(trim)image=trimmed(image);
         setMinimumSize(0,0);
         setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
         setCursor(Qt::PointingHandCursor);
     }
-    void setImage(const QString& path){image.load(path);update();}
+    void setImage(const QString& path,bool trim=true){image.load(path);if(trim)image=trimmed(image);update();}
     void setHighlighted(bool value){highlighted=value;update();}
     void setDoubleClickAction(std::function<void()> callback){onDoubleClick=std::move(callback);}
 protected:
