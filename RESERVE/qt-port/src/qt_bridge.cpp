@@ -59,22 +59,22 @@ static const char* commonCss = R"CSS(
 QMainWindow, QWidget#Root { background-color: #000000; }
 QWidget#StageFrame { background-color: #000000; border: 1px solid #FFFFFF; }
 QLabel#RoundHdr { background-color: #5C4B99; color: #FFFFFF; font: bold 24pt "Bookman Old Style"; border: 1px solid #000000; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellPos { background-color: #008040; color: #000000; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellNeg { background-color: #D50000; color: #000000; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; border: 1px solid #004D40; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellSelected { background-color: #FFF59D; color: #000000; border: 3px solid #D50000; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcSchool, QLabel#CalcBlack { background-color: #000000; color: #FFEA00; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellPos { background-color: #008040; color: #000000; font: 22pt "Impact"; border: 1px solid #003319; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNeg { background-color: #D50000; color: #000000; font: 22pt "Impact"; border: 1px solid #7F0000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #004D40; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellSelected { background-color: #FFF59D; color: #000000; font: 22pt "Impact"; border: 3px solid #D50000; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcGameTotal { background-color: #000000; color: #FFEA00; font: 24pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcSchool, QLabel#CalcBlack { background-color: #000000; color: #FFEA00; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcBonusCell { background-color: #33691E; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CalcPenalty { background-color: #8B0000; color: #FFFFFF; font: 20pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
 QWidget#SepCol { background-color: #00838F; }
-QLabel#CellNormal, QLabel#CellZero { background-color: #ECEFF1; color: #000000; border: 1px solid #37474F; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNormal, QLabel#CellZero { background-color: #ECEFF1; color: #000000; font: 22pt "Impact"; border: 1px solid #37474F; padding: 0px; qproperty-alignment: AlignCenter; }
 QLineEdit { background: #000000; color: #FFFFFF; border: 1px solid #FFFFFF; font: bold 16pt "Bookman Old Style"; padding: 0px 4px; }
 QPushButton { background: transparent; color: #FFFFFF; border: 1px solid #FFFFFF; font: bold 12pt "Bookman Old Style"; padding: 5px; }
 )CSS";
 static const char* darkCss = R"CSS(
-QLabel#CellNormal { background-color: #000000; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
-QLabel#CellZero { background-color: transparent; color: #000000; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellNormal { background-color: #000000; color: #FFFFFF; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
+QLabel#CellZero { background-color: transparent; color: #000000; font: 22pt "Impact"; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
 QLabel#CellPos { background-color: #008040; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
 QLabel#CellNeg { background-color: #D50000; color: #000000; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
 QLabel#CellMax { background-color: #1BA37A; color: #FFFFFF; border: 1px solid #FFFFFF; padding: 0px; qproperty-alignment: AlignCenter; }
