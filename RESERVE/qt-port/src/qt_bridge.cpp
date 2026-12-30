@@ -457,6 +457,7 @@ class PokerWindow final : public QMainWindow {
     QWidget* portraitView=nullptr;
     QGridLayout* portraitGrid=nullptr;
     QGridLayout* portraitControlGrid=nullptr;
+    QWidget* portraitBottomLabels=nullptr;
     QWidget* portraitKeyboard=nullptr;
     QWidget* portraitRulesOverlay=nullptr;
     StretchImage* portraitRulesImage=nullptr;
@@ -705,6 +706,7 @@ private:
         topRow->addWidget(addIcon(controls,QStringLiteral("icons_btn_dice2.png"),[this]{showRules();}));
         controlGrid->addWidget(top,0,0,2,1);
         auto* bottomLabels=new QWidget(controls);
+        portraitBottomLabels=bottomLabels;
         bottomLabels->setStyleSheet("background:transparent;");
         auto* bottomLabelLayout=new QVBoxLayout(bottomLabels);
         bottomLabelLayout->setContentsMargins(0,0,0,0);
@@ -922,6 +924,7 @@ private:
             portraitControlGrid->setRowMinimumHeight(1,int(headerHeight*0.36));
             portraitControlGrid->activate();
         }
+        if(portraitBottomLabels&&portraitBottomLabels->layout())portraitBottomLabels->layout()->activate();
         portraitGrid->activate();
         const int sampleWidth=qMax(22,int(boxW*0.52/4.0));
         const int sampleHeight=qMax(15,int(boxH*0.89/21.0));
