@@ -219,6 +219,8 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri "https://raw.githubusercontent.com/extremecoders-re/pyinstxtractor/master/pyinstxtractor.py" -OutFile pyinstxtractor.py
+          $env:PYTHONIOENCODING = "utf-8"
+          $env:PYTHONUTF8 = "1"
           python pyinstxtractor.py "RESERVE/Покер Офлайн-original.exe"
           $extracted = Join-Path (Get-Location) "Покер Офлайн-original.exe_extracted"
           $assetDir = Get-ChildItem -Path $extracted -Directory -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match "[\\/]assets$" } | Select-Object -First 1
