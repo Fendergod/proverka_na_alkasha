@@ -87,11 +87,22 @@ QWidget#SepCol { background-color: #00838F; }
 )CSS";
 
 class CellLabel final : public QLabel {
+    bool darkTheme=false;
 public:
     std::function<void()> clicked;
     std::function<void()> doubleClicked;
     explicit CellLabel(QWidget* parent=nullptr):QLabel(parent){setAlignment(Qt::AlignCenter);setFocusPolicy(Qt::StrongFocus);}
+    void setDarkTheme(bool value){if(darkTheme!=value){darkTheme=value;update();}}
 protected:
+    void paintEvent(QPaintEvent* event) override {
+        if(darkTheme&&objectName()==QStringLiteral("CellZero")){
+            QPainter painter(this);
+            const QRect inner=rect().adjusted(1,1,-1,-1);
+            painter.fillRect(inner,QColor("#FFFFFF"));
+            painter.fillRect(inner,QBrush(QColor("#263238"),Qt::DiagCrossPattern));
+        }
+        QLabel::paintEvent(event);
+    }
     void mousePressEvent(QMouseEvent* e) override { if(e->button()==Qt::LeftButton && clicked) clicked(); QLabel::mousePressEvent(e); }
     void mouseDoubleClickEvent(QMouseEvent* e) override { if(e->button()==Qt::LeftButton && doubleClicked){doubleClicked();e->accept();return;} QLabel::mouseDoubleClickEvent(e); }
 };
@@ -1550,7 +1561,7 @@ private:
             if(r==selectedRow&&col==selectedCol)style="CellSelected";
             else if(v=="0")style="CellZero";
             else if(!v.isEmpty()){bool ok=false;int value=v.toInt(&ok);if(ok&&poker_is_max_value(r,value))style="CellMax";else if(v.startsWith('-'))style="CellNeg";else style="CellPos";}
-            w->setObjectName(style);w->setText(v);w->style()->unpolish(w);w->style()->polish(w);
+            w->setObjectName(style);w->setText(v);w->setDarkTheme(dark);w->style()->unpolish(w);w->style()->polish(w);
         };
         for(int r=0;r<R;r++)for(int col=0;col<C;col++)update(inputs[r][col],r,col);
         for(int r=0;r<R;r++)for(int p=0;p<4;p++)update(portraitInputs[r][p],r,p*3+portraitRoundIndex);
