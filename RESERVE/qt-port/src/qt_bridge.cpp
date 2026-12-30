@@ -239,7 +239,7 @@ protected:
                 p.drawLine(QPointF(xc-xr,c.y()+xr),QPointF(xc+xr,c.y()-xr));
             }
         }else{
-            const QColor color=dark?QColor("#FFFFFF"):QColor("#FFEA00");
+            const QColor color=QColor("#FFFFFF");
             const qreal scale=unit*.78;
             const qreal inner=scale*.251;
             const qreal rayStart=scale*.34;
