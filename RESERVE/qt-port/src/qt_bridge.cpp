@@ -493,17 +493,22 @@ protected:
         drawButton(gear);
         const QPointF center=gear.center();
         const qreal gearScale=gear.width()*.56;
-        const qreal outer=gearScale*.16;
-        const qreal tooth=gearScale*.48;
-        const qreal inner=gearScale*.36;
-        p.setPen(QPen(QColor(245,215,127,245),2.8,Qt::SolidLine,Qt::RoundCap));
-        p.setBrush(Qt::NoBrush);
-        for(int i=0;i<8;i++){
-            const qreal a=i*3.141592653589793/4.0;
-            p.drawLine(QPointF(center.x()+std::cos(a)*outer,center.y()+std::sin(a)*outer),
-                       QPointF(center.x()+std::cos(a)*tooth,center.y()+std::sin(a)*tooth));
+        const qreal root=gearScale*.34;
+        const qreal tip=gearScale*.49;
+        const qreal halfTooth=3.141592653589793/32.0;
+        QPolygonF cog;
+        for(int toothIndex=0;toothIndex<8;toothIndex++){
+            const qreal a=toothIndex*3.141592653589793/4.0;
+            const qreal angles[4]={a-3*halfTooth,a-2*halfTooth,a+2*halfTooth,a+3*halfTooth};
+            const qreal radii[4]={root,tip,tip,root};
+            for(int k=0;k<4;k++)
+                cog<<QPointF(center.x()+std::cos(angles[k])*radii[k],
+                             center.y()+std::sin(angles[k])*radii[k]);
         }
-        p.drawEllipse(QRectF(center.x()-outer,center.y()-outer,2*outer,2*outer));
+        p.setPen(QPen(QColor(245,215,127,245),2.8,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+        p.setBrush(Qt::NoBrush);
+        p.drawPolygon(cog);
+        const qreal inner=gearScale*.19;
         p.drawEllipse(QRectF(center.x()-inner,center.y()-inner,2*inner,2*inner));
         const QRectF close=closeRect();
         drawButton(close);
