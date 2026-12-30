@@ -902,6 +902,7 @@ private:
         const QFont cellFont(QStringLiteral("Impact"),cellPoint);
         const QFont bonusFont(QStringLiteral("Impact"),bonusPoint);
         for(auto& row:inputs)for(auto* cell:row)if(cell)cell->setFont(cellFont);
+        for(auto& row:calculated)for(auto* cell:row)if(cell)cell->setFont(cellFont);
         for(auto* cell:schoolLabels)if(cell)cell->setFont(cellFont);
         for(auto* cell:roundLabels)if(cell)cell->setFont(cellFont);
         for(auto* cell:totalLabels)if(cell)cell->setFont(cellFont);
