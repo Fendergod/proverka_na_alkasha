@@ -113,6 +113,23 @@ jobs:
             $shot = Get-Item qt-smoke.png
             if ($shot.Length -lt 20000) { throw "Qt smoke screenshot is unexpectedly small ($($shot.Length) bytes)." }
             Write-Host "Qt landscape screenshot captured: $($shot.Length) bytes"
+
+            $env:POKER_QT_SMOKE_SETTINGS = "1"
+            $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-settings.png")
+            $settingsProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-settings-stdout.txt" -RedirectStandardError "qt-settings-stderr.txt"
+            if ($settingsProc.ExitCode -ne 0) { throw "Settings dialog smoke process failed." }
+            if (!(Test-Path qt-smoke-settings.png) -or (Get-Item qt-smoke-settings.png).Length -lt 20000) { throw "Settings dialog screenshot is missing or too small." }
+            Write-Host "Qt settings dialog screenshot captured."
+
+            $env:POKER_QT_SMOKE_SETTINGS = "0"
+            $env:POKER_QT_SMOKE_EXIT_MENU = "1"
+            $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-exit-menu.png")
+            $exitMenuProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-exit-menu-stdout.txt" -RedirectStandardError "qt-exit-menu-stderr.txt"
+            if ($exitMenuProc.ExitCode -ne 0) { throw "Exit menu smoke process failed." }
+            if (!(Test-Path qt-smoke-exit-menu.png) -or (Get-Item qt-smoke-exit-menu.png).Length -lt 20000) { throw "Exit menu screenshot is missing or too small." }
+            Write-Host "Qt exit menu screenshot captured."
+
+            $env:POKER_QT_SMOKE_EXIT_MENU = "0"
             $env:POKER_QT_SMOKE_PORTRAIT = "1"
             $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-portrait.png")
             $portraitProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-portrait-stdout.txt" -RedirectStandardError "qt-portrait-stderr.txt"
@@ -175,6 +192,8 @@ jobs:
           name: poker-offline-qt-smoke
           path: |
             dist/qt-smoke.png
+            dist/qt-smoke-settings.png
+            dist/qt-smoke-exit-menu.png
             dist/qt-smoke-portrait.png
             dist/qt-smoke-portrait-keypad.png
             dist/qt-smoke-rules.png
