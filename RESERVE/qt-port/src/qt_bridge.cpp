@@ -298,7 +298,6 @@ protected:
     }
     void mousePressEvent(QMouseEvent* event) override {
         if(event->button()==Qt::LeftButton&&onClick)onClick();
-        QWidget::mousePressEvent(event);
     }
 };
 
