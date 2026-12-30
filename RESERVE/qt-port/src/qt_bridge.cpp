@@ -281,6 +281,7 @@ protected:
 class ImagePadButton final : public QWidget {
     QPixmap image;
     std::function<void()> onClick;
+    bool highlighted=false;
 public:
     ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr)
         :QWidget(parent),image(path),onClick(std::move(callback)){
@@ -289,12 +290,20 @@ public:
         setCursor(Qt::PointingHandCursor);
     }
 protected:
+    void setImage(const QString& path){image.load(path);update();}
+    void setHighlighted(bool value){highlighted=value;update();}
     void paintEvent(QPaintEvent*) override {
-        if(image.isNull())return;
         QPainter painter(this);
         painter.setRenderHint(QPainter::SmoothPixmapTransform,true);
-        const QPixmap scaled=image.scaled(size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
-        painter.drawPixmap((width()-scaled.width())/2,(height()-scaled.height())/2,scaled);
+        if(!image.isNull()){
+            const QPixmap scaled=image.scaled(size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
+            painter.drawPixmap((width()-scaled.width())/2,(height()-scaled.height())/2,scaled);
+        }
+        if(highlighted){
+            painter.setPen(QPen(QColor("#D50000"),2));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawRoundedRect(rect().adjusted(1,1,-1,-1),14,14);
+        }
     }
     void mousePressEvent(QMouseEvent* event) override {
         if(event->button()==Qt::LeftButton&&onClick)onClick();
@@ -519,8 +528,8 @@ class PokerWindow final : public QMainWindow {
     QLabel* portraitGameTitle=nullptr;
     int portraitRoundIndex=0;
     bool portraitKeyboardLocked=false;
-    QPushButton* portraitKeyboardButton=nullptr;
-    QPushButton* portraitRoundButton=nullptr;
+    ImagePadButton* portraitKeyboardButton=nullptr;
+    ImagePadButton* portraitRoundButton=nullptr;
     bool viewOnly=false;
     bool hasViewBackup=false;
     bool backupPortrait=false;
