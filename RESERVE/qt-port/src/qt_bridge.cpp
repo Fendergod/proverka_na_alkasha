@@ -429,6 +429,10 @@ class SplashOverlay final : public QWidget {
         const qreal size=qMax(48,int(height()*0.068));
         return QRectF(width()-size-width()*0.025,height()-size-height()*0.035,size,size);
     }
+    QRectF closeRect() const {
+        const qreal size=qMax(48,int(height()*0.0625));
+        return QRectF(width()-size-width()*0.025,height()*0.021,size,size);
+    }
 public:
     SplashOverlay(QWidget* parent,const QPixmap& pix,std::function<void()> enter,
                   std::function<void()> mute,std::function<void()> settings,std::function<void()> youtube)
@@ -501,9 +505,18 @@ protected:
         }
         p.drawEllipse(QRectF(center.x()-outer,center.y()-outer,2*outer,2*outer));
         p.drawEllipse(QRectF(center.x()-inner,center.y()-inner,2*inner,2*inner));
+        const QRectF close=closeRect();
+        drawButton(close);
+        const qreal cross=close.width()*0.16;
+        p.setPen(QPen(QColor(245,215,127,245),2.8,Qt::SolidLine,Qt::RoundCap));
+        p.drawLine(QPointF(close.center().x()-cross,close.center().y()-cross),
+                   QPointF(close.center().x()+cross,close.center().y()+cross));
+        p.drawLine(QPointF(close.center().x()-cross,close.center().y()+cross),
+                   QPointF(close.center().x()+cross,close.center().y()-cross));
     }
     void mousePressEvent(QMouseEvent* event) override {
         if(event->button()!=Qt::LeftButton)return;
+        if(closeRect().contains(event->position())){qApp->quit();return;}
         if(youtubeRect().contains(event->position())){if(onYoutube)onYoutube();return;}
         if(speakerRect().contains(event->position())){if(onMute)onMute();return;}
         if(settingsRect().contains(event->position())){if(onSettings)onSettings();return;}
