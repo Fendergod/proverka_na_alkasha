@@ -123,6 +123,15 @@ jobs:
             if ($portraitShot.Length -lt 20000) { throw "Portrait smoke screenshot is unexpectedly small ($($portraitShot.Length) bytes)." }
             Write-Host "Qt portrait screenshot captured: $($portraitShot.Length) bytes"
 
+            $env:POKER_QT_SMOKE_KEYPAD = "1"
+            $env:POKER_QT_SMOKE_RULES = "0"
+            $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-portrait-keypad.png")
+            $keypadProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-keypad-stdout.txt" -RedirectStandardError "qt-keypad-stderr.txt"
+            if ($keypadProc.ExitCode -ne 0) { throw "Portrait keypad smoke process failed." }
+            if (!(Test-Path qt-smoke-portrait-keypad.png) -or (Get-Item qt-smoke-portrait-keypad.png).Length -lt 20000) { throw "Portrait keypad screenshot is missing or too small." }
+            Write-Host "Qt portrait keypad screenshot captured."
+
+            $env:POKER_QT_SMOKE_KEYPAD = "0"
             $env:POKER_QT_SMOKE_RULES = "1"
             $env:POKER_QT_SMOKE_SPLASH = "0"
             $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-rules.png")
@@ -167,6 +176,7 @@ jobs:
           path: |
             dist/qt-smoke.png
             dist/qt-smoke-portrait.png
+            dist/qt-smoke-portrait-keypad.png
             dist/qt-smoke-rules.png
             dist/qt-smoke-landscape-rules.png
             dist/qt-smoke-splash.png
