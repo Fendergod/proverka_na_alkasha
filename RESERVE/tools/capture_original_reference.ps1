@@ -24,8 +24,25 @@ function Save-DesktopShot([string]$path, [int]$expectedProcessId) {
     $foreground = [PokerReferenceNative]::GetForegroundWindow()
     [uint32]$foregroundProcessId = 0
     [PokerReferenceNative]::GetWindowThreadProcessId($foreground, [ref]$foregroundProcessId) | Out-Null
-    if ($foregroundProcessId -ne [uint32]$expectedProcessId) {
-        throw "Refusing invalid reference screenshot: foreground PID $foregroundProcessId, expected original app PID $expectedProcessId."
+
+    # The original EXE may hand its GUI window to a child process. Accept the
+    # root process and every live descendant, but never an unrelated window.
+    $processTable = @(Get-CimInstance Win32_Process)
+    $allowedProcessIds = [System.Collections.Generic.HashSet[int]]::new()
+    [void]$allowedProcessIds.Add($expectedProcessId)
+    do {
+        $added = $false
+        foreach ($candidate in $processTable) {
+            $candidateId = [int]$candidate.ProcessId
+            $parentId = [int]$candidate.ParentProcessId
+            if ($allowedProcessIds.Contains($parentId) -and $allowedProcessIds.Add($candidateId)) {
+                $added = $true
+            }
+        }
+    } while ($added)
+
+    if (!$allowedProcessIds.Contains([int]$foregroundProcessId)) {
+        throw "Refusing invalid reference screenshot: foreground PID $foregroundProcessId is not the original app or one of its child processes (root PID $expectedProcessId)."
     }
     $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $bitmap = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
