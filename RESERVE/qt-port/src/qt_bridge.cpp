@@ -512,7 +512,6 @@ public:
         });
         setWindowTitle(QStringLiteral("Покер Офлайн"));
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/dice.ico")));
-        setMinimumSize(1100,700);
         auto* root=new QWidget(this); root->setObjectName("Root"); setCentralWidget(root);
         auto* outer=new QHBoxLayout(root); outer->setContentsMargins(1,1,1,1); outer->setSpacing(4);
         auto* stage=new QWidget(root); stage->setObjectName("StageFrame"); stageFrame=stage;
