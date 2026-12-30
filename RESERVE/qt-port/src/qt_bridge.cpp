@@ -289,14 +289,15 @@ class AutoFitLineEdit final : public QLineEdit {
         }
         QFont font(QStringLiteral("Bookman Old Style"),chosen,QFont::Bold);
         setFont(font);
+        const QString fontRule=QStringLiteral("font:bold %1pt \"Bookman Old Style\";").arg(chosen);
         QString style;
         if(portraitMode&&darkMode) {
-            if(leader) style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #FFF9C4,stop:1 #FFE082);color:#000000;border:2px solid #FFB300;border-radius:4px;padding:0px;");
-            else style=QStringLiteral("background-color:#FFFFFF;color:#000000;border:1px solid #000000;padding:0px;");
+            if(leader) style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #FFF9C4,stop:1 #FFE082);color:#000000;border:2px solid #FFB300;border-radius:4px;padding:0px;")+fontRule;
+            else style=QStringLiteral("background-color:#FFFFFF;color:#000000;border:1px solid #000000;padding:0px;")+fontRule;
         } else if(leader) {
-            style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #3E2F00,stop:1 #000000);color:#FFF59D;border:2px solid #FFD54F;border-radius:6px;padding:0px;");
+            style=QStringLiteral("background-color:qradialgradient(cx:0.5,cy:0.5,radius:0.85,fx:0.5,fy:0.5,stop:0 #3E2F00,stop:1 #000000);color:#FFF59D;border:2px solid #FFD54F;border-radius:6px;padding:0px;")+fontRule;
         } else {
-            style=QStringLiteral("background-color:#000000;color:#FFEA00;border:%1;padding:0px;").arg(portraitMode?QStringLiteral("1px solid #FFFFFF"):QStringLiteral("none"));
+            style=QStringLiteral("background-color:#000000;color:#FFEA00;border:%1;padding:0px;").arg(portraitMode?QStringLiteral("1px solid #FFFFFF"):QStringLiteral("none"))+fontRule;
         }
         setStyleSheet(style);
     }
