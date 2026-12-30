@@ -29,12 +29,12 @@ fn main() {
     let icon_path = icon.display().to_string().replace('\\', "/");
     fs::write(&rc_file, format!("IDI_ICON1 ICON \"{}\"\n", icon_path))
         .expect("failed to write Windows icon resource script");
-    let status = Command::new("rc.exe")
+    let status = Command::new("llvm-rc.exe")
         .arg("/nologo")
         .arg(format!("/fo{}", res_file.display()))
         .arg(&rc_file)
         .status()
-        .expect("Windows resource compiler rc.exe is required");
+        .expect("LLVM Windows resource compiler llvm-rc.exe is required");
     assert!(status.success(), "failed to compile the original application icon");
     println!("cargo:rustc-link-arg={}", res_file.display());
     println!("cargo:rerun-if-changed={}", icon.display());
