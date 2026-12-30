@@ -958,7 +958,14 @@ private:
         if(portraitView&&portraitView->layout())portraitView->layout()->activate();
         const int boxW=stageFrame->width(),boxH=stageFrame->height();
         if(boxW<=0||boxH<=0)return;
-        if(portraitControlGrid)portraitControlGrid->activate();
+        const int headerHeight=int(boxH*0.104);
+        portraitGrid->setRowMinimumHeight(0,int(headerHeight*0.64));
+        portraitGrid->setRowMinimumHeight(1,int(headerHeight*0.36));
+        if(portraitControlGrid){
+            portraitControlGrid->setRowMinimumHeight(0,int(headerHeight*0.64));
+            portraitControlGrid->setRowMinimumHeight(1,int(headerHeight*0.36));
+            portraitControlGrid->activate();
+        }
         if(portraitBottomLabels&&portraitBottomLabels->layout())portraitBottomLabels->layout()->activate();
         portraitGrid->activate();
         const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
