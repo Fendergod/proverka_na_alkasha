@@ -283,6 +283,7 @@ class ImagePadButton final : public QWidget {
     std::function<void()> onClick;
     std::function<void()> onDoubleClick;
     bool highlighted=false;
+    bool borderEnabled=true;
     static QPixmap trimmed(const QPixmap& source){
         if(source.isNull())return source;
         const QImage img=source.toImage().convertToFormat(QImage::Format_ARGB32);
@@ -306,6 +307,7 @@ public:
     }
     void setImage(const QString& path,bool trim=true){image.load(path);if(trim)image=trimmed(image);update();}
     void setHighlighted(bool value){highlighted=value;update();}
+    void setBorder(bool value){borderEnabled=value;update();}
     void setDoubleClickAction(std::function<void()> callback){onDoubleClick=std::move(callback);}
 protected:
     void paintEvent(QPaintEvent*) override {
@@ -314,6 +316,11 @@ protected:
         if(!image.isNull()){
             const QPixmap scaled=image.scaled(size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
             painter.drawPixmap((width()-scaled.width())/2,(height()-scaled.height())/2,scaled);
+        }
+        if(borderEnabled){
+            painter.setPen(QPen(QColor("#1C1E22"),1));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawRect(rect().adjusted(0,0,-1,-1));
         }
         if(highlighted){
             painter.setPen(QPen(QColor("#D50000"),2));
@@ -608,6 +615,7 @@ public:
             else if(name.contains("dice2"))action=[this]{showRules();};
             else action=[this]{openExitMenu();};
             auto* b=new ImagePadButton(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+name,action,top);
+            b->setBorder(false);
             topLay->addWidget(b,1);
         }
         grid->addWidget(top,0,0,2,1);
