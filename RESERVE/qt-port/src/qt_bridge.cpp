@@ -530,7 +530,7 @@ public:
         auto* leftBackground=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_left_full2.png"),left); grid->addWidget(leftBackground,0,0,23,1);
         auto* top=new QWidget(left); auto* topLay=new QHBoxLayout(top);topLay->setContentsMargins(4,10,4,4);topLay->setSpacing(6);
         for(const char* icon:{"icons_btn_dice1.png","icons_btn_dice2.png","icons_btn_power.png"}) {
-            auto* b=new QPushButton(top); b->setFlat(true); b->setStyleSheet(QStringLiteral("background:transparent;border:none;padding:0px;")); b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+QString::fromLatin1(icon))); b->setIconSize(QSize(52,52)); b->setMinimumSize(52,52); topLay->addWidget(b,1);
+            auto* b=new QPushButton(top); b->setFlat(true); b->setMinimumSize(0,0); b->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored); b->setStyleSheet(QStringLiteral("background:transparent;border:none;padding:0px;")); b->setIcon(QIcon(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+QString::fromLatin1(icon))); b->setIconSize(QSize(52,52)); topLay->addWidget(b,1);
             if(QString::fromLatin1(icon).contains("dice1")) QObject::connect(b,&QPushButton::clicked,this,[this]{ resetGame(); });
             else if(QString::fromLatin1(icon).contains("dice2")) QObject::connect(b,&QPushButton::clicked,this,[this]{ showRules(); });
             else QObject::connect(b,&QPushButton::clicked,this,[this]{ openExitMenu(); });
