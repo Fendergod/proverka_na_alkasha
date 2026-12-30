@@ -753,7 +753,6 @@ private:
         for(int r=0;r<23;r++)controlGrid->setRowStretch(r,r==0?13:r==1?9:10);
         auto addIcon=[this](QWidget* parent,const QString& file,std::function<void()> action,bool keepAspect=true){
             auto* button=new ImagePadButton(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+file,action,parent,true,keepAspect);
-            button->setBorder(false);
             return button;
         };
         auto* top=new QWidget(controls);
