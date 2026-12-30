@@ -624,7 +624,7 @@ public:
         grid->setColumnStretch(0,22);
         int col=1;
         for(int p=0;p<4;p++){ for(int k=0;k<3;k++) grid->setColumnStretch(col++,6); if(p<3){auto* sep=new QWidget(left);sep->setObjectName("SepCol");sep->setFixedWidth(5);grid->addWidget(sep,0,col++,23,1);} }
-        grid->setRowStretch(0,7); grid->setRowStretch(1,10); for(int r=2;r<23;r++)grid->setRowStretch(r,10);
+        grid->setRowStretch(0,6); grid->setRowStretch(1,10); for(int r=2;r<23;r++)grid->setRowStretch(r,10);
         auto* leftBackground=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/left_full.png"),left); grid->addWidget(leftBackground,0,0,23,1);
         auto* top=new QWidget(left); auto* topLay=new QHBoxLayout(top);topLay->setContentsMargins(4,10,4,4);topLay->setSpacing(6);
         for(const char* icon:{"icons_btn_dice1.png","icons_btn_dice2.png","icons_btn_power.png"}) {
