@@ -187,6 +187,7 @@ jobs:
             Write-Host "Standalone single-EXE launch and render passed."
           } finally { Pop-Location }
       - name: Upload Qt smoke screenshot
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: poker-offline-qt-smoke
