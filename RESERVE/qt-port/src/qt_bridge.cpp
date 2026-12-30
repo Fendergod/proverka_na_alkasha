@@ -289,9 +289,9 @@ public:
         setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
         setCursor(Qt::PointingHandCursor);
     }
-protected:
     void setImage(const QString& path){image.load(path);update();}
     void setHighlighted(bool value){highlighted=value;update();}
+protected:
     void paintEvent(QPaintEvent*) override {
         QPainter painter(this);
         painter.setRenderHint(QPainter::SmoothPixmapTransform,true);
