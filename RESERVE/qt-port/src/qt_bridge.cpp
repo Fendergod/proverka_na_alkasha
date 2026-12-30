@@ -890,7 +890,7 @@ private:
     void refreshPortraitRound(){
         if(portraitRoundButton){
             const QString icon=QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_port_round%1.png").arg(portraitRoundIndex+1);
-            portraitRoundButton->setIcon(QIcon(icon));
+            portraitRoundButton->setImage(icon);
         }
         for(int p=0;p<4;p++)
             if(portraitNames[p]&&players[p])portraitNames[p]->setText(players[p]->text());
