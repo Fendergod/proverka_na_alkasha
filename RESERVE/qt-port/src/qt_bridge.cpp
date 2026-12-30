@@ -241,7 +241,7 @@ protected:
         }else{
             const QColor color=QColor("#FFFFFF");
             const qreal scale=unit*.78;
-            const qreal inner=scale*.251;
+            const qreal inner=scale*(kind=="theme-portrait"?.225:.251);
             const qreal rayStart=scale*.34;
             const qreal rayEnd=scale*.50;
             p.setPen(QPen(color,5.0,Qt::SolidLine,Qt::RoundCap));
@@ -933,7 +933,7 @@ private:
             QObject::connect(topKey,&QPushButton::clicked,this,[this,key=QString::fromLatin1(firstRow[c])]{enterKey(key);});
             QObject::connect(bottomKey,&QPushButton::clicked,this,[this,key=QString::fromLatin1(secondRow[c])]{enterKey(key);});
         }
-        auto* themeButton=new QuickToggleButton(QStringLiteral("theme"),[this]{return dark;},[this]{return dark;},portraitKeyboard);
+        auto* themeButton=new QuickToggleButton(QStringLiteral("theme-portrait"),[this]{return dark;},[this]{return dark;},portraitKeyboard);
         auto* soundButton=new QuickToggleButton(QStringLiteral("sound"),[this]{return keySound;},[this]{return dark;},portraitKeyboard);
         keys->addWidget(themeButton,0,6);
         keys->addWidget(soundButton,1,6);
