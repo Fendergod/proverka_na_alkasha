@@ -210,10 +210,26 @@ jobs:
 
   original-reference-smoke:
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Extract original EXE UI assets without executing it
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/extremecoders-re/pyinstxtractor/master/pyinstxtractor.py" -OutFile pyinstxtractor.py
+          python pyinstxtractor.py "RESERVE/Покер Офлайн-original.exe"
+          $extracted = Join-Path (Get-Location) "Покер Офлайн-original.exe_extracted"
+          $assetDir = Get-ChildItem -Path $extracted -Directory -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match "[\\/]assets$" } | Select-Object -First 1
+          if ($assetDir) {
+            New-Item -ItemType Directory -Force -Path original-extracted-assets | Out-Null
+            Copy-Item (Join-Path $assetDir.FullName "*") original-extracted-assets -Recurse -Force
+            Compress-Archive -Path original-extracted-assets\* -DestinationPath original-extracted-assets.zip -CompressionLevel Optimal
+            Write-Host "Extracted original assets from the EXE."
+          } else {
+            Write-Host "Original assets directory was not found in the extracted archive."
+          }
       - name: Capture untouched original EXE screens
         shell: pwsh
         run: ./RESERVE/tools/capture_original_reference.ps1
@@ -222,3 +238,10 @@ jobs:
         with:
           name: poker-original-reference-screens
           path: original-reference/*.png
+      - name: Upload extracted original UI assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poker-original-extracted-assets
+          path: original-extracted-assets.zip
+          if-no-files-found: ignore
