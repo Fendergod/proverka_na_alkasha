@@ -1,4 +1,6 @@
 #include <QApplication>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QCoreApplication>
 #include <QStringList>
 #include <QMainWindow>
@@ -270,10 +272,13 @@ protected:
 
 class SplashOverlay final : public QWidget {
     QPixmap image;
-    std::function<void()> onEnter,onMute,onSettings;
+    std::function<void()> onEnter,onMute,onSettings,onYoutube;
     QTimer pulse;
     double phase=0.0;
     bool muted=false;
+    QRectF youtubeRect() const {
+        return QRectF(width()*0.01,height()*0.03,width()*0.21,height()*0.09);
+    }
     QRectF speakerRect() const {
         const qreal size=qMax(48,int(height()*0.068));
         return QRectF(width()*0.025,height()-size-height()*0.035,size,size);
@@ -284,8 +289,8 @@ class SplashOverlay final : public QWidget {
     }
 public:
     SplashOverlay(QWidget* parent,const QPixmap& pix,std::function<void()> enter,
-                  std::function<void()> mute,std::function<void()> settings)
-        :QWidget(parent),image(pix),onEnter(std::move(enter)),onMute(std::move(mute)),onSettings(std::move(settings)) {
+                  std::function<void()> mute,std::function<void()> settings,std::function<void()> youtube)
+        :QWidget(parent),image(pix),onEnter(std::move(enter)),onMute(std::move(mute)),onSettings(std::move(settings)),onYoutube(std::move(youtube)) {
         setGeometry(parent->rect());
         setAttribute(Qt::WA_DeleteOnClose,false);
         pulse.setInterval(40);
@@ -343,6 +348,7 @@ protected:
     }
     void mousePressEvent(QMouseEvent* event) override {
         if(event->button()!=Qt::LeftButton)return;
+        if(youtubeRect().contains(event->position())){if(onYoutube)onYoutube();return;}
         if(speakerRect().contains(event->position())){if(onMute)onMute();return;}
         if(settingsRect().contains(event->position())){if(onSettings)onSettings();return;}
         if(onEnter){pulse.stop();onEnter();}
@@ -1053,6 +1059,9 @@ private:
                 if(centralWidget())centralWidget()->show();
                 setFocus(Qt::OtherFocusReason);
             }
+        },[this]{
+            QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.youtube.com/@AlexKloo/playlists")));
+            qApp->quit();
         });
         splashOverlay->setMuted(muted);
         splashOverlay->show();
