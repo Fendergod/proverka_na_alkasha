@@ -628,7 +628,11 @@ public:
         }
         refreshSelection();recalculate();
         setFocus(Qt::OtherFocusReason);
-        if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_RULES")==1)
+        if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_SETTINGS")==1)
+            QTimer::singleShot(0,this,[this]{showSplash();QTimer::singleShot(150,this,[this]{openSettings();});});
+        else if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_EXIT_MENU")==1)
+            QTimer::singleShot(0,this,[this]{openExitMenu();});
+        else if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_RULES")==1)
             QTimer::singleShot(0,this,[this]{showRules();});
         else if(qEnvironmentVariableIntValue("POKER_QT_SMOKE_SPLASH")==1)
             QTimer::singleShot(0,this,[this]{showSplash();});
@@ -1895,7 +1899,8 @@ extern "C" int poker_qt_run(){
             mark("timer-fired");
             QCoreApplication::processEvents();
             const QString output=qEnvironmentVariable("POKER_QT_SMOKE_OUTPUT",QStringLiteral("qt-smoke.png"));
-            const QPixmap shot=window.grab();
+            QWidget* target=QApplication::activeModalWidget();
+            const QPixmap shot=target?target->grab():window.grab();
             const bool saved=!shot.isNull() && shot.save(output,"PNG");
             mark(saved ? QByteArray("screenshot-saved-")+QByteArray::number(shot.width())+"x"+QByteArray::number(shot.height()) : QByteArray("grab-or-save-failed"));
             app.exit(saved ? 0 : 2);
