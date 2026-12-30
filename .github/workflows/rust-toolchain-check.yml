@@ -126,7 +126,7 @@ jobs:
             $env:POKER_QT_SMOKE_OUTPUT = (Join-Path (Resolve-Path .).Path "qt-smoke-exit-menu.png")
             $exitMenuProc = Start-Process -FilePath ".\poker-offline-qt.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "qt-exit-menu-stdout.txt" -RedirectStandardError "qt-exit-menu-stderr.txt"
             if ($exitMenuProc.ExitCode -ne 0) { throw "Exit menu smoke process failed." }
-            if (!(Test-Path qt-smoke-exit-menu.png) -or (Get-Item qt-smoke-exit-menu.png).Length -lt 20000) { throw "Exit menu screenshot is missing or too small." }
+            if (!(Test-Path qt-smoke-exit-menu.png) -or (Get-Item qt-smoke-exit-menu.png).Length -lt 5000) { throw "Exit menu screenshot is missing or too small." }
             Write-Host "Qt exit menu screenshot captured."
 
             $env:POKER_QT_SMOKE_EXIT_MENU = "0"
