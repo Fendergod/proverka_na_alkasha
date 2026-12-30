@@ -240,18 +240,18 @@ protected:
             }
         }else{
             const QColor color=dark?QColor("#FFFFFF"):QColor("#FFEA00");
-            p.setPen(QPen(color,4.5,Qt::SolidLine,Qt::RoundCap));
-            p.setBrush(dark?QBrush(Qt::NoBrush):QBrush(color));
             const qreal scale=unit*.78;
-            const qreal inner=scale*.16;
-            const qreal outer=scale*.36;
-            const qreal tooth=scale*.48;
-            for(int i=0;i<8;i++){
-                const qreal a=i*3.141592653589793/4.0;
-                p.drawLine(QPointF(c.x()+std::cos(a)*outer,c.y()+std::sin(a)*outer),
-                           QPointF(c.x()+std::cos(a)*tooth,c.y()+std::sin(a)*tooth));
+            const qreal inner=scale*.17;
+            const qreal rayStart=scale*.25;
+            const qreal rayEnd=scale*.47;
+            p.setPen(QPen(color,4.0,Qt::SolidLine,Qt::RoundCap));
+            for(int i=0;i<12;i++){
+                const qreal a=i*3.141592653589793/6.0;
+                p.drawLine(QPointF(c.x()+std::cos(a)*rayStart,c.y()+std::sin(a)*rayStart),
+                           QPointF(c.x()+std::cos(a)*rayEnd,c.y()+std::sin(a)*rayEnd));
             }
-            p.drawEllipse(c,outer,outer);
+            p.setPen(Qt::NoPen);
+            p.setBrush(color);
             p.drawEllipse(c,inner,inner);
         }
     }
