@@ -987,17 +987,9 @@ private:
         // Landscape uses the original fixed QSS font sizes and row stretches.
     }
     void fitPortraitFonts(){
-        if(!portrait||!stageFrame||!portraitGrid||!portraitControlGrid)return;
+        if(!portrait||!stageFrame||!portraitGrid)return;
         if(portraitView&&portraitView->layout())portraitView->layout()->activate();
         if(portraitBottomLabels&&portraitBottomLabels->layout())portraitBottomLabels->layout()->activate();
-        portraitControlGrid->activate();
-        for(int row=0;row<23;row++){
-            const int exactHeight=portraitControlGrid->cellRect(row,0).height();
-            if(exactHeight>0){
-                portraitGrid->setRowMinimumHeight(row,exactHeight);
-                portraitGrid->setRowStretch(row,0);
-            }
-        }
         portraitGrid->activate();
         const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
         const QString labelFg=dark?QStringLiteral("#FFEA00"):QStringLiteral("#000000");
