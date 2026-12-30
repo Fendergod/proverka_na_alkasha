@@ -92,7 +92,7 @@ class CellLabel final : public QLabel {
 public:
     std::function<void()> clicked;
     std::function<void()> doubleClicked;
-    explicit CellLabel(QWidget* parent=nullptr):QLabel(parent){setAlignment(Qt::AlignCenter);setFocusPolicy(Qt::StrongFocus);}
+    explicit CellLabel(QWidget* parent=nullptr):QLabel(parent){setAlignment(Qt::AlignCenter);setMinimumSize(0,0);setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);setFocusPolicy(Qt::StrongFocus);}
     void setDarkTheme(bool value){if(darkTheme!=value){darkTheme=value;update();}}
 protected:
     void paintEvent(QPaintEvent* event) override {
@@ -540,7 +540,7 @@ public:
             players[p]=new AutoFitLineEdit(QStringLiteral("ИГРОК-%1").arg(p+1),left);
             QObject::connect(players[p],&QLineEdit::textChanged,this,[this]{saveAutosave();});
             grid->addWidget(players[p],0,1+p*4,1,3);
-            for(int k=0;k<3;k++){auto* h=new QLabel(QString::number(k+1),left);h->setObjectName("RoundHdr");grid->addWidget(h,1,1+p*4+k);}
+            for(int k=0;k<3;k++){auto* h=new QLabel(QString::number(k+1),left);h->setObjectName("RoundHdr");h->setMinimumSize(0,0);h->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);grid->addWidget(h,1,1+p*4+k);}
         }
         const QStringList rowLabels={"1","2","3","4","5","6","ШКОЛА","7","8","9","10","11","12","13","14","15","16","БОНУС","ШТРАФ","ИТОГ РАУНДА","ИТОГ ИГРЫ"};
         for(int rr=0;rr<rowLabels.size();rr++){
@@ -555,12 +555,12 @@ public:
                 }
             } else if(rr==20) {
                 for(int p=0;p<4;p++){
-                    auto* total=new QLabel("",left);total->setObjectName("CalcGameTotal");total->setAlignment(Qt::AlignCenter);
+                    auto* total=new QLabel("",left);total->setObjectName("CalcGameTotal");total->setAlignment(Qt::AlignCenter);total->setMinimumSize(0,0);total->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
                     totalLabels[p]=total;grid->addWidget(total,gr,1+p*4,1,3);
                 }
             } else {
                 for(int c=0;c<C;c++){
-                    auto* cell=new QLabel(left); cell->setAlignment(Qt::AlignCenter);
+                    auto* cell=new QLabel(left); cell->setAlignment(Qt::AlignCenter);cell->setMinimumSize(0,0);cell->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
                     const char* style=rr==6?"CalcSchool":rr==17?"CalcBonusCell":rr==18?"CalcPenalty":"CalcBlack";
                     cell->setObjectName(style);
                     if(rr==6)schoolLabels[c]=cell; else if(rr==17)bonusLabels[c]=cell; else if(rr==18)penaltyLabels[c]=cell; else roundLabels[c]=cell;
