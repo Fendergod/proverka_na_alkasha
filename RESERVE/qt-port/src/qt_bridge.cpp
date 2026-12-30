@@ -312,6 +312,12 @@ public:
         QObject::connect(this,&QLineEdit::textChanged,this,[this]{adjustFont();});
         adjustFont();
     }
+protected:
+    void resizeEvent(QResizeEvent* event) override {
+        QLineEdit::resizeEvent(event);
+        adjustFont();
+    }
+public:
     void setPortraitMode(bool value){portraitMode=value;adjustFont();}
     void setDarkMode(bool value){darkMode=value;adjustFont();}
     void setLeader(bool value){leader=value;adjustFont();}
@@ -437,7 +443,7 @@ class PokerWindow final : public QMainWindow {
     std::array<std::array<QLabel*,C>,4> calculated{};
     std::array<QLabel*,C> schoolLabels{}, bonusLabels{}, penaltyLabels{}, roundLabels{};
     std::array<QLabel*,4> totalLabels{};
-    int selectedRow=0, selectedCol=0;
+    int selectedRow=-1, selectedCol=-1;
     bool dark=false;
     bool portrait=false;
     bool autoStep=false;
