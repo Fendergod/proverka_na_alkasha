@@ -432,7 +432,7 @@ class PokerWindow final : public QMainWindow {
     std::array<std::array<QString,C>,R> cells{};
     std::vector<GridSnapshot> undoStack;
     std::vector<GridSnapshot> redoStack;
-    std::array<QLineEdit*,4> players{};
+    std::array<AutoFitLineEdit*,4> players{};
     std::array<std::array<CellLabel*,C>,R> inputs{};
     std::array<std::array<QLabel*,C>,4> calculated{};
     std::array<QLabel*,C> schoolLabels{}, bonusLabels{}, penaltyLabels{}, roundLabels{};
@@ -460,7 +460,7 @@ class PokerWindow final : public QMainWindow {
     QPushButton* portraitRulesCloseButton=nullptr;
     std::array<std::array<CellLabel*,4>,R> portraitInputs{};
     std::array<QLabel*,4> portraitSchool{},portraitBonus{},portraitPenalty{},portraitRound{},portraitTotal{};
-    std::array<QLineEdit*,4> portraitNames{};
+    std::array<AutoFitLineEdit*,4> portraitNames{};
     QLabel* portraitRoundTitle=nullptr;
     QLabel* portraitGameTitle=nullptr;
     int portraitRoundIndex=0;
