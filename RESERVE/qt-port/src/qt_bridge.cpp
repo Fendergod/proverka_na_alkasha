@@ -911,6 +911,7 @@ private:
     }
     void fitPortraitFonts(){
         if(!portrait||!stageFrame||!portraitGrid)return;
+        if(portraitView&&portraitView->layout())portraitView->layout()->activate();
         const int boxW=stageFrame->width(),boxH=stageFrame->height();
         if(boxW<=0||boxH<=0)return;
         const int headerHeight=int(boxH*0.104);
@@ -919,7 +920,9 @@ private:
         if(portraitControlGrid){
             portraitControlGrid->setRowMinimumHeight(0,int(headerHeight*0.64));
             portraitControlGrid->setRowMinimumHeight(1,int(headerHeight*0.36));
+            portraitControlGrid->activate();
         }
+        portraitGrid->activate();
         const int sampleWidth=qMax(22,int(boxW*0.52/4.0));
         const int sampleHeight=qMax(15,int(boxH*0.89/21.0));
         const int cellPoint=qMax(10,qMin(22,int(qMin(sampleWidth*0.44,sampleHeight*0.68))));
@@ -937,13 +940,27 @@ private:
         const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
         const QString labelFg=dark?QStringLiteral("#FFEA00"):QStringLiteral("#000000");
         const QString labelBorder=dark?QStringLiteral("#FFFFFF"):QStringLiteral("#37474F");
+        auto fitSummaryFont=[](QLabel* label,int basePoint,int minPoint){
+            if(!label)return;
+            int chosen=basePoint;
+            for(int point=basePoint;point>=minPoint;--point){
+                const QFont candidate(QStringLiteral("Bookman Old Style"),point,QFont::Bold);
+                const QFontMetrics metrics(candidate);
+                if(metrics.horizontalAdvance(label->text())<=qMax(1,label->width()-8)&&metrics.height()<=qMax(1,label->height()-2)){
+                    chosen=point;
+                    break;
+                }
+                chosen=point;
+            }
+            label->setFont(QFont(QStringLiteral("Bookman Old Style"),chosen,QFont::Bold));
+        };
         if(portraitRoundTitle){
             portraitRoundTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;border:1px solid %3;padding:0px;").arg(labelBg,labelFg,labelBorder));
-            portraitRoundTitle->setFont(QFont(QStringLiteral("Bookman Old Style"),roundPoint,QFont::Bold));
+            fitSummaryFont(portraitRoundTitle,roundPoint,13);
         }
         if(portraitGameTitle){
             portraitGameTitle->setStyleSheet(QStringLiteral("background:%1;color:%2;border:1px solid %3;padding:0px;").arg(labelBg,labelFg,labelBorder));
-            portraitGameTitle->setFont(QFont(QStringLiteral("Bookman Old Style"),gamePoint,QFont::Bold));
+            fitSummaryFont(portraitGameTitle,gamePoint,16);
         }
     }
     void updateStageGeometry(){
