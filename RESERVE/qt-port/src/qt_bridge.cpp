@@ -546,6 +546,8 @@ class PokerWindow final : public QMainWindow {
     QWidget* landscapePanel=nullptr;
     QGridLayout* landscapeGrid=nullptr;
     QWidget* portraitView=nullptr;
+    QWidget* portraitControlPanel=nullptr;
+    QWidget* portraitTablePanel=nullptr;
     QGridLayout* portraitGrid=nullptr;
     QGridLayout* portraitControlGrid=nullptr;
     QWidget* portraitBottomLabels=nullptr;
@@ -742,6 +744,7 @@ private:
         outer->setContentsMargins(2,2,2,2);
         outer->setSpacing(0);
         auto* controls=new QWidget(portraitView);
+        portraitControlPanel=controls;
         controls->setMinimumWidth(0);
         controls->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Expanding);
         auto* controlGrid=new QGridLayout(controls);
@@ -813,6 +816,7 @@ private:
         controlGrid->addWidget(bottomLabels,21,0,2,1);
         outer->addWidget(controls,48);
         auto* table=new QWidget(portraitView);
+        portraitTablePanel=table;
         table->setMinimumWidth(0);
         table->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Expanding);
         auto* grid=new QGridLayout(table);
@@ -985,6 +989,10 @@ private:
     void fitPortraitFonts(){
         if(!portrait||!stageFrame||!portraitGrid)return;
         if(portraitView&&portraitView->layout())portraitView->layout()->activate();
+        if(portraitControlPanel&&portraitTablePanel&&portraitControlPanel->height()>0){
+            portraitTablePanel->setMinimumHeight(portraitControlPanel->height());
+            if(portraitView&&portraitView->layout())portraitView->layout()->activate();
+        }
         const int boxW=stageFrame->width(),boxH=stageFrame->height();
         if(boxW<=0||boxH<=0)return;
         const int headerHeight=int(boxH*0.104);
