@@ -989,7 +989,6 @@ private:
     void fitPortraitFonts(){
         if(!portrait||!stageFrame||!portraitGrid)return;
         if(portraitView&&portraitView->layout())portraitView->layout()->activate();
-        if(portraitView&&portraitView->layout())portraitView->layout()->activate();
         if(portraitBottomLabels&&portraitBottomLabels->layout())portraitBottomLabels->layout()->activate();
         portraitGrid->activate();
         const QString labelBg=dark?QStringLiteral("#000000"):QStringLiteral("#FFFFFF");
