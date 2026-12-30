@@ -241,8 +241,8 @@ protected:
         }else{
             const QColor color=dark?QColor("#FFFFFF"):QColor("#FFEA00");
             const qreal scale=unit*.78;
-            const qreal inner=scale*.245;
-            const qreal rayStart=scale*.30;
+            const qreal inner=scale*.255;
+            const qreal rayStart=scale*.36;
             const qreal rayEnd=scale*.50;
             p.setPen(QPen(color,5.5,Qt::SolidLine,Qt::RoundCap));
             for(int i=0;i<8;i++){
