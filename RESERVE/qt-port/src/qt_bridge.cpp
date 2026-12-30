@@ -759,7 +759,7 @@ private:
         auto* top=new QWidget(controls);
         auto* topRow=new QHBoxLayout(top);
         topRow->setContentsMargins(4,4,4,4);
-        topRow->setSpacing(0);
+        topRow->setSpacing(6);
         auto* keyboardButton=addIcon(controls,QStringLiteral("icons_port_kbd.png"),[this]{
             if(viewOnly||!portraitKeyboard)return;
             if(portraitKeyboardLocked){
@@ -777,7 +777,7 @@ private:
             if(portraitKeyboardLocked&&portraitKeyboard)portraitKeyboard->hide();
             keyboardButton->setHighlighted(portraitKeyboardLocked);
         });
-        topRow->addWidget(keyboardButton);
+        topRow->addWidget(keyboardButton,1);
         portraitRoundButton=addIcon(controls,QStringLiteral("icons_port_round1.png"),[this]{
             if(viewOnly)return;
             if(selectedRow>=0&&selectedRow<R&&selectedCol>=0&&selectedCol<C){
@@ -794,8 +794,8 @@ private:
             refreshSelection();
             recalculate();
         });
-        topRow->addWidget(portraitRoundButton);
-        topRow->addWidget(addIcon(controls,QStringLiteral("icons_btn_dice2.png"),[this]{showRules();}));
+        topRow->addWidget(portraitRoundButton,1);
+        topRow->addWidget(addIcon(controls,QStringLiteral("icons_btn_dice2.png"),[this]{showRules();}),1);
         controlGrid->addWidget(top,0,0,2,1);
         auto* bottomLabels=new QWidget(controls);
         portraitBottomLabels=bottomLabels;
