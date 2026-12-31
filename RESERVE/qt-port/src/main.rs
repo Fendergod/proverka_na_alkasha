@@ -287,6 +287,34 @@ mod tests {
     }
 
     #[test]
+    fn finished_game_ignores_players_with_no_entries_and_checks_final_score() {
+        let mut values = [0; ROWS * COLS];
+        let mut present = [0; ROWS * COLS];
+
+        // Player 1 has completed all three rounds. Player 2-4 have no entries
+        // and therefore must not prevent the game from finishing.
+        for row in 0..ROWS {
+            for round in 0..3 {
+                present[row * COLS + round] = 1;
+            }
+        }
+        values[13 * COLS] = 200;
+        values[14 * COLS] = 10;
+
+        let output = calculate(&values, &present);
+        assert_eq!(output[COLS * 5 + PLAYERS], 1);
+        assert_eq!(output[COLS * 5], 210);
+        assert!(output[COLS * 5] > 200);
+
+        // Exactly 200 does not pass the strict leaderboard threshold.
+        values[14 * COLS] = 0;
+        let exactly_200 = calculate(&values, &present);
+        assert_eq!(exactly_200[COLS * 5 + PLAYERS], 1);
+        assert_eq!(exactly_200[COLS * 5], 200);
+        assert!(!(exactly_200[COLS * 5] > 200));
+    }
+
+    #[test]
     fn finished_state_requires_every_cell_of_each_active_player() {
         let mut values = [0; ROWS * COLS];
         let mut present = [0; ROWS * COLS];
