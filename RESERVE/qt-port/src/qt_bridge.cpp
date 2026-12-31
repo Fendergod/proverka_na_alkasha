@@ -1797,7 +1797,7 @@ private:
                                               QStringList{QStringLiteral("0"),QStringLiteral("20"),QStringLiteral("40")};
         const QString current=cells[row][column].trimmed();
         const int index=sequence.indexOf(current);
-        const QString next=sequence[index<0?0:(index+1)%2];
+        const QString next=sequence[index<0?0:(index+1)%sequence.size()];
         saveState();
         cells[row][column]=next;
         selectedRow=-1;selectedCol=-1;
