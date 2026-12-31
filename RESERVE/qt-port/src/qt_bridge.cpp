@@ -355,51 +355,113 @@ public:
     }
 protected:
     void paintEvent(QPaintEvent*) override {
-        QPainter p(this);p.setRenderHint(QPainter::Antialiasing,true);
-        const qreal side=qMin(width(),height());if(side<=2)return;
-        p.translate((width()-side)/2.0,(height()-side)/2.0);p.scale(side/160.0,side/160.0);
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing,true);
+        p.setRenderHint(QPainter::SmoothPixmapTransform,true);
+        const qreal side=qMin(width(),height());
+        if(side<=2)return;
+        p.translate((width()-side)/2.0,(height()-side)/2.0);
+        p.scale(side/160.0,side/160.0);
         p.translate(0,pressed?2.0:0.0);
+
         const QRectF outer(4,4,152,152);
-        QLinearGradient metal(outer.topLeft(),outer.bottomRight());
-        metal.setColorAt(0.0,QColor("#FFF8D9"));metal.setColorAt(0.16,QColor("#B98A35"));
-        metal.setColorAt(0.34,QColor("#FFF0A6"));metal.setColorAt(0.58,QColor("#8A5717"));
-        metal.setColorAt(0.82,QColor("#F6D477"));metal.setColorAt(1.0,QColor("#6C4314"));
-        p.setPen(QPen(QColor("#3A250B"),1.2));p.setBrush(metal);p.drawEllipse(outer);
-        p.setPen(QPen(QColor("#FFE7A0"),1.2));p.setBrush(Qt::NoBrush);p.drawEllipse(QRectF(8,8,144,144));
-        const QRectF face(17,17,126,126);
-        QRadialGradient glass(QPointF(58,45),112,QPointF(54,38));
-        glass.setColorAt(0.0,hovered?QColor("#41464C"):QColor("#30343A"));
-        glass.setColorAt(0.48,QColor("#111316"));glass.setColorAt(1.0,QColor("#030405"));
-        p.setPen(QPen(QColor("#4A3518"),2));p.setBrush(glass);p.drawEllipse(face);
-        p.setPen(QPen(QColor(255,255,255,85),2));p.setBrush(Qt::NoBrush);p.drawArc(QRectF(25,24,110,110),35*16,105*16);
-        p.setPen(Qt::NoPen);p.setBrush(QColor(255,255,255,18));p.drawEllipse(QRectF(31,25,98,36));
+        QRadialGradient shadow(80,84,78,80,84);
+        shadow.setColorAt(0,QColor(0,0,0,0));
+        shadow.setColorAt(1,QColor(0,0,0,125));
+        p.setPen(Qt::NoPen);p.setBrush(shadow);p.drawEllipse(outer.adjusted(-2,-1,2,3));
+
+        QLinearGradient gold(outer.topLeft(),outer.bottomRight());
+        gold.setColorAt(0.0,QColor("#FFF4B7"));
+        gold.setColorAt(0.12,QColor("#D69A25"));
+        gold.setColorAt(0.27,QColor("#FFF0A0"));
+        gold.setColorAt(0.48,QColor("#A9650C"));
+        gold.setColorAt(0.69,QColor("#FFE58A"));
+        gold.setColorAt(0.88,QColor("#B87512"));
+        gold.setColorAt(1.0,QColor("#70400A"));
+        p.setPen(QPen(QColor("#5A3508"),1.8));p.setBrush(gold);p.drawEllipse(outer);
+        QLinearGradient rim(9,12,148,145);
+        rim.setColorAt(0,QColor("#FFF9D8"));rim.setColorAt(.35,QColor("#E8B94F"));
+        rim.setColorAt(.7,QColor("#A96810"));rim.setColorAt(1,QColor("#FFF0A0"));
+        p.setPen(QPen(rim,2.4));p.setBrush(Qt::NoBrush);p.drawEllipse(QRectF(10,10,140,140));
+        p.setPen(QPen(QColor("#5B390D"),2));p.drawEllipse(QRectF(16,16,128,128));
+
+        const QRectF face(18,18,124,124);
+        QRadialGradient glass(QPointF(58,43),116,QPointF(52,37));
+        glass.setColorAt(0,QColor("#55585C"));
+        glass.setColorAt(.32,QColor("#24272B"));
+        glass.setColorAt(.72,QColor("#08090B"));
+        glass.setColorAt(1,QColor("#010203"));
+        p.setPen(QPen(QColor("#E5C36D"),1.4));p.setBrush(glass);p.drawEllipse(face);
+        p.setPen(QPen(QColor(255,255,255,105),2.2));p.setBrush(Qt::NoBrush);
+        p.drawArc(QRectF(24,23,112,112),38*16,104*16);
+        p.setPen(Qt::NoPen);p.setBrush(QColor(255,255,255,22));
+        p.drawEllipse(QRectF(31,25,92,29));
+        if(hovered){
+            p.setPen(QPen(QColor(255,225,145,115),1.2));
+            p.drawEllipse(QRectF(19,19,122,122));
+        }
+
+        auto pip=[&](const QPointF& pt,qreal r=3.0){
+            p.setPen(Qt::NoPen);p.setBrush(QColor(0,0,0,180));p.drawEllipse(pt+QPointF(0.8,1.0),r+0.8,r+0.8);
+            p.setBrush(QColor("#FFFDF3"));p.drawEllipse(pt,r,r);
+            p.setBrush(QColor(255,255,255,110));p.drawEllipse(pt+QPointF(-.7,-.7),r*.35,r*.35);
+        };
+        auto dieFace=[&](const QPolygonF& poly,int value,const QColor& fill){
+            p.setPen(QPen(QColor("#F6D98A"),2.0,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+            p.setBrush(fill);p.drawPolygon(poly);
+            p.setPen(QPen(QColor(255,255,255,95),.8));p.setBrush(Qt::NoBrush);p.drawPolygon(poly);
+            const QPointF a=poly[0],b=poly[1],c=poly[2],d=poly[3];
+            const QPointF uv[7]={{.5,.5},{.22,.22},{.78,.22},{.22,.5},{.78,.5},{.22,.78},{.78,.78}};
+            const int map[7][6]={{0,0,0,0,0,0},{1,1,1,1,1,1},{0,1,0,1,0,1},{0,1,0,0,1,0},{0,1,1,1,1,0},{0,1,1,2,1,1},{0,1,1,2,1,1}};
+            Q_UNUSED(map);
+            QVector<QPointF> spots;
+            if(value==1)spots={{.5,.5}};
+            if(value==2)spots={{.22,.22},{.78,.78}};
+            if(value==3)spots={{.22,.22},{.5,.5},{.78,.78}};
+            if(value==4)spots={{.22,.22},{.78,.22},{.22,.78},{.78,.78}};
+            if(value==5)spots={{.22,.22},{.78,.22},{.5,.5},{.22,.78},{.78,.78}};
+            if(value==6)spots={{.22,.18},{.78,.18},{.22,.5},{.78,.5},{.22,.82},{.78,.82}};
+            for(const QPointF& q:spots){
+                const QPointF top=a+(b-a)*q.x();
+                const QPointF bottom=d+(c-d)*q.x();
+                pip(top+(bottom-top)*q.y(),2.45);
+            }
+        };
         if(kind==0){
-            p.save();p.translate(80,80);p.rotate(34);
-            p.setPen(QPen(QColor(0,0,0,170),15,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(0,-39),QPointF(0,18));
-            QLinearGradient handle(0,-42,10,15);handle.setColorAt(0,QColor("#A5FF54"));handle.setColorAt(0.45,QColor("#35E500"));handle.setColorAt(1,QColor("#087A00"));
-            p.setPen(QPen(QColor("#063C08"),1.5));p.setBrush(handle);p.drawRoundedRect(QRectF(-6,-47,13,72),6,6);
-            QPainterPath bristles;bristles.moveTo(-7,8);bristles.lineTo(7,8);bristles.lineTo(21,46);
-            bristles.quadTo(22,51,16,53);bristles.lineTo(-16,53);bristles.quadTo(-22,51,-21,46);bristles.closeSubpath();
-            QLinearGradient green(-18,10,18,53);green.setColorAt(0,QColor("#A6FF45"));green.setColorAt(0.38,QColor("#42E900"));green.setColorAt(1,QColor("#087400"));
+            p.save();p.translate(80,81);p.rotate(34);
+            p.setPen(QPen(QColor(0,0,0,170),16,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(0,-39),QPointF(0,18));
+            QLinearGradient handle(0,-43,10,18);handle.setColorAt(0,QColor("#C4FF82"));handle.setColorAt(.42,QColor("#38EF00"));handle.setColorAt(1,QColor("#087A00"));
+            p.setPen(QPen(QColor("#07500A"),1.6));p.setBrush(handle);p.drawRoundedRect(QRectF(-6,-47,13,72),6,6);
+            QPainterPath bristles;bristles.moveTo(-7,8);bristles.lineTo(7,8);bristles.lineTo(22,45);
+            bristles.quadTo(23,52,16,54);bristles.lineTo(-16,54);bristles.quadTo(-23,52,-22,45);bristles.closeSubpath();
+            QLinearGradient green(-18,10,18,54);green.setColorAt(0,QColor("#B4FF67"));green.setColorAt(.42,QColor("#42EB00"));green.setColorAt(1,QColor("#087500"));
             p.setPen(QPen(QColor("#07500A"),2));p.setBrush(green);p.drawPath(bristles);
-            p.setPen(QPen(QColor(225,255,190,170),1.2));p.drawLine(QPointF(-12,17),QPointF(12,17));p.restore();
+            p.setPen(QPen(QColor(225,255,190,185),1.2));p.drawLine(QPointF(-12,18),QPointF(12,18));
+            p.restore();
         }else if(kind==1){
-            auto die=[&](QPointF center,qreal angle,const QVector<QPointF>& dots){
-                p.save();p.translate(center);p.rotate(angle);
-                QLinearGradient cube(-30,-30,28,30);cube.setColorAt(0,QColor("#5C6065"));cube.setColorAt(0.45,QColor("#17191C"));cube.setColorAt(1,QColor("#050607"));
-                p.setPen(QPen(QColor("#E8D6A7"),2.8));p.setBrush(cube);p.drawRoundedRect(QRectF(-31,-31,62,62),9,9);
-                p.setPen(QPen(QColor(255,255,255,150),1));p.setBrush(Qt::NoBrush);p.drawRoundedRect(QRectF(-28,-28,56,56),7,7);
-                p.setPen(Qt::NoPen);p.setBrush(QColor("#FFF5D8"));
-                for(const QPointF& dot:dots)p.drawEllipse(dot,4.2,4.2);
+            auto drawDie=[&](qreal x,qreal y,qreal scale,const int values[3]){
+                p.save();p.translate(x,y);p.scale(scale,scale);
+                const QPolygonF top{{0,-35},{34,-18},{0,0},{-34,-18}};
+                const QPolygonF left{{-34,-18},{0,0},{0,38},{-34,20}};
+                const QPolygonF right{{0,0},{34,-18},{34,20},{0,38}};
+                dieFace(top,values[0],QColor("#292B30"));
+                dieFace(left,values[1],QColor("#111317"));
+                dieFace(right,values[2],QColor("#1B1D21"));
+                p.setPen(QPen(QColor("#FFE5A0"),2.1));p.setBrush(Qt::NoBrush);
+                p.drawLine(top[0],top[1]);p.drawLine(top[1],right[2]);p.drawLine(right[2],right[3]);
+                p.drawLine(right[3],left[2]);p.drawLine(left[2],left[3]);p.drawLine(left[3],top[0]);
                 p.restore();
             };
-            die(QPointF(59,78),-17,{QPointF(-15,-14),QPointF(15,-14),QPointF(-15,14),QPointF(15,14)});
-            die(QPointF(103,78),15,{QPointF(-15,-15),QPointF(15,-15),QPointF(0,0),QPointF(-15,15),QPointF(15,15)});
+            const int first[3]={1,2,3};
+            const int second[3]={4,5,6};
+            drawDie(57,79,.78,first);
+            drawDie(103,79,.78,second);
         }else{
-            p.setPen(QPen(QColor(0,255,45,75),17,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);p.drawArc(QRectF(39,39,82,82),225*16,270*16);
-            QLinearGradient neon(40,42,118,120);neon.setColorAt(0,QColor("#9BFF63"));neon.setColorAt(0.45,QColor("#18F000"));neon.setColorAt(1,QColor("#008B16"));
-            p.setPen(QPen(neon,10,Qt::SolidLine,Qt::RoundCap));p.drawArc(QRectF(39,39,82,82),225*16,270*16);
-            p.setPen(QPen(QColor("#49FF35"),10,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(80,25),QPointF(80,76));
+            p.setPen(QPen(QColor(0,255,45,65),18,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);
+            p.drawArc(QRectF(39,39,82,82),225*16,270*16);
+            QLinearGradient neon(40,42,118,120);neon.setColorAt(0,QColor("#B4FF75"));neon.setColorAt(.45,QColor("#24F000"));neon.setColorAt(1,QColor("#008B16"));
+            p.setPen(QPen(neon,10.5,Qt::SolidLine,Qt::RoundCap));p.drawArc(QRectF(39,39,82,82),225*16,270*16);
+            p.setPen(QPen(QColor("#48FF31"),10.5,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(80,25),QPointF(80,76));
         }
     }
     void enterEvent(QEnterEvent*) override {hovered=true;update();}
