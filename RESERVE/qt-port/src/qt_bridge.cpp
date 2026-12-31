@@ -401,7 +401,7 @@ protected:
 
         if(kind==0){
             // Glossy green broom with a broad, sculpted brush head.
-            p.save();p.translate(80,80);p.rotate(34);p.scale(1.12,1.12);
+            p.save();p.translate(80,80);p.rotate(34);p.scale(1.30,1.30);
             QLinearGradient handle(-5,-47,8,18);handle.setColorAt(0,QColor("#D6FF9B"));handle.setColorAt(.20,QColor("#67FF13"));handle.setColorAt(.62,QColor("#19C900"));handle.setColorAt(1,QColor("#087000"));
             p.setPen(QPen(QColor("#064D05"),2.0));p.setBrush(handle);p.drawRoundedRect(QRectF(-6,-48,13,76),6,6);
             p.setPen(QPen(QColor("#D4FF9C"),1.4));p.drawLine(QPointF(-2,-42),QPointF(-2,17));
@@ -433,7 +433,7 @@ protected:
                 const QPointF a=poly[0],b=poly[1],c=poly[2],d=poly[3];
                 for(const QPointF& uv:spots){
                     const QPointF top=a+(b-a)*uv.x(),bottom=d+(c-d)*uv.x();
-                    pip(top+(bottom-top)*uv.y(),3.4);
+                    pip(top+(bottom-top)*uv.y(),3.8);
                 }
             };
             auto die=[&](qreal x,qreal y,qreal sc,const int nums[3]){
@@ -450,15 +450,15 @@ protected:
                 p.restore();
             };
             const int a[3]={1,2,4},b[3]={3,5,6};
-            die(57,78,.84,a);die(104,78,.84,b);
+            die(57,78,1.02,a);die(104,78,1.02,b);
         }else{
             // Bright green power mark, with a soft neon halo.
-            p.setPen(QPen(QColor(0,255,30,55),17,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);
-            p.drawArc(QRectF(35,35,90,90),225*16,270*16);
-            QLinearGradient neon(35,36,125,125);neon.setColorAt(0,QColor("#A9FF72"));neon.setColorAt(.35,QColor("#42FF00"));neon.setColorAt(.72,QColor("#12D900"));neon.setColorAt(1,QColor("#00821A"));
-            p.setPen(QPen(neon,10.5,Qt::SolidLine,Qt::RoundCap));p.drawArc(QRectF(39,39,82,82),225*16,270*16);
-            p.setPen(QPen(QColor("#B8FF8A"),11.5,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(80,20),QPointF(80,76));
-            p.setPen(QPen(QColor("#078000"),2.0,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(80,25),QPointF(80,74));
+            p.setPen(QPen(QColor(0,255,30,65),19,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);
+            p.drawArc(QRectF(31,31,98,98),225*16,270*16);
+            QLinearGradient neon(31,32,129,129);neon.setColorAt(0,QColor("#A9FF72"));neon.setColorAt(.35,QColor("#42FF00"));neon.setColorAt(.72,QColor("#12D900"));neon.setColorAt(1,QColor("#00821A"));
+            p.setPen(QPen(neon,12.5,Qt::SolidLine,Qt::RoundCap));p.drawArc(QRectF(34,34,92,92),225*16,270*16);
+            p.setPen(QPen(QColor("#B8FF8A"),11.5,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(80,17),QPointF(80,77));
+            p.setPen(QPen(QColor("#078000"),2.0,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(80,22),QPointF(80,75));
         }
     }
     void enterEvent(QEnterEvent*) override {hovered=true;update();}
