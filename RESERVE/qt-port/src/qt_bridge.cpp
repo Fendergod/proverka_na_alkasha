@@ -449,7 +449,7 @@ protected:
                 p.drawLine(right[3],left[2]);p.drawLine(left[2],left[3]);p.drawLine(left[3],top[0]);
                 p.restore();
             };
-            const int a[3]={5,3,2},b[3]={4,5,6};
+            const int a[3]={1,2,3},b[3]={4,5,6};
             die(57,78,.78,a);die(104,78,.78,b);
         }else{
             // Bright green power mark, with a soft neon halo.
