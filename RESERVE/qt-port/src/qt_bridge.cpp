@@ -1724,8 +1724,9 @@ private:
                 mciSendStringW(L"play fanfare_track",nullptr,0,nullptr);
             }
         }
-        dialog.exec();
+        const int dialogResult=dialog.exec();
         mciSendStringW(L"close fanfare_track",nullptr,0,nullptr);
+        if(dialogResult==QDialog::Accepted)resetGame();
     }
     QString autosavePath() const {
         QString base=qEnvironmentVariable("APPDATA");
