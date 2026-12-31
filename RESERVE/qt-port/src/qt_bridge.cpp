@@ -340,6 +340,75 @@ protected:
     }
 };
 
+
+class PremiumActionButton final : public QWidget {
+    int kind=0;
+    std::function<void()> onClick;
+    bool hovered=false, pressed=false;
+public:
+    PremiumActionButton(int buttonKind,std::function<void()> callback,QWidget* parent=nullptr)
+        :QWidget(parent),kind(buttonKind),onClick(std::move(callback)){
+        setMinimumSize(0,0);setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
+        setCursor(Qt::PointingHandCursor);setAttribute(Qt::WA_Hover,true);
+    }
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);p.setRenderHint(QPainter::Antialiasing,true);
+        const qreal side=qMin(width(),height());if(side<=2)return;
+        p.translate((width()-side)/2.0,(height()-side)/2.0);p.scale(side/160.0,side/160.0);
+        p.translate(0,pressed?2.0:0.0);
+        const QRectF outer(4,4,152,152);
+        QLinearGradient metal(outer.topLeft(),outer.bottomRight());
+        metal.setColorAt(0.0,QColor("#FFF8D9"));metal.setColorAt(0.16,QColor("#B98A35"));
+        metal.setColorAt(0.34,QColor("#FFF0A6"));metal.setColorAt(0.58,QColor("#8A5717"));
+        metal.setColorAt(0.82,QColor("#F6D477"));metal.setColorAt(1.0,QColor("#6C4314"));
+        p.setPen(QPen(QColor("#3A250B"),1.2));p.setBrush(metal);p.drawEllipse(outer);
+        p.setPen(QPen(QColor("#FFE7A0"),1.2));p.setBrush(Qt::NoBrush);p.drawEllipse(QRectF(8,8,144,144));
+        const QRectF face(17,17,126,126);
+        QRadialGradient glass(QPointF(58,45),112,QPointF(54,38));
+        glass.setColorAt(0.0,hovered?QColor("#41464C"):QColor("#30343A"));
+        glass.setColorAt(0.48,QColor("#111316"));glass.setColorAt(1.0,QColor("#030405"));
+        p.setPen(QPen(QColor("#4A3518"),2));p.setBrush(glass);p.drawEllipse(face);
+        p.setPen(QPen(QColor(255,255,255,85),2));p.setBrush(Qt::NoBrush);p.drawArc(QRectF(25,24,110,110),35*16,105*16);
+        p.setPen(Qt::NoPen);p.setBrush(QColor(255,255,255,18));p.drawEllipse(QRectF(31,25,98,36));
+        if(kind==0){
+            p.save();p.translate(80,80);p.rotate(34);
+            p.setPen(QPen(QColor(0,0,0,170),15,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(0,-39),QPointF(0,18));
+            QLinearGradient handle(0,-42,10,15);handle.setColorAt(0,QColor("#A5FF54"));handle.setColorAt(0.45,QColor("#35E500"));handle.setColorAt(1,QColor("#087A00"));
+            p.setPen(QPen(QColor("#063C08"),1.5));p.setBrush(handle);p.drawRoundedRect(QRectF(-6,-47,13,72),6,6);
+            QPainterPath bristles;bristles.moveTo(-7,8);bristles.lineTo(7,8);bristles.lineTo(21,46);
+            bristles.quadTo(22,51,16,53);bristles.lineTo(-16,53);bristles.quadTo(-22,51,-21,46);bristles.closeSubpath();
+            QLinearGradient green(-18,10,18,53);green.setColorAt(0,QColor("#A6FF45"));green.setColorAt(0.38,QColor("#42E900"));green.setColorAt(1,QColor("#087400"));
+            p.setPen(QPen(QColor("#07500A"),2));p.setBrush(green);p.drawPath(bristles);
+            p.setPen(QPen(QColor(225,255,190,170),1.2));p.drawLine(QPointF(-12,17),QPointF(12,17));p.restore();
+        }else if(kind==1){
+            auto die=[&](QPointF center,qreal angle,const QVector<QPointF>& dots){
+                p.save();p.translate(center);p.rotate(angle);
+                QLinearGradient cube(-30,-30,28,30);cube.setColorAt(0,QColor("#5C6065"));cube.setColorAt(0.45,QColor("#17191C"));cube.setColorAt(1,QColor("#050607"));
+                p.setPen(QPen(QColor("#E8D6A7"),2.8));p.setBrush(cube);p.drawRoundedRect(QRectF(-31,-31,62,62),9,9);
+                p.setPen(QPen(QColor(255,255,255,150),1));p.setBrush(Qt::NoBrush);p.drawRoundedRect(QRectF(-28,-28,56,56),7,7);
+                p.setPen(Qt::NoPen);p.setBrush(QColor("#FFF5D8"));
+                for(const QPointF& dot:dots)p.drawEllipse(dot,4.2,4.2);
+                p.restore();
+            };
+            die(QPointF(59,78),-17,{QPointF(-15,-14),QPointF(15,-14),QPointF(-15,14),QPointF(15,14),QPointF(0,0)});
+            die(QPointF(103,78),15,{QPointF(-15,-15),QPointF(15,-15),QPointF(0,0),QPointF(-15,15),QPointF(15,15)});
+        }else{
+            p.setPen(QPen(QColor(0,255,45,75),17,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);p.drawArc(QRectF(39,39,82,82),225*16,270*16);
+            QLinearGradient neon(40,42,118,120);neon.setColorAt(0,QColor("#9BFF63"));neon.setColorAt(0.45,QColor("#18F000"));neon.setColorAt(1,QColor("#008B16"));
+            p.setPen(QPen(neon,10,Qt::SolidLine,Qt::RoundCap));p.drawArc(QRectF(39,39,82,82),225*16,270*16);
+            p.setPen(QPen(QColor("#49FF35"),10,Qt::SolidLine,Qt::RoundCap));p.drawLine(QPointF(80,25),QPointF(80,76));
+        }
+    }
+    void enterEvent(QEnterEvent*) override {hovered=true;update();}
+    void leaveEvent(QEvent*) override {hovered=false;pressed=false;update();}
+    void mousePressEvent(QMouseEvent* e) override {if(e->button()==Qt::LeftButton){pressed=true;update();}}
+    void mouseReleaseEvent(QMouseEvent* e) override {
+        const bool activate=pressed&&rect().contains(e->position().toPoint())&&e->button()==Qt::LeftButton;
+        pressed=false;update();if(activate&&onClick)onClick();
+    }
+};
+
 class AutoFitLineEdit final : public QLineEdit {
     bool portraitMode=false;
     bool darkMode=false;
@@ -632,14 +701,14 @@ public:
         grid->setRowStretch(0,12); grid->setRowStretch(1,10); for(int r=2;r<23;r++)grid->setRowStretch(r,10);
         auto* leftBackground=new StretchImage(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons/left_full.png"),left); grid->addWidget(leftBackground,0,0,23,1);
         auto* top=new QWidget(left); auto* topLay=new QHBoxLayout(top);topLay->setContentsMargins(4,10,4,4);topLay->setSpacing(6);
+        int actionButtonIndex=0;
         for(const char* icon:{"icons_btn_dice1.png","icons_btn_dice2.png","icons_btn_power.png"}) {
             const QString name=QString::fromLatin1(icon);
             std::function<void()> action;
             if(name.contains("dice1"))action=[this]{resetGame();};
             else if(name.contains("dice2"))action=[this]{showRules();};
             else action=[this]{openExitMenu();};
-            auto* b=new ImagePadButton(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+name,action,top);
-            b->setBorder(false);
+            auto* b=new PremiumActionButton(actionButtonIndex++,action,top);
             topLay->addWidget(b,1);
         }
         grid->addWidget(top,0,0,2,1);
