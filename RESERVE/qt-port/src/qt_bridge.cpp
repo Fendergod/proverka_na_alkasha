@@ -393,7 +393,7 @@ protected:
                 for(const QPointF& dot:dots)p.drawEllipse(dot,4.2,4.2);
                 p.restore();
             };
-            die(QPointF(59,78),-17,{QPointF(-15,-14),QPointF(15,-14),QPointF(-15,14),QPointF(15,14),QPointF(0,0)});
+            die(QPointF(59,78),-17,{QPointF(-15,-14),QPointF(15,-14),QPointF(-15,14),QPointF(15,14)});
             die(QPointF(103,78),15,{QPointF(-15,-15),QPointF(15,-15),QPointF(0,0),QPointF(-15,15),QPointF(15,15)});
         }else{
             p.setPen(QPen(QColor(0,255,45,75),17,Qt::SolidLine,Qt::RoundCap));p.setBrush(Qt::NoBrush);p.drawArc(QRectF(39,39,82,82),225*16,270*16);
