@@ -21,6 +21,8 @@
 #include <QStackedWidget>
 #include <QPixmap>
 #include <QPainter>
+#include <QPainterPath>
+#include <QVector>
 #include <QPolygonF>
 #include <QIcon>
 #include <QMessageBox>
