@@ -286,6 +286,8 @@ class ImagePadButton final : public QWidget {
     bool highlighted=false;
     bool borderEnabled=true;
     bool keepAspect=true;
+    int goldKind=-1;
+    int glyphIndex=0;
     static QPixmap trimmed(const QPixmap& source){
         if(source.isNull())return source;
         const QImage img=source.toImage().convertToFormat(QImage::Format_ARGB32);
@@ -300,22 +302,76 @@ class ImagePadButton final : public QWidget {
         return source;
     }
 public:
-    ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr,bool trim=true,bool keepAspectRatio=true)
-        :QWidget(parent),image(path),onClick(std::move(callback)),keepAspect(keepAspectRatio){
+    ImagePadButton(const QString& path,std::function<void()> callback,QWidget* parent=nullptr,bool trim=true,bool keepAspectRatio=true,int drawnKind=-1)
+        :QWidget(parent),image(path),onClick(std::move(callback)),keepAspect(keepAspectRatio),goldKind(drawnKind){
         if(trim)image=trimmed(image);
         setMinimumSize(0,0);
         setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
         setCursor(Qt::PointingHandCursor);
     }
     void setImage(const QString& path,bool trim=true){image.load(path);if(trim)image=trimmed(image);update();}
+    void setGlyphIndex(int value){glyphIndex=value;update();}
     void setHighlighted(bool value){highlighted=value;update();}
     void setBorder(bool value){borderEnabled=value;update();}
     void setDoubleClickAction(std::function<void()> callback){onDoubleClick=std::move(callback);}
 protected:
     void paintEvent(QPaintEvent*) override {
         QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing,true);
         painter.setRenderHint(QPainter::SmoothPixmapTransform,true);
-        if(!image.isNull()){
+        if(goldKind>=0){
+            const qreal side=qMin(width(),height());
+            if(side>2){
+                const QRectF outer((width()-side*.94)/2,(height()-side*.94)/2,side*.94,side*.94);
+                const QRectF inner=outer.adjusted(side*.075,side*.075,-side*.075,-side*.075);
+                QLinearGradient rim(outer.topLeft(),outer.bottomRight());
+                rim.setColorAt(0,QColor("#FFF4B0"));rim.setColorAt(.22,QColor("#D69A25"));
+                rim.setColorAt(.48,QColor("#FFF0A0"));rim.setColorAt(.72,QColor("#8C5410"));rim.setColorAt(1,QColor("#F7D66B"));
+                painter.setPen(QPen(QColor("#5B390D"),side*.018));painter.setBrush(rim);painter.drawEllipse(outer);
+                QLinearGradient glass(inner.topLeft(),inner.bottomRight());
+                glass.setColorAt(0,QColor("#303A35"));glass.setColorAt(.42,QColor("#050807"));glass.setColorAt(1,QColor("#111C16"));
+                painter.setPen(QPen(QColor("#F8D56A"),side*.018));painter.setBrush(glass);painter.drawEllipse(inner);
+                painter.setPen(QPen(QColor(255,255,255,55),side*.018));painter.setBrush(Qt::NoBrush);
+                painter.drawArc(inner.adjusted(side*.055,side*.055,-side*.055,-side*.055),35*16,105*16);
+                const QPointF c=inner.center();const qreal u=side*.30;
+                QPen green(QColor("#55E56A"),qMax(1.7,side*.035),Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin);
+                painter.setPen(green);painter.setBrush(Qt::NoBrush);
+                if(goldKind==0){
+                    painter.drawRoundedRect(QRectF(c.x()-u*.78,c.y()-u*.48,u*1.56,u*.96),u*.12,u*.12);
+                    for(int row=0;row<3;row++)for(int col=0;col<6;col++){
+                        const qreal x=c.x()-u*.58+col*u*.23,y=c.y()-u*.25+row*u*.23;
+                        painter.drawRoundedRect(QRectF(x,y,u*.13,u*.12),u*.025,u*.025);
+                    }
+                    painter.drawLine(QPointF(c.x()-u*.42,c.y()+u*.65),QPointF(c.x()+u*.42,c.y()+u*.65));
+                }else if(goldKind==1){
+                    painter.drawArc(QRectF(c.x()-u*.65,c.y()-u*.65,u*1.3,u*1.3),35*16,275*16);
+                    painter.drawLine(QPointF(c.x()+u*.55,c.y()-u*.38),QPointF(c.x()+u*.68,c.y()-u*.08));
+                    painter.drawLine(QPointF(c.x()+u*.55,c.y()-u*.38),QPointF(c.x()+u*.25,c.y()-u*.35));
+                    painter.drawArc(QRectF(c.x()-u*.48,c.y()-u*.48,u*.96,u*.96),215*16,250*16);
+                    painter.setFont(QFont("Arial",int(side*.19),QFont::Bold));
+                    painter.drawText(QRectF(c.x()-u*.35,c.y()-u*.34,u*.7,u*.68),Qt::AlignCenter,QString::number(glyphIndex+1));
+                }else if(goldKind==2){
+                    auto die=[&](QRectF r,int n){painter.drawRoundedRect(r,u*.12,u*.12);const qreal d=u*.10;
+                        const QPointF pts[6]={{r.left()+r.width()*.25,r.top()+r.height()*.25},{r.right()-r.width()*.25,r.bottom()-r.height()*.25},{r.right()-r.width()*.25,r.top()+r.height()*.25},{r.left()+r.width()*.25,r.bottom()-r.height()*.25},{r.center().x(),r.center().y()},{r.right()-r.width()*.25,r.bottom()-r.height()*.25}};
+                        const int patterns[6][6]={{4,-1,-1,-1,-1,-1},{0,1,-1,-1,-1,-1},{0,4,1,-1,-1,-1},{0,2,3,1,-1,-1},{0,2,4,3,1,-1},{0,2,3,1,5,4}};
+                        for(int k=0;k<n;k++){painter.setBrush(QColor("#55E56A"));painter.setPen(Qt::NoPen);painter.drawEllipse(pts[patterns[n-1][k]],d,d);}
+                        painter.setPen(green);painter.setBrush(Qt::NoBrush);
+                    };
+                    die(QRectF(c.x()-u*.78,c.y()-u*.48,u*.68,u*.92),2);
+                    die(QRectF(c.x()+u*.10,c.y()-u*.44,u*.68,u*.92),5);
+                }else if(goldKind==3){
+                    QPainterPath broom;broom.moveTo(c.x()-u*.48,c.y()+u*.48);broom.lineTo(c.x()+u*.42,c.y()-.45*u);
+                    painter.drawPath(broom);painter.drawLine(QPointF(c.x()+u*.18,c.y()-u*.25),QPointF(c.x()+u*.60,c.y()+u*.18));
+                    painter.drawLine(QPointF(c.x()+u*.60,c.y()+u*.18),QPointF(c.x()+u*.35,c.y()+u*.55));
+                    painter.drawLine(QPointF(c.x()+u*.35,c.y()+u*.55),QPointF(c.x()+u*.05,c.y()+u*.20));
+                    painter.drawLine(QPointF(c.x()+u*.05,c.y()+u*.20),QPointF(c.x()+u*.18,c.y()-.25*u));
+                    painter.drawLine(QPointF(c.x()+u*.18,c.y()-.25*u),QPointF(c.x()+u*.60,c.y()+u*.18));
+                }else{
+                    painter.drawArc(QRectF(c.x()-u*.55,c.y()-u*.55,u*1.1,u*1.1),45*16,270*16);
+                    painter.drawLine(QPointF(c.x(),c.y()-u*.78),QPointF(c.x(),c.y()+u*.12));
+                }
+            }
+        }else if(!image.isNull()){
             if(keepAspect){
                 const QPixmap scaled=image.scaled(size(),Qt::KeepAspectRatio,Qt::SmoothTransformation);
                 painter.drawPixmap((width()-scaled.width())/2,(height()-scaled.height())/2,scaled);
@@ -903,7 +959,13 @@ private:
         controlGrid->addWidget(bg,0,0,23,1);
         for(int r=0;r<23;r++)controlGrid->setRowStretch(r,r==0?13:r==1?9:10);
         auto addIcon=[this](QWidget* parent,const QString& file,std::function<void()> action,bool keepAspect=true){
-            auto* button=new ImagePadButton(QCoreApplication::applicationDirPath()+QStringLiteral("/assets/")+file,action,parent,true,keepAspect);
+            int kind=-1;
+            if(file==QStringLiteral("icons_port_kbd.png"))kind=0;
+            else if(file.startsWith(QStringLiteral("icons_port_round")))kind=1;
+            else if(file==QStringLiteral("icons_btn_dice2.png"))kind=2;
+            else if(file==QStringLiteral("icons_port_reset1.png"))kind=3;
+            else if(file==QStringLiteral("icons_port_exit1.png"))kind=4;
+            auto* button=new ImagePadButton(QString(),action,parent,false,keepAspect,kind);
             button->setBorder(false);
             return button;
         };
@@ -1089,10 +1151,7 @@ private:
         portraitView->hide();
     }
     void refreshPortraitRound(){
-        if(portraitRoundButton){
-            const QString icon=QCoreApplication::applicationDirPath()+QStringLiteral("/assets/icons_port_round%1.png").arg(portraitRoundIndex+1);
-            portraitRoundButton->setImage(icon);
-        }
+        if(portraitRoundButton)portraitRoundButton->setGlyphIndex(portraitRoundIndex);
         for(int p=0;p<4;p++)
             if(portraitNames[p]&&players[p])portraitNames[p]->setText(players[p]->text());
         if(portraitRoundTitle)portraitRoundTitle->setText(QStringLiteral("ИТОГИ РАУНДА №%1").arg(portraitRoundIndex+1));
